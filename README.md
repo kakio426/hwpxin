@@ -39,16 +39,25 @@
 
 시험 방법: 학교 이름 하나를 바꿔 달라고 부탁하고, 받은 한글 파일을 원본과 비교했습니다. 두 서비스 모두 바꾼 곳은 그 한 곳뿐이었고, 손대지 않은 부분은 원본과 똑같았습니다. hwpxin 이 실제로 돌았다는 뜻입니다.
 
-### 컴퓨터에서 쓰기 (Claude Code, Codex)
+### 컴퓨터에서 쓰기 (Claude Code·Claude 앱, Codex, Antigravity)
 
-공문이 있는 폴더를 직접 다루므로 가장 편합니다. 아래 줄을 한 번 입력하면 설치됩니다.
+공문이 있는 폴더를 바로 다루므로 가장 편합니다. 결과물이 공문 옆에 생기고, 한글에서 고친 뒤 "나머지도 맞춰 줘" 하면 다시 올릴 것 없이 맞춰 줍니다.
 
-| 도구 | 설치 |
-|---|---|
-| Claude Code | `/plugin marketplace add kakio426/hwpxin` 다음 `/plugin install hwpxin@hwpxin` |
-| Codex | `codex plugin marketplace add kakio426/hwpxin` 다음 `codex plugin add hwpxin@hwpxin` |
+설치는 직접 하지 말고 에이전트에게 맡기세요. 쓰고 있는 에이전트의 새 대화에 아래 글을 그대로 붙여 넣으면 됩니다.
 
-두 도구 모두 이 저장소를 내려받은 폴더로 설치해 보고, 설치된 사본으로 자체 시험을 돌려 통과했습니다 (2026-12-10). 위의 `kakio426/hwpxin` 주소로 설치하려면 저장소가 공개되어 있어야 합니다.
+```text
+hwpxin 이라는 한글(.hwpx) 문서 스킬을 설치해 줘. 저장소는 https://github.com/kakio426/hwpxin 이야.
+너에게 맞는 방법 하나로 설치해 줘.
+- Claude Code 나 Claude 앱이면: claude plugin marketplace add kakio426/hwpxin 을 실행한 뒤 claude plugin install hwpxin@hwpxin
+- Codex 면: codex plugin marketplace add kakio426/hwpxin 을 실행한 뒤 codex plugin add hwpxin@hwpxin
+- Antigravity 면: 저장소를 내려받아 agy plugin install (내려받은 폴더)/plugins/hwpxin
+설치가 끝나면 설치된 곳의 skills/hwpxin/scripts/selftest.py 를 실행해서 "실패 0건" 이 나오는지 확인해 줘.
+나는 명령어를 모르니, 결과만 쉬운 말로 알려 주고 새 대화를 열어야 하면 그렇게 말해 줘.
+```
+
+설치한 뒤에는 공문 파일을 주거나 폴더를 알려 주고 말로 부탁하면 됩니다.
+
+세 가지 설치 방법은 모두 실제로 설치해 보고, 설치된 사본으로 자체 시험을 돌려 통과했습니다 (2026-12-10). 저장소 주소로 설치하려면 저장소가 공개되어 있어야 합니다.
 
 ### 스킬 메뉴가 없는 곳에서
 
