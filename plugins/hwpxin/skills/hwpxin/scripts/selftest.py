@@ -468,6 +468,8 @@ def main():
         outs = [run(os.path.join(HERE, 'lint.py'), '--hwpx', p, ok=(0, 1)) for p in made.values()]
         expect(all('문제 0건' in o for o in outs), '틀 다섯 종류로 만든 문서가 구조 검사를 통과한다')
         expect(len(H.Document(made['가정통신문']).sections) == 1 and '가정통신문' in ''.join(texts(made['가정통신문'])), '만든 문서를 다시 읽는다')
+        letter = ''.join(texts(made['가정통신문']))
+        expect(all(w in letter for w in ('절 취 선', '참가 회신서', '(서명)', '귀하')), '가정통신문 끝에 회신서를 붙인다')
         html = os.path.join(tmp, 'out.html')
         run(os.path.join(HERE, 'export.py'), made['계획서'], '-o', html)
         with open(html, encoding='utf-8') as f:

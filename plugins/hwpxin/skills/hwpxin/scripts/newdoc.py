@@ -64,7 +64,9 @@ PAPER = (59528, 84188)                                            # A4 (HWPUNIT,
 MARGIN_MM = {'위': 20, '아래': 15, '왼쪽': 20, '오른쪽': 20, '머리말': 10, '꼬리말': 10}
 CELL_PAD = (510, 510, 141, 141)                                   # 칸 안 여백: 왼쪽, 오른쪽, 위, 아래
 
-BLOCKS = ('h1', 'h2', 'p', 'items', 'table', 'note', 'pagebreak', 'sign')
+BLOCKS = ('h1', 'h2', 'p', 'items', 'table', 'note', 'pagebreak', 'sign', 'reply')
+REPLY_ROWS = [['학년 반 번호', '      학년      반      번'], ['학생 이름', ''], ['보호자 이름', ''], ['보호자 연락처', '']]
+REPLY_ROW_MM = 7                                                   # 회신서 칸 높이: 손으로 적을 수 있게
 ALIGN = {'left': 'LEFT', 'center': 'CENTER', 'right': 'RIGHT', '왼쪽': 'LEFT', '가운데': 'CENTER', '오른쪽': 'RIGHT'}
 
 
@@ -315,9 +317,10 @@ SUBLIST = ('<hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAl
 P_OPEN = '<hp:p id="0" paraPrIDRef="%d" styleIDRef="0" pageBreak="%d" columnBreak="0" merged="0">'
 
 
-def cell(paras, span=1, shade=None, valign='CENTER', header=0):
-    """표의 칸 하나. paras 는 [(글자, 글자 모양 번호, 문단 모양 번호, 글자 크기 pt)]."""
-    return dict(paras=paras, span=span, shade=shade, valign=valign, header=header)
+def cell(paras, span=1, shade=None, valign='CENTER', header=0, min_h=0, bare=False):
+    """표의 칸 하나. paras 는 [(글자, 글자 모양 번호, 문단 모양 번호, 글자 크기 pt)].
+    min_h 는 칸의 가장 작은 높이(HWPUNIT), bare 면 테두리 없는 칸."""
+    return dict(paras=paras, span=span, shade=shade, valign=valign, header=header, min_h=min_h, bare=bare)
 
 
 class Maker:
@@ -390,7 +393,7 @@ class Maker:
                 for text, _, _, size in c['paras']:
                     lines = max(1, int(math.ceil(em(text) * size * 100 / inner)))
                     need += int(lines * size * 100 * 1.3)
-                h = max(h, need)
+                h = max(h, need, c['min_h'])
                 line.append((col, w, c))
                 col += c['span']
             heights.append(int(h * 1.05))                         # 한글이 잡는 높이보다 작지 않게 5% 더
@@ -413,12 +416,20 @@ class Maker:
              '<hp:outMargin left="141" right="141" top="141" bottom="141"/>'
              '<hp:inMargin left="%d" right="%d" top="%d" bottom="%d"/>' % (
                  1000000000 + self.ids, 'CELL' if split else 'NONE', repeat, len(rows), ncols,
-                 self.book.fill(side, side, top, outer), total, sum(heights), 1 if inline else 0, *CELL_PAD)]
+                 1 if style.get('frameless') else self.book.fill(side, side, top, outer), total, sum(heights), 1 if inline else 0, *CELL_PAD)]
         for r, line in enumerate(placed):
             o.append('<hp:tr>')
             for col, w, c in line:
-                fid = self.book.fill(side if col == 0 else inner_line, side if col + c['span'] == ncols else inner_line,
-                                     top if r == 0 else inner_line, outer if r == len(rows) - 1 else inner_line, c['shade'])
+                if c['bare']:
+                    fid = self.book.fill(brush=c['shade'])
+                elif style.get('frameless'):                      # 테두리 없는 표 안의 칸: 칸들의 바깥은 굵게
+                    up = r == 0 or rows[r - 1][0]['bare']
+                    down = r == len(rows) - 1 or rows[r + 1][0]['bare']
+                    fid = self.book.fill(outer if col == 0 else inner_line, outer if col + c['span'] == ncols else inner_line,
+                                         outer if up else inner_line, outer if down else inner_line, c['shade'])
+                else:
+                    fid = self.book.fill(side if col == 0 else inner_line, side if col + c['span'] == ncols else inner_line,
+                                         top if r == 0 else inner_line, outer if r == len(rows) - 1 else inner_line, c['shade'])
                 paras = ''.join(P_OPEN % (pid, 0) + self.run(text, cid) + '</hp:p>' for text, cid, pid, _ in c['paras'])
                 o.append('<hp:tc name="" header="%d" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="%d">'
                          '%s%s</hp:subList><hp:cellAddr colAddr="%d" rowAddr="%d"/><hp:cellSpan colSpan="%d" rowSpan="1"/>'
@@ -563,6 +574,32 @@ class Maker:
             cid = b.char('돋움', P['sign'], True) if big else b.char('바탕', P['body'])
             self.text(line, cid, b.para('CENTER', prev=24 if i == 0 else 8, line=130))
 
+    def reply(self, r):
+        """절취선 아래 회신서: 절취선, 제목, 적을 칸, 회신 글, 날짜·보호자 서명, 받는 사람.
+        모두를 테두리 없는 표 하나에 글자처럼 놓아, 회신서가 쪽 경계에서 갈라지지 않고 통째로 움직이게 한다."""
+        b, P = self.book, self.P
+        body, size = P['body'], P['table']
+        room = self.width / 1000.0 - em(' 절 취 선 ') - 2          # 10pt 글자로 한 줄에 들어갈 폭(글자 수)
+        n = max(int(room * 0.8 / 2), 4)                           # '- ' 하나는 글자 하나쯤 차지한다
+        line = '✂ ' + '- ' * n + '절 취 선' + ' -' * n
+        center = lambda prev=0, nxt=0: b.para('CENTER', prev=prev, next=nxt, line=130, word='BREAK_WORD')
+        right = b.para('RIGHT', prev=6, line=130, word='BREAK_WORD')
+        rows = [[cell([(line, b.char('바탕', 10), center(), 10)], span=2, bare=True)],
+                [cell([(r['title'], b.char('돋움', 15, True), center(6, 4), 15)], span=2, bare=True)]]
+        lab, val = b.char('돋움', size, True), b.char('바탕', size)
+        lp = b.para('LEFT', line=130, word='BREAK_WORD')
+        for k, v in r['rows']:
+            rows.append([cell([(k, lab, center(), size)], shade=self.grid['head'], min_h=mm(REPLY_ROW_MM)),
+                         cell([(v, val, lp, size)], min_h=mm(REPLY_ROW_MM))])
+        tail = []
+        if r['text']:
+            tail.append((r['text'], b.char('바탕', body), center(6), body))
+        tail.append(('%s        %s:                (서명)' % (r['date'], r['from']), b.char('바탕', body), right, body))
+        if r['to']:
+            tail.append((r['to'], b.char('돋움', P['sign'] - 4, True), center(8), P['sign'] - 4))
+        rows.append([cell(tail, span=2, bare=True, valign='TOP')])
+        self.put_table(rows, self.split([24, 76]), dict(self.grid, frameless=True), True, prev=14)
+
     def table(self, t):
         b, size = self.book, self.P['table']
         head, rows = t.get('head'), t.get('rows', [])
@@ -685,6 +722,27 @@ def check_table(t, where):
     return out
 
 
+def check_reply(r, where):
+    if r is True:
+        r = {}
+    if not isinstance(r, dict):
+        raise SpecError('%s: reply 는 {"title": …, "rows": [[…]], "to": …} 꼴이거나 true 여야 합니다.' % where)
+    extra = set(r) - {'title', 'rows', 'text', 'date', 'from', 'to'}
+    if extra:
+        raise SpecError('%s: 회신서에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 title, rows, text, date, from, to 입니다.' % (
+            where, ', '.join(sorted(extra))))
+    rows = r.get('rows', REPLY_ROWS)
+    if not isinstance(rows, list) or not rows or any(not isinstance(x, list) or len(x) != 2 for x in rows):
+        raise SpecError('%s: 회신서 rows 는 [이름, 적을 칸] 두 칸짜리 행들의 목록이어야 합니다.' % where)
+    out = {'rows': [[as_text(a, '%s의 rows' % where), as_text(b, '%s의 rows' % where)] for a, b in rows]}
+    for key, default in (('title', '회 신 서'), ('text', '위 내용을 확인하고 회신합니다.'),
+                         ('date', '20    .     .     .'), ('from', '보호자'), ('to', '')):
+        out[key] = as_text(r[key], '%s의 %s' % (where, key)) if r.get(key) is not None else default
+    if not out['title'].strip() or not out['from'].strip():
+        raise SpecError('%s: 회신서의 title 과 from 은 비울 수 없습니다.' % where)
+    return out
+
+
 def check(spec, preset=None, style=None):
     """원고를 검사해 쓰기 좋은 꼴로 돌려준다. 잘못된 곳이 있으면 SpecError."""
     if not isinstance(spec, dict):
@@ -741,6 +799,8 @@ def check(spec, preset=None, style=None):
             blocks.append((kind, check_items(v, where), bool(blk.get('restart'))))
         elif kind == 'table':
             blocks.append((kind, check_table(v, where)))
+        elif kind == 'reply':
+            blocks.append((kind, check_reply(v, where)))
         elif kind == 'pagebreak':
             if v is not True:
                 raise SpecError('%s: 쪽 나눔은 {"pagebreak": true} 로 적습니다.' % where)
@@ -914,6 +974,8 @@ def build(spec, out_path, preset=None, style=None, base=None):
             mk.note(v)
         elif kind == 'sign':
             mk.sign(v)
+        elif kind == 'reply':
+            mk.reply(v)
         elif kind == 'pagebreak':
             mk.brk = True
     if mk.brk:                                                    # 쪽 나눔으로 끝나면 빈 문단을 새 쪽에 둔다
