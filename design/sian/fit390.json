@@ -1,0 +1,43 @@
+{
+  "tool": "sian-fit",
+  "version": 1,
+  "kind": "mobile",
+  "width": 390,
+  "height": 844,
+  "capture": {
+    "path": "~/hwpx/design/sian/r4-390.png",
+    "sha256": "ce387aca98e1c2ab59ad93f47d37027ce953b6056f1b7824a55e73b53d33d991"
+  },
+  "screen": false,
+  "status": "pass",
+  "problems": [],
+  "fill": {
+    "contentWidthPercent": 93.1,
+    "contentHeightPercent": 98.2,
+    "leftGapPercent": 4.1,
+    "rightGapPercent": 2.8,
+    "topGapPercent": 1.8,
+    "bottomGapPercent": 0,
+    "emptyBandPercent": 1.8,
+    "emptyBandTopPercent": 0
+  },
+  "text": {
+    "bodyMedianPx": 16,
+    "minFontPx": 14.08,
+    "smallTextPercent": 0,
+    "horizontalOverflow": false,
+    "verticalOverflowPx": 1322
+  },
+  "thresholds": {
+    "minContentWidth": 85,
+    "maxSideImbalance": 10,
+    "maxEmptyBand": 20,
+    "maxSmallText": 10,
+    "minBodyMedian": 15,
+    "minFont": 12
+  },
+  "dom": {
+    "path": "~/hwpx/design/sian/r4-dom390.json",
+    "sha256": "8695f29d0c6e3acf8376f3a0a8cbcd8ef0c36616fafc8fdf5808e6c62327c863"
+  }
+}

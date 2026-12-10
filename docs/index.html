@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hwpxin 한글 문서 도우미</title>
+<style>
+:root {
+  --green: #1f5a46;
+  --green-dark: #17463a;
+  --mint: #e6f0ea;
+  --mint-line: #b9d3c4;
+  --paper: #fbf9f4;
+  --card: #ffffff;
+  --line: #dde6df;
+  --ink: #1d2a24;
+  --soft: #55665d;
+  --note: #f7eee2;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(16px, 0.62vw + 7.6px, 19.5px); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  line-height: 1.5;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+.wrap { max-width: 1880px; margin: 0 auto; padding: .8rem clamp(1rem, 1.6vw, 2rem) .8rem; }
+
+/* 머리 */
+header { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+header .mark { width: 4.2rem; height: auto; }
+header h1 { margin: 0; font-size: clamp(1.9rem, 2.6vw, 3.1rem); color: var(--green); letter-spacing: -0.02em; line-height: 1.2; }
+header p { margin: .15rem 0 0; font-size: 1.2rem; color: var(--ink); }
+header .shelf { margin-left: auto; width: clamp(200px, 16vw, 320px); height: auto; }
+
+/* 본문 두 단 */
+main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 1.4rem; margin-top: .9rem; align-items: stretch; }
+.steps { display: grid; gap: .8rem; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem .85rem; }
+.step h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .7rem; font-size: 1.4rem; letter-spacing: -0.01em; }
+.num { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--green); color: #fff; font-size: 1.05rem; flex: none; }
+
+/* 고르기 버튼 */
+.pick { display: grid; gap: .6rem; }
+.pick.ai { grid-template-columns: 1fr 1fr .8fr 1.6fr; }
+.pick.task { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice {
+  position: relative; min-height: 3.1rem; padding: .55rem .7rem; border: 1.5px solid var(--line); border-radius: 10px;
+  background: #fff; cursor: pointer; font-weight: 600; text-align: center;
+}
+.choice small { font-weight: 600; color: var(--soft); font-size: .95rem; margin-left: .25rem; }
+.choice:hover { border-color: var(--mint-line); }
+.choice[aria-pressed="true"] { background: var(--mint); border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.choice[aria-pressed="true"]::before {
+  content: "✓"; position: absolute; top: -.55rem; left: -.55rem; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+  background: var(--green); color: #fff; font-size: .8rem; display: grid; place-items: center;
+}
+.choice:focus-visible, .btn:focus-visible, .drop:focus-visible, .linkbtn:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #e3a33b; outline-offset: 2px;
+}
+
+/* 처음 한 번 */
+.once { margin-top: .7rem; background: var(--note); border-radius: 10px; padding: .6rem .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.once b { font-weight: 700; }
+.once .path { color: var(--soft); }
+.once .lead { display: inline-flex; align-items: center; gap: .35rem; }
+.once .lead svg { color: #b9863a; }
+.preview .ico { color: var(--green); display: inline-flex; }
+.howto h3 { display: flex; align-items: center; gap: .4rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .4rem; border-radius: 9px; border: 1.5px solid var(--green); background: #fff;
+  color: var(--green); padding: .45rem .9rem; font-weight: 700; cursor: pointer; text-decoration: none; min-height: 2.75rem;
+}
+.btn.solid { background: var(--green); color: #fff; }
+.btn.solid:hover { background: var(--green-dark); }
+.btn.big { font-size: 1.15rem; padding: .6rem 1.4rem; min-height: 3.1rem; }
+
+/* 파일 칸 */
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.box { border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: .6rem; display: flex; flex-direction: column; gap: .5rem; min-height: 7rem; }
+.box.has { background: var(--mint); border-color: var(--mint-line); }
+.box h3 { margin: 0; font-size: 1rem; }
+.box .hint { margin: 0; font-size: .88rem; color: var(--soft); }
+.drop {
+  flex: 1; display: grid; place-items: center; text-align: center; border: 1.5px dashed var(--mint-line); border-radius: 10px;
+  padding: .6rem; color: var(--soft); cursor: pointer; background: #fcfdfc; min-height: 3.4rem;
+}
+.drop.more { flex: none; min-height: 2.75rem; padding: .35rem; }
+.drop.over { border-color: var(--green); background: var(--mint); color: var(--green); }
+.drop strong { display: block; color: var(--ink); }
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.files li { display: flex; align-items: center; gap: .4rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .3rem .4rem .3rem .6rem; font-size: .92rem; }
+.files li span { flex: 1; overflow-wrap: anywhere; }
+.files li .doc { flex: none; color: var(--green); }
+.files li .warn { color: #a3461f; font-size: .85rem; flex-basis: 100%; }
+.x { border: 0; background: none; cursor: pointer; color: var(--soft); width: 2rem; height: 2rem; border-radius: 6px; flex: none; }
+.x:hover { background: var(--mint); }
+textarea { width: 100%; min-height: 3.2rem; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .55rem; resize: vertical; font-size: .95rem; }
+.linkbtn { border: 0; background: none; color: var(--green); font-weight: 700; cursor: pointer; padding: .2rem 0; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 2rem; }
+.privacy { margin: .6rem 0 0; color: var(--soft); font-size: .92rem; display: flex; gap: .4rem; align-items: center; }
+.where[hidden] { display: none; }
+.where { margin-top: .6rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.where select { border: 1.5px solid var(--line); border-radius: 8px; padding: .35rem .5rem; background: #fff; min-height: 2.6rem; }
+
+/* 오른쪽 */
+.side { display: flex; flex-direction: column; gap: .9rem; }
+.side .preview { flex: 1; display: flex; flex-direction: column; }
+.side .msg { flex: 1; }
+.preview { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.preview .top { display: flex; align-items: center; gap: .6rem; margin-bottom: .7rem; }
+.preview h2 { margin: 0; font-size: 1.55rem; flex: 1; }
+.msg {
+  white-space: pre-wrap; margin: 0; font-family: inherit; min-height: 16rem; overflow: auto; padding: 0 1rem; background-attachment: local; border: 1px solid var(--line); border-radius: 10px;
+  background: repeating-linear-gradient(#fff 0 calc(1.75em - 1px), #eef2ef calc(1.75em - 1px) 1.75em); line-height: 1.75em; font-size: 1.1rem;
+}
+.copied { color: var(--green); font-weight: 700; min-height: 1.4em; margin: .4rem 0 0; }
+.howto { background: var(--mint); border-radius: 10px; padding: .8rem 1rem; margin-top: .4rem; }
+.howto ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .25rem; }
+.howto h3 { margin: 0 0 .35rem; font-size: 1.05rem; color: var(--green); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .pick.ai { grid-template-columns: 1fr 1fr; }
+  .pick.task { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .boxes { grid-template-columns: 1fr; }
+  header .shelf { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="mark" src="img/mark.png" alt="">
+    <div>
+      <h1>hwpxin 한글 문서 도우미</h1>
+      <p>한글 파일을 AI에게 맡기는 첫 메시지를 만들어 드려요</p>
+    </div>
+    <img class="shelf" src="img/shelf.png" alt="">
+  </header>
+
+  <main>
+    <div class="steps">
+      <section class="step" aria-labelledby="s1">
+        <h2 id="s1"><span class="num">1</span>쓰는 AI를 고르세요</h2>
+        <div class="pick ai" role="group" aria-labelledby="s1" id="ais"></div>
+        <div class="once" id="once"></div>
+      </section>
+
+      <section class="step" aria-labelledby="s2">
+        <h2 id="s2"><span class="num">2</span>파일을 칸에 넣으세요</h2>
+        <div class="boxes" id="boxes"></div>
+        <div class="where" id="where" hidden>
+          <label for="folder">파일이 있는 곳</label>
+          <select id="folder">
+            <option>다운로드 폴더</option>
+            <option>바탕화면</option>
+            <option>문서 폴더</option>
+          </select>
+        </div>
+        <p class="privacy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> 파일 이름만 읽어요. 파일은 어디로도 보내지 않아요.</p>
+      </section>
+
+      <section class="step" aria-labelledby="s3">
+        <h2 id="s3"><span class="num">3</span>무엇을 할까요?</h2>
+        <div class="pick task" role="group" aria-labelledby="s3" id="tasks"></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="preview" aria-labelledby="pv">
+        <div class="top">
+          <span class="ico"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></span><h2 id="pv">첫 메시지 미리보기</h2>
+          <button class="btn solid big" id="copy" type="button">복사하기</button>
+        </div>
+        <pre class="msg" id="msg" aria-live="polite"></pre>
+        <p class="copied" id="copied" role="status"></p>
+        <div class="howto">
+          <h3 id="ht"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19l8-8"/></svg> 이렇게 붙여 넣으세요</h3>
+          <ol id="howto" aria-labelledby="ht"></ol>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+'use strict';
+var REPO = 'https://github.com/kakio426/hwpxin';
+var ZIP = REPO + '/raw/main/dist/hwpxin.zip';
+
+var AIS = [
+  {id: 'chatgpt', name: 'ChatGPT', mode: 'Work', web: true,
+   path: '왼쪽 플러그인 → 스킬 탭 → 추가 → 컴퓨터에서 업로드',
+   steps: ['ChatGPT 입력창 위에서 <b>Work</b> 를 고르세요.', '파일을 ChatGPT 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
+  {id: 'gemini', name: 'Gemini', mode: '태스크', web: true,
+   path: '왼쪽 더보기 → 맞춤설정 → 스킬 탭 → 만들기 → 업로드하기',
+   steps: ['Gemini 입력창 아래에서 <b>태스크</b> 를 고르세요.', '파일을 Gemini 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
+  {id: 'claude', name: 'Claude', mode: '', web: true,
+   path: '설정 → 기능 → 스킬 → 업로드',
+   steps: ['파일을 Claude 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
+  {id: 'agent', name: 'Claude Code·Codex·Antigravity', mode: '', web: false,
+   steps: ['쓰는 에이전트에서 새 대화를 여세요.', '복사한 메시지를 붙여 넣고 보내세요. 파일은 올리지 않아도 돼요.']}
+];
+
+var INSTALL = [
+  'hwpxin 이라는 한글(.hwpx) 문서 스킬을 설치해 줘. 저장소는 ' + REPO + ' 이야.',
+  '너에게 맞는 방법 하나로 설치해 줘.',
+  '- Claude Code 나 Claude 앱이면: claude plugin marketplace add kakio426/hwpxin 을 실행한 뒤 claude plugin install hwpxin@hwpxin',
+  '- Codex 면: codex plugin marketplace add kakio426/hwpxin 을 실행한 뒤 codex plugin add hwpxin@hwpxin',
+  '- Antigravity 면: 저장소를 내려받아 agy plugin install (내려받은 폴더)/plugins/hwpxin',
+  '설치가 끝나면 설치된 곳의 skills/hwpxin/scripts/selftest.py 를 실행해서 "실패 0건" 이 나오는지 확인해 줘.',
+  '나는 명령어를 모르니, 결과만 쉬운 말로 알려 주고 새 대화를 열어야 하면 그렇게 말해 줘.'
+].join('\n');
+
+var BOXES = [
+  {id: 'inbound', title: '받은 공문', hint: '공문 본문, 붙임'},
+  {id: 'ref', title: '참고할 문서·글', hint: '작년 계획서, 비슷한 보고서, 명단', text: true},
+  {id: 'form', title: '채울 양식', hint: '신청서, 계획서, 보고서 서식'}
+];
+
+var TASKS = [
+  {id: 'gongmun', name: '공문 처리',
+   ask: '받은 공문을 읽고 내가 할 일(무엇을, 언제까지, 어디로)을 정리해 줘. 채울 양식이 있으면 채우고, 회신이 필요하면 회신 글도 만들어 줘.'},
+  {id: 'fill', name: '양식 채우기',
+   ask: '채울 양식을 채워서 한글 파일(.hwpx)로 만들어 줘. 값은 {src}에서 가져오고, 모르는 값은 지어내지 말고 나에게 한 번에 물어봐.'},
+  {id: 'renew', name: '작년 문서로 새로',
+   ask: '참고할 문서를 견본으로, 모양은 그대로 두고 내용만 올해에 맞게 바꾼 새 한글 파일(.hwpx)을 만들어 줘. 바꿀 날짜·장소·인원은 나에게 먼저 물어봐.'},
+  {id: 'sync', name: '고친 것 맞추기',
+   ask: '한글에서 내가 고친 파일이야. 무엇이 바뀌었는지 먼저 보여 주고, 내가 확인하면 같은 값을 쓰는 다른 문서에도 맞춰 줘.'},
+  {id: 'merge', name: '명단별 문서',
+   ask: '채울 양식을 명단에 있는 사람마다 한 부씩 한글 파일로 만들어 줘. 주민등록번호 같은 개인정보 칸은 비워 둬.'},
+  {id: 'exam', name: '시험지',
+   ask: '시험지와 정답표를 한글 파일로 만들어 줘. 참고할 문서가 있으면 그 양식과 내용을 바탕으로 해. 학년·과목·단원·문항 수는 나에게 먼저 물어봐.'}
+];
+
+var OK_EXT = /\.(hwpx|odt|xlsx|xls|csv|txt|zip)$/i;
+var state = {ai: 'chatgpt', task: 'gongmun', files: {inbound: [], ref: [], form: []}, refText: ''};
+
+function el(tag, attrs, kids) {
+  var n = document.createElement(tag);
+  for (var k in attrs || {}) {
+    if (k === 'text') n.textContent = attrs[k];
+    else if (k === 'html') n.innerHTML = attrs[k];
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+  return n;
+}
+function docIcon() {
+  var t = document.createElement('template');
+  t.innerHTML = '<svg class="doc" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2.8h8l4 4V21H6z"/><path d="M14 2.8V7h4M9 12h6M9 15.5h6"/></svg>';
+  return t.content.firstChild;
+}
+function ai() { return AIS.filter(function (a) { return a.id === state.ai; })[0]; }
+function task() { return TASKS.filter(function (t) { return t.id === state.task; })[0]; }
+
+function renderChoices() {
+  var ais = document.getElementById('ais');
+  ais.textContent = '';
+  AIS.forEach(function (a) {
+    ais.appendChild(el('button', {type: 'button', class: 'choice', 'data-key': 'ai-' + a.id, 'aria-pressed': String(a.id === state.ai),
+      onclick: function () { state.ai = a.id; update(); }},
+      [document.createTextNode(a.name), a.mode ? el('small', {text: '(' + a.mode + ')'}) : null]));
+  });
+  var tasks = document.getElementById('tasks');
+  tasks.textContent = '';
+  TASKS.forEach(function (t) {
+    tasks.appendChild(el('button', {type: 'button', class: 'choice', 'data-key': 'task-' + t.id, 'aria-pressed': String(t.id === state.task),
+      text: t.name, onclick: function () { state.task = t.id; update(); }}));
+  });
+}
+
+function renderOnce() {
+  var box = document.getElementById('once');
+  box.textContent = '';
+  var a = ai();
+  box.appendChild(el('span', {class: 'lead', html: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span><b>처음 한 번만:</b> hwpxin 스킬 넣기</span>'}));
+  if (a.web) {
+    box.appendChild(el('a', {class: 'btn', href: ZIP, download: 'hwpxin.zip', html: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> hwpxin.zip 내려받기'}));
+    box.appendChild(el('span', {class: 'path', text: a.path}));
+  } else {
+    box.appendChild(el('button', {type: 'button', class: 'btn', text: '설치 부탁 글 복사',
+      onclick: function () { copy(INSTALL, '설치 부탁 글을 복사했어요. 에이전트의 새 대화에 붙여 넣으세요.'); }}));
+    box.appendChild(el('span', {class: 'path', text: '에이전트가 알아서 설치해요'}));
+  }
+}
+
+function addFiles(id, list) {
+  Array.prototype.forEach.call(list, function (f) {
+    if (!state.files[id].some(function (x) { return x === f.name; })) state.files[id].push(f.name);
+  });
+  update();
+}
+
+function renderBoxes() {
+  var wrap = document.getElementById('boxes');
+  var focused = document.activeElement && document.activeElement.id;
+  wrap.textContent = '';
+  BOXES.forEach(function (b) {
+    var names = state.files[b.id];
+    var input = el('input', {type: 'file', multiple: '', class: 'sr', id: 'f-' + b.id, tabindex: '-1', 'aria-hidden': 'true',
+      onchange: function (e) { addFiles(b.id, e.target.files); e.target.value = ''; }});
+    var drop = el('div', {class: 'drop' + (names.length ? ' more' : ''), role: 'button', tabindex: '0', id: 'd-' + b.id,
+      'aria-label': b.title + ' 칸에 파일 넣기',
+      onclick: function () { input.click(); },
+      onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } },
+      ondragover: function (e) { e.preventDefault(); drop.classList.add('over'); },
+      ondragleave: function () { drop.classList.remove('over'); },
+      ondrop: function (e) { e.preventDefault(); drop.classList.remove('over'); addFiles(b.id, e.dataTransfer.files); }},
+      [el('span', {html: names.length ? '+ 더 넣기' : '<strong>여기에 끌어다 놓기</strong>또는 눌러서 고르기'})]);
+    var ul = el('ul', {class: 'files'});
+    names.forEach(function (n, i) {
+      var warn = null;
+      if (/\.hwp$/i.test(n)) warn = el('span', {class: 'warn', text: '.hwp 는 안 돼요. 한글에서 "다른 이름으로 저장 → HWPX" 로 바꿔 주세요.'});
+      else if (/\.pdf$/i.test(n)) warn = el('span', {class: 'warn', text: 'PDF 는 읽지 못해요. 한글 파일(.hwpx)로 주세요.'});
+      else if (!OK_EXT.test(n)) warn = el('span', {class: 'warn', text: '이 파일 형식은 다루지 못할 수 있어요.'});
+      ul.appendChild(el('li', {}, [docIcon(), el('span', {text: n}),
+        el('button', {type: 'button', class: 'x', 'aria-label': n + ' 빼기', text: '✕',
+          onclick: function () { names.splice(i, 1); update(); }}), warn]));
+    });
+    var kids = [el('h3', {text: b.title}), el('p', {class: 'hint', text: b.hint}), names.length ? ul : null, drop, input];
+    if (b.text) {
+      var ta = el('textarea', {id: 'reftext', 'aria-label': '참고할 글 붙여 넣기', placeholder: '글을 붙여 넣어도 돼요',
+        oninput: function (e) { state.refText = e.target.value; renderMsg(); }});
+      ta.value = state.refText;
+      kids.push(ta);
+    }
+    wrap.appendChild(el('div', {class: 'box' + (names.length || (b.text && state.refText.trim()) ? ' has' : '')}, kids));
+  });
+  if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
+  document.getElementById('where').hidden = ai().web;
+}
+
+function message() {
+  var a = ai(), t = task(), lines = [];
+  lines.push('hwpxin 스킬로 해 줘.');
+  var usable = function (id) { return state.files[id].filter(function (n) { return !/\.(hwp|pdf)$/i.test(n); }); };
+  var listed = BOXES.filter(function (b) { return usable(b.id).length; });
+  if (listed.length) {
+    lines.push('');
+    lines.push(a.web ? '올린 파일:' : '파일은 내 컴퓨터의 ' + document.getElementById('folder').value + '에 있어:');
+    listed.forEach(function (b) { lines.push('- ' + b.title + ': ' + usable(b.id).join(', ')); });
+  }
+  if (state.refText.trim()) {
+    lines.push('');
+    lines.push('참고할 글:');
+    lines.push(state.refText.trim());
+  }
+  lines.push('');
+  var src = [];
+  if (usable('inbound').length) src.push('받은 공문');
+  if (usable('ref').length || state.refText.trim()) src.push('참고할 문서·글');
+  var ask = t.ask;
+  if (ask.indexOf('{src}') >= 0) ask = src.length ? ask.replace('{src}', src.join('과 ')) : ask.replace('값은 {src}에서 가져오고, 모르는 값은 지어내지 말고', '채울 값은 지어내지 말고');
+  lines.push(ask);
+  if (t.id === 'sync' && a.web) lines.push('전에 받은 작업 묶음 파일(…_작업묶음.zip)도 같이 올렸어.');
+  return lines.join('\n');
+}
+
+function renderMsg() { document.getElementById('msg').textContent = message(); }
+
+function renderHowto() {
+  var ol = document.getElementById('howto');
+  ol.textContent = '';
+  var steps = ai().steps.slice();
+  if (task().id === 'sync' && ai().web) steps.splice(1, 1, '고친 한글 파일과 전에 받은 작업 묶음(…_작업묶음.zip)을 함께 창에 끌어다 놓으세요.');
+  steps.forEach(function (s) { ol.appendChild(el('li', {html: s})); });
+}
+
+function copy(text, note) {
+  var done = function () { var c = document.getElementById('copied'); c.textContent = note; setTimeout(function () { c.textContent = ''; }, 4000); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+  } else { fallback(text); done(); }
+}
+function fallback(text) {
+  var ta = el('textarea', {style: 'position:fixed;left:-9999px'});
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+
+function update() {
+  var key = document.activeElement && document.activeElement.getAttribute('data-key');
+  renderChoices(); renderOnce(); renderBoxes(); renderMsg(); renderHowto();
+  if (key) document.querySelector('[data-key="' + key + '"]').focus();
+}
+
+document.getElementById('copy').addEventListener('click', function () { copy(message(), '복사했어요. ' + (ai().web ? ai().name + ' 창에 붙여 넣으세요.' : '에이전트의 새 대화에 붙여 넣으세요.')); });
+document.getElementById('folder').addEventListener('change', renderMsg);
+update();
+</script>
+</body>
+</html>

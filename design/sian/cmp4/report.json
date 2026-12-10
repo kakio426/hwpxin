@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "tool": "sian-compare",
+  "note": "픽셀 지표와 차이 영역은 보조 증거다. 일치도 점수나 통과 판정이 아니며, 비교 이미지를 직접 열어 평가해야 한다.",
+  "reference": {
+    "path": "~/hwpx/design/sian/sian.png",
+    "sha256": "e9cb53d16c3edb7c400edafbe745e8ef2735c5480f3d39c15a939e0b1bee4e60",
+    "format": "png",
+    "width": 1680,
+    "height": 945
+  },
+  "actual": {
+    "path": "~/hwpx/design/sian/r4-1920.png",
+    "sha256": "3f69db8d77f4b4415cbf24ed10d64032732641aa42918b50c9f2d8d6d672c882",
+    "format": "png",
+    "width": 1920,
+    "height": 1080
+  },
+  "comparison": {
+    "aspectDelta": 0,
+    "aspectTolerancePercent": 1,
+    "fit": "strict",
+    "threshold": 40,
+    "shift": 1,
+    "width": 1600,
+    "height": 900
+  },
+  "status": "compared",
+  "metrics": {
+    "changedPixelPercent": 13.36,
+    "meanChannelDiff": 26.2,
+    "regionCount": 12,
+    "omittedRegions": 13,
+    "gridCell": 10
+  },
+  "regions": [
+    {
+      "id": "D1",
+      "x": 10,
+      "y": 10,
+      "width": 900,
+      "height": 320,
+      "percent": {
+        "x": 0.6,
+        "y": 1.1,
+        "width": 56.3,
+        "height": 35.6
+      },
+      "areaPercent": 20,
+      "changedPixelPercent": 16.7,
+      "location": "상단 왼쪽",
+      "brightness": "비슷함"
+    },
+    {
+      "id": "D2",
+      "x": 1220,
+      "y": 10,
+      "width": 360,
+      "height": 280,
+      "percent": {
+        "x": 76.3,
+        "y": 1.1,
+        "width": 22.5,
+        "height": 31.1
+      },
+      "areaPercent": 7,
+      "changedPixelPercent": 40.9,
+      "location": "상단 오른쪽",
+      "brightness": "실제 화면이 더 밝음"
+    },
+    {
+      "id": "D3",
+      "x": 970,
+      "y": 420,
+      "width": 550,
+      "height": 140,
+      "percent": {
+        "x": 60.6,
+        "y": 46.7,
+        "width": 34.4,
+        "height": 15.6
+      },
+      "areaPercent": 5.35,
+      "changedPixelPercent": 26.8,
+      "location": "중단 오른쪽",
+      "brightness": "실제 화면이 더 밝음"
+    },
+    {
+      "id": "D4",
+      "x": 970,
+      "y": 230,
+      "width": 400,
+      "height": 170,
+      "percent": {
+        "x": 60.6,
+        "y": 25.6,
+        "width": 25,
+        "height": 18.9
+      },
+      "areaPercent": 4.72,
+      "changedPixelPercent": 20.5,
+      "location": "중단 오른쪽",
+      "brightness": "실제 화면이 더 밝음"
+    },
+    {
+      "id": "D5",
+      "x": 970,
+      "y": 740,
+      "width": 360,
+      "height": 110,
+      "percent": {
+        "x": 60.6,
+        "y": 82.2,
+        "width": 22.5,
+        "height": 12.2
+      },
+      "areaPercent": 2.75,
+      "changedPixelPercent": 25.9,
+      "location": "하단 오른쪽",
+      "brightness": "실제 화면이 더 어두움"
+    },
+    {
+      "id": "D6",
+      "x": 40,
+      "y": 430,
+      "width": 270,
+      "height": 160,
+      "percent": {
+        "x": 2.5,
+        "y": 47.8,
+        "width": 16.9,
+        "height": 17.8
+      },
+      "areaPercent": 3,
+      "changedPixelPercent": 21.9,
+      "location": "중단 왼쪽",
+      "brightness": "실제 화면이 더 밝음"
+    },
+    {
+      "id": "D7",
+      "x": 350,
+      "y": 430,
+      "width": 200,
+      "height": 180,
+      "percent": {
+        "x": 21.9,
+        "y": 47.8,
+        "width": 12.5,
+        "height": 20
+      },
+      "areaPercent": 2.5,
+      "changedPixelPercent": 20.7,
+      "location": "중단 왼쪽",
+      "brightness": "비슷함"
+    },
+    {
+      "id": "D8",
+      "x": 50,
+      "y": 350,
+      "width": 240,
+      "height": 60,
+      "percent": {
+        "x": 3.1,
+        "y": 38.9,
+        "width": 15,
+        "height": 6.7
+      },
+      "areaPercent": 1,
+      "changedPixelPercent": 37.6,
+      "location": "중단 왼쪽",
+      "brightness": "실제 화면이 더 어두움"
+    },
+    {
+      "id": "D9",
+      "x": 640,
+      "y": 430,
+      "width": 180,
+      "height": 150,
+      "percent": {
+        "x": 40,
+        "y": 47.8,
+        "width": 11.3,
+        "height": 16.7
+      },
+      "areaPercent": 1.88,
+      "changedPixelPercent": 18,
+      "location": "중단 가운데",
+      "brightness": "비슷함"
+    },
+    {
+      "id": "D10",
+      "x": 330,
+      "y": 740,
+      "width": 300,
+      "height": 70,
+      "percent": {
+        "x": 20.6,
+        "y": 82.2,
+        "width": 18.8,
+        "height": 7.8
+      },
+      "areaPercent": 1.46,
+      "changedPixelPercent": 22.3,
+      "location": "하단 왼쪽",
+      "brightness": "비슷함"
+    },
+    {
+      "id": "D11",
+      "x": 40,
+      "y": 620,
+      "width": 340,
+      "height": 50,
+      "percent": {
+        "x": 2.5,
+        "y": 68.9,
+        "width": 21.3,
+        "height": 5.6
+      },
+      "areaPercent": 1.18,
+      "changedPixelPercent": 27.1,
+      "location": "하단 왼쪽",
+      "brightness": "비슷함"
+    },
+    {
+      "id": "D12",
+      "x": 40,
+      "y": 690,
+      "width": 200,
+      "height": 60,
+      "percent": {
+        "x": 2.5,
+        "y": 76.7,
+        "width": 12.5,
+        "height": 6.7
+      },
+      "areaPercent": 0.83,
+      "changedPixelPercent": 37.5,
+      "location": "하단 왼쪽",
+      "brightness": "실제 화면이 더 밝음"
+    }
+  ],
+  "outputs": {
+    "sideBySide": {
+      "path": "~/hwpx/design/sian/cmp4/side-by-side.png",
+      "sha256": "b55ef7e2d05d2c24fcbe4cfbdedcd612adeeb9d5ed2f09dc5d825d15c6db8542",
+      "width": 3216,
+      "height": 900
+    },
+    "overlay": {
+      "path": "~/hwpx/design/sian/cmp4/overlay.png",
+      "sha256": "54e86211b5acbee748e167515bdc76bce602d43bf31915d31b5cd21fd7d9e363",
+      "width": 1600,
+      "height": 900
+    },
+    "diff": {
+      "path": "~/hwpx/design/sian/cmp4/diff.png",
+      "sha256": "d232a81e56062e8d08add88a32799c2e4bd7c4427e3061d57f30f327e2110ba4",
+      "width": 1600,
+      "height": 900
+    }
+  },
+  "differenceDrafts": [
+    {
+      "description": "D1 상단 왼쪽 (x 0.6%, y 1.1%, 56.3%×35.6%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D2 상단 오른쪽 (x 76.3%, y 1.1%, 22.5%×31.1%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D3 중단 오른쪽 (x 60.6%, y 46.7%, 34.4%×15.6%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D4 중단 오른쪽 (x 60.6%, y 25.6%, 25%×18.9%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D5 하단 오른쪽 (x 60.6%, y 82.2%, 22.5%×12.2%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D6 중단 왼쪽 (x 2.5%, y 47.8%, 16.9%×17.8%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D7 중단 왼쪽 (x 21.9%, y 47.8%, 12.5%×20%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D8 중단 왼쪽 (x 3.1%, y 38.9%, 15%×6.7%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D9 중단 가운데 (x 40%, y 47.8%, 11.3%×16.7%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D10 하단 왼쪽 (x 20.6%, y 82.2%, 18.8%×7.8%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D11 하단 왼쪽 (x 2.5%, y 68.9%, 21.3%×5.6%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    },
+    {
+      "description": "D12 하단 왼쪽 (x 2.5%, y 76.7%, 12.5%×6.7%): 시안과 다름. 무엇이 다른지 비교 이미지에서 확인해 적는다.",
+      "status": "open",
+      "resolution": ""
+    }
+  ]
+}
