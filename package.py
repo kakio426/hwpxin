@@ -22,7 +22,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.join(HERE, 'plugins', 'hwpxin', 'skills', 'hwpxin')
 DIST = os.path.join(HERE, 'dist')
 SKIP_DIRS = {'__pycache__', '.git'}
-LEAK = re.compile(r'/Users/[a-z]+|\d{6}-[1-4]\d{6}|01[016789]-\d{3,4}-\d{4}')
+def _leak_pattern():
+    """개인 정보로 볼 글자. 이 컴퓨터에서만 막을 낱말(학교 이름, 계정 이름 등)은 저장소에 올리지 않는
+    `.private-words` 파일에 한 줄에 하나씩 적어 둔다."""
+    words = [r'/Users/[a-z]+', r'\d{6}-[1-4]\d{6}', r'01[016789]-\d{3,4}-\d{4}']
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.private-words')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            words += [re.escape(w.strip()) for w in f if w.strip() and not w.startswith('#')]
+    return re.compile('|'.join(words))
+
+
+LEAK = _leak_pattern()
 
 INSTRUCTIONS = '''너는 한국 학교의 한글 문서 업무를 돕는 도우미다. 한글(.hwpx) 문서를 다룰 때는 반드시 첨부된 hwpxin 도구를 쓴다.
 
