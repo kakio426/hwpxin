@@ -23,6 +23,8 @@
 
 처음 한 번만 하면 됩니다. 따로 깔 프로그램은 없습니다. 스킬은 Python 표준 기능만 쓰므로, AI 서비스가 스킬을 돌리는 곳이면 그대로 돕니다.
 
+유료 계정(ChatGPT Plus 이상, Gemini Pro 이상, Claude Pro 이상)을 기준으로 안내합니다. 무료 계정에서 되는지는 확인하지 않았습니다.
+
 올릴 파일은 [`dist/hwpxin.zip`](dist/hwpxin.zip) 하나입니다. Claude, ChatGPT, Gemini 모두 같은 파일을 올립니다 (풀지 말고 그대로 올리세요).
 
 ### 웹에서 쓰기
