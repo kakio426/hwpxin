@@ -609,9 +609,26 @@ RDF_SEC = ('<rdf:Description rdf:about=""><ns0:hasPart xmlns:ns0="http://www.han
 RDF_TAIL = '<rdf:Description rdf:about=""><rdf:type rdf:resource="http://www.hancom.co.kr/hwpml/2016/meta/pkg#Document"/></rdf:Description></rdf:RDF>'
 
 
+def bundled(path):
+    """스킬에 든 견본 문서를 찾는다. 글자 파일만 받는 곳(Gemini 스킬 등)에 올리려고
+    견본을 '이름.hwpx.b64.txt' 로 바꿔 묶었으면, 임시 폴더에 풀어 그 경로를 준다."""
+    import base64, os, tempfile
+    packed = path + '.b64.txt'
+    if os.path.isfile(path) or not os.path.isfile(packed):
+        return path
+    out = os.path.join(tempfile.gettempdir(), 'hwpxin-bundled', os.path.basename(path))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(packed, 'rb') as f:
+        data = base64.b64decode(f.read())
+    with open(out, 'wb') as f:
+        f.write(data)
+    return out
+
+
 class Document:
     def __init__(self, path):
         import os
+        path = bundled(path)
         if not os.path.isfile(path):
             raise EditError('파일이 없습니다: %s' % path)
         base = os.path.basename(path)

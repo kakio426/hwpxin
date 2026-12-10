@@ -1,0 +1,12 @@
+{
+  "name": "hwpxin",
+  "description": "한글(.hwpx) 문서 도우미",
+  "owner": {"name": "kakio426"},
+  "plugins": [
+    {
+      "name": "hwpxin",
+      "source": "./plugins/hwpxin",
+      "description": "한글(.hwpx) 문서를 읽고, 채우고, 고치고, 서로 맞춥니다."
+    }
+  ]
+}

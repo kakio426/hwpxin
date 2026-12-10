@@ -21,22 +21,41 @@
 
 ## 설치
 
-`dist/hwpxin.zip` 파일 하나를 올리면 됩니다. Python 이 깔려 있어야 하고(대부분의 AI 도구에는 이미 들어 있습니다), 따로 설치할 프로그램은 없습니다.
+처음 한 번만 하면 됩니다. 따로 깔 프로그램은 없습니다. 스킬은 Python 표준 기능만 쓰므로, AI 서비스가 스킬을 돌리는 곳이면 그대로 돕니다.
 
-| 어디서 | 설치 | 확인 여부 |
-|---|---|---|
-| Claude 데스크톱 앱, Claude Code | 설정의 스킬에서 `hwpxin.zip` 올리기. 또는 `~/.claude/skills/` 에 `hwpxin` 폴더 두기 | 확인함 (Mac) |
-| claude.ai 채팅 | 설정 → 기능 → 스킬에서 `hwpxin.zip` 올리기 | 같은 스킬 형식. 직접 확인은 아직 |
-| ChatGPT (Plus, 웹) | 설치 없이, 대화에 `hwpxin.zip` 과 문서를 함께 올리고 `dist/맞춤 지침.txt` 의 글을 붙여 부탁하기 | 확인함 (2026-12-09, 예제 문서로 결과 파일과 작업 묶음까지 받음) |
-| ChatGPT 스킬 올리기 | Plugins → Plugin Directory → Skills → Add → Upload from your computer | 직접 확인은 아직. Business·Enterprise·Edu 계정용이라고 안내되어 있음 |
-| Codex | 작업 폴더의 `.agents/skills/` 또는 `~/.agents/skills/` 에 `hwpxin` 폴더 두기 | 확인함 (2026-12-09, 예제 문서) |
-| Gemini CLI | `gemini skills install hwpxin.skill` 또는 `~/.gemini/skills/` 에 폴더 두기 | 형식은 맞춤. 직접 확인은 못 함 |
-| Gemini 앱(웹, Pro) | 설치 없이, 대화에 `hwpxin.zip` 과 문서를 함께 올리고 `맞춤 지침.txt` 의 글을 붙여 부탁하기 | 확인함 (2026-12-09, 예제 문서로 결과 파일 받음) |
+올릴 파일은 [`dist/hwpxin.zip`](dist/hwpxin.zip) 하나입니다. Claude, ChatGPT, Gemini 모두 같은 파일을 올립니다 (풀지 말고 그대로 올리세요).
+
+### 웹에서 쓰기
+
+| 서비스 | 처음 한 번 (스킬 올리기) | 쓸 때 | 확인 |
+|---|---|---|---|
+| **ChatGPT** (Plus 개인 계정에서 확인) | 왼쪽 **플러그인** → 위의 **스킬** 탭 → **추가** → **컴퓨터에서 업로드** → `hwpxin.zip` | 입력창 위에서 **Work** 를 고르고, 문서를 올리고, `hwpxin` 스킬을 골라 부탁 | 확인함 (2026-12-10) |
+| **Gemini** (Pro 개인 계정에서 확인) | 왼쪽 **더보기** → **맞춤설정** → **스킬** 탭 → **만들기** → **업로드하기** → `hwpxin.zip` → **만들기** | 입력창 아래에서 **태스크** 를 고르고, 문서를 올리고, `@hwpxin` 을 적어 부탁 | 확인함 (2026-12-10) |
+| **Claude** (claude.ai, 데스크톱 앱) | 설정 → 기능(Capabilities) → 스킬 → 업로드 → `hwpxin.zip` | 문서를 올리고 부탁 | 같은 스킬 형식. 이번에는 직접 확인하지 못함 |
+
+꼭 지킬 것: **ChatGPT 는 Work, Gemini 는 태스크** 로 바꾼 뒤 부탁하세요. 같은 서비스라도 일반 채팅에서는 스킬의 프로그램을 돌리지 않습니다. 시험해 보니 Gemini 채팅은 "스킬의 스크립트를 실행할 수 없다" 고 답했고, ChatGPT 채팅은 스킬을 쓰지 않고 파일 속을 직접 고쳤습니다.
+
+시험 방법: 학교 이름 하나를 바꿔 달라고 부탁하고, 받은 한글 파일을 원본과 비교했습니다. 두 서비스 모두 바꾼 곳은 그 한 곳뿐이었고, 손대지 않은 부분은 원본과 똑같았습니다. hwpxin 이 실제로 돌았다는 뜻입니다.
+
+### 컴퓨터에서 쓰기 (Claude Code, Codex)
+
+공문이 있는 폴더를 직접 다루므로 가장 편합니다. 아래 줄을 한 번 입력하면 설치됩니다.
+
+| 도구 | 설치 |
+|---|---|
+| Claude Code | `/plugin marketplace add kakio426/hwpxin` 다음 `/plugin install hwpxin@hwpxin` |
+| Codex | `codex plugin marketplace add kakio426/hwpxin` 다음 `codex plugin add hwpxin@hwpxin` |
+
+두 도구 모두 이 저장소를 내려받은 폴더로 설치해 보고, 설치된 사본으로 자체 시험을 돌려 통과했습니다 (2026-12-10). 위의 `kakio426/hwpxin` 주소로 설치하려면 저장소가 공개되어 있어야 합니다.
+
+### 스킬 메뉴가 없는 곳에서
+
+스킬을 올릴 수 없는 서비스나 계정에서는 대화에 `hwpxin.zip` 과 문서를 함께 올리고, [`dist/맞춤 지침.txt`](dist/맞춤%20지침.txt) 의 글을 붙여 부탁합니다. 코드를 실행하고 파일을 내려 주는 기능이 있어야 합니다.
 
 ### 폴더가 보이는 곳과 채팅창의 차이
 
-- **컴퓨터의 폴더를 직접 다루는 곳** (Claude 데스크톱 앱, Claude Code, Codex, Gemini CLI): 공문 옆에 작업 폴더가 생기고, 고친 파일을 다시 올릴 필요가 없습니다. 가장 편합니다.
-- **채팅창에 파일을 올리는 곳** (claude.ai, ChatGPT): 결과물과 함께 `…_작업묶음.zip` 파일을 하나 더 줍니다. 열어 볼 필요 없이 보관만 하세요. 한글에서 고친 뒤 다른 문서에도 맞추려면 **고친 파일과 작업 묶음을 함께** 올리면 됩니다.
+- **컴퓨터의 폴더를 직접 다루는 곳** (Claude Code, Codex): 공문 옆에 작업 폴더가 생기고, 고친 파일을 다시 올릴 필요가 없습니다. 가장 편합니다.
+- **채팅창에 파일을 올리는 곳** (ChatGPT, Gemini, claude.ai): 결과물과 함께 `…_작업묶음.zip` 파일을 하나 더 줍니다. 열어 볼 필요 없이 보관만 하세요. 한글에서 고친 뒤 다른 문서에도 맞추려면 **고친 파일과 작업 묶음을 함께** 올리면 됩니다.
 
 ### 알아 둘 것
 
@@ -53,10 +72,15 @@
 ## 만드는 사람에게
 
 ```bash
-python3 hwpxin/scripts/selftest.py                    # 전체 흐름 자체 시험
-python3 hwpxin/scripts/corpus_test.py 폴더 --limit 300   # 실제 문서로 읽기·왕복·무작위 편집 시험
-python3 package.py                                      # dist/ 에 배포 파일 만들기
+python3 plugins/hwpxin/skills/hwpxin/scripts/selftest.py                    # 전체 흐름 자체 시험
+python3 plugins/hwpxin/skills/hwpxin/scripts/corpus_test.py 폴더 --limit 300   # 실제 문서로 읽기·왕복·무작위 편집 시험
+python3 package.py                                                            # dist/ 에 배포 파일 만들기 (묶은 것을 풀어 한 번 더 시험)
+claude plugin validate .                                                      # 플러그인 파일 검사
 ```
+
+스킬 본체는 `plugins/hwpxin/skills/hwpxin/` 에 있습니다. `.claude-plugin/` 은 Claude Code, `.agents/plugins/` 는 Codex 가 읽는 설치 목록입니다.
+
+Gemini 스킬은 글자 파일(.py .md .json .yaml .txt)만 받습니다. 그래서 `package.py` 는 스킬에 든 견본 한글 파일을 `이름.hwpx.b64.txt` 로 바꿔 묶고, 스크립트는 쓸 때 풀어 씁니다.
 
 ## 라이선스
 

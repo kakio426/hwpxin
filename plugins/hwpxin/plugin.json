@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hwpxin",
+  "version": "1.0.0",
+  "description": "한글(.hwpx) 문서를 읽고, 채우고, 고치고, 서로 맞춥니다. 공문 대응, 서식 채우기, 명단별 문서, 시험지 만들기.",
+  "license": "MIT",
+  "repository": "https://github.com/kakio426/hwpxin"
+}

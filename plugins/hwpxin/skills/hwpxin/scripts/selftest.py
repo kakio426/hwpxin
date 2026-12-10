@@ -17,7 +17,7 @@ import hwpxlib as H
 import facts as F
 from edit_hwpx import all_paras
 
-SAMPLE = os.path.join(os.path.dirname(HERE), 'examples', 'sample.hwpx')
+SAMPLE = H.bundled(os.path.join(os.path.dirname(HERE), 'examples', 'sample.hwpx'))
 fails = []
 
 
