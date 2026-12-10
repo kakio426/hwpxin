@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#f6f2e8"/>
+  <g transform="translate(256 20) scale(0.7) translate(-256 -60)">
   <g fill="none" stroke="#1f5a46" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
     <!-- 펼친 책 -->
     <path d="M256 392 C214 364 150 356 76 366 L76 168 C120 162 160 164 196 176"/>
@@ -21,4 +22,6 @@
     <path d="M224 292 C198 290 178 276 168 254 C194 256 214 270 224 292 Z"/>
     <path d="M288 292 C314 290 334 276 344 254 C318 256 298 270 288 292 Z"/>
   </g>
+  </g>
+  <text x="256" y="436" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="132" letter-spacing="2" fill="#1f5a46">hwpx</text>
 </svg>
