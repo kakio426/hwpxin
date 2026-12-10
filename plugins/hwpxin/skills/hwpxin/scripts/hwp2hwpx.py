@@ -276,6 +276,8 @@ class Converter:
         self.ids = 0
         self.note_no = 0
         self.plain = []
+        self.first_cold = None
+        self.text_width = 42520
 
     def miss(self, what):
         self.notes[what] = self.notes.get(what, 0) + 1
@@ -309,7 +311,7 @@ class Converter:
         a = c['attr']
         return 'id="%d" zOrder="%d" numberingType="%s" textWrap="%s" textFlow="%s" lock="0" dropcapstyle="None"' % (
             c['inst'] or self.nid(), c['z'], numbering,
-            pick(['SQUARE', 'TIGHT', 'THROUGH', 'TOP_AND_BOTTOM', 'BEHIND_TEXT', 'IN_FRONT_OF_TEXT'], (a >> 21) & 7, 3),
+            pick(['SQUARE', 'TOP_AND_BOTTOM', 'BEHIND_TEXT', 'IN_FRONT_OF_TEXT'], (a >> 21) & 7, 1),
             pick(['BOTH_SIDES', 'LEFT_ONLY', 'RIGHT_ONLY', 'LARGEST_ONLY'], (a >> 24) & 3))
 
     # ── 문단들
@@ -338,7 +340,7 @@ class Converter:
             if not runs or runs[-1][0] != sid:
                 runs.append((sid, []))
             runs[-1][1].append((kind, xml))
-        line = []
+        line, fields = [], []
         for pos, it in p.items:
             k = it[0]
             if k == 't':
@@ -363,10 +365,22 @@ class Converter:
                 put(shape_at(pos), 't', '<hp:fwSpace/>')
             elif k == 'hyphen':
                 put(shape_at(pos), 't', '<hp:hyphen/>')
+            elif k == 'fend':
+                if fields:
+                    fid = fields.pop()
+                    if fid:
+                        put(shape_at(pos), 'c', '<hp:ctrl><hp:fieldEnd beginIDRef="%d" fieldid="%d"/></hp:ctrl>' % fid)
             elif k == 'c':
-                xml = self.ctrl(it[1], depth)
+                if ctrl_id(it[1]).startswith('%'):
+                    xml, fid = self.field(it[1])
+                    fields.append(fid)
+                else:
+                    xml = self.ctrl(it[1], depth)
                 if xml:
                     put(shape_at(pos), 'c', xml)
+        for fid in reversed(fields):                              # 문단 안에서 닫히지 않은 누름틀은 문단 끝에서 닫는다
+            if fid:
+                put(shape_at(p.nchars), 'c', '<hp:ctrl><hp:fieldEnd beginIDRef="%d" fieldid="%d"/></hp:ctrl>' % fid)
         if depth == 0:
             self.plain.append(''.join(line))
         body = []
@@ -396,8 +410,12 @@ class Converter:
     def ctrl(self, rec, depth):
         cid = ctrl_id(rec)
         rd = Reader(rec.data, 4)
-        if cid in ('secd', 'cold'):
-            return self.cold(rd) if cid == 'cold' and depth else ''      # 구역 첫머리 것은 section() 이 따로 쓴다
+        if cid == 'secd':
+            return ''
+        if cid == 'cold':
+            if rec is self.first_cold:                                # 구역 첫머리 것은 section() 이 따로 쓴다
+                return ''
+            return self.cold(rd)
         if cid == 'tbl ':
             return self.table(rec, rd, depth)
         if cid in ('head', 'foot'):
@@ -438,11 +456,11 @@ class Converter:
             script = ''
             if eq is not None and len(eq.data) >= 6:
                 script = Reader(eq.data, 4).wstr()
-            self.miss('수식 (식의 글자만 옮김)')
-            return '<hp:t>%s</hp:t>' % esc('[수식: %s]' % script) if script else ''
+            c = self.common(rd)
+            return ('<hp:equation %s version="Equation Version 60" baseLine="85" textColor="#000000" baseUnit="1000" '
+                    'lineMode="CHAR" font="HancomEQN">%s<hp:shapeComment>수식입니다.</hp:shapeComment><hp:script>%s</hp:script>'
+                    '</hp:equation>' % (self.wrap_attrs(c, 'EQUATION'), self.sz_pos(c), esc(script)))
         if cid.startswith('%'):
-            if cid == '%clk':
-                self.miss('누름틀 (안의 글자는 옮기고 틀은 옮기지 못함)')
             return ''
         if cid in ('bokm', 'pghd', 'nwno', 'pgct', 'idxm', 'tcps', 'tdut', 'form'):
             return ''
@@ -456,11 +474,18 @@ class Converter:
         return ''
 
     def cold(self, rd):
-        attr, gap = rd.take('HH')
+        attr = rd.take('H')
         n = max(1, (attr >> 2) & 255)
-        return '<hp:ctrl><hp:colPr id="" type="%s" layout="%s" colCount="%d" sameSz="1" sameGap="%d"/></hp:ctrl>' % (
-            pick(['NEWSPAPER', 'BALANCED_NEWSPAPER', 'PARALLEL'], attr & 3), pick(['LEFT', 'RIGHT', 'MIRROR'], (attr >> 10) & 3),
-            n, gap if n > 1 else 0)
+        head = '<hp:ctrl><hp:colPr id="" type="%s" layout="%s" colCount="%d"' % (
+            pick(['NEWSPAPER', 'BALANCED_NEWSPAPER', 'PARALLEL'], attr & 3), pick(['LEFT', 'RIGHT', 'MIRROR'], (attr >> 10) & 3), n)
+        if n < 2 or (attr >> 12) & 1:
+            gap = rd.take('H')
+            return head + ' sameSz="1" sameGap="%d"/></hp:ctrl>' % (gap if n > 1 else 0)
+        rd.take('H')
+        cols = [rd.take('HH') for _ in range(n)]
+        total = sum(w + g for w, g in cols) or 1
+        return head + ' sameSz="0" sameGap="0">%s</hp:colPr></hp:ctrl>' % ''.join(
+            '<hp:colSz width="%d" gap="%d"/>' % (w * self.text_width // total, g * self.text_width // total) for w, g in cols)
 
     def box(self, para_recs, depth, width=0, height=0, treat_as_char=1, fill=1):
         """글자가 든 도형을 한 칸짜리 표로 옮긴다."""
@@ -545,13 +570,105 @@ class Converter:
         gather(rec)
         if not texts:
             gather(comp)
+        if not texts or len(texts) == 1:
+            xml = self.shape(c, comp, texts[0] if texts else None, depth)
+            if xml:
+                return xml
         if texts:
-            self.miss('글상자·글자가 든 도형 (한 칸짜리 표로 옮김)')
+            self.miss('묶은 글상자·글자가 든 도형 (한 칸짜리 표로 옮김)')
             return ''.join(self.box(p, depth, c['width'], c['height'], c['attr'] & 1) for p in texts)
         kind = '묶은 개체' if comp.first(hwp5.SHAPE_CONTAINER) is not None else \
                'OLE 개체·차트' if comp.first(hwp5.SHAPE_OLE) is not None else '도형 (선·사각형·원 등)'
         self.miss(kind)
         return ''
+
+    def field(self, rec):
+        """누름틀의 시작 표시. (XML, (id, fieldid)) 를 낸다. 누름틀이 아닌 필드는 표시 없이 글자만 남긴다."""
+        if ctrl_id(rec) != '%clk':
+            return '', None
+        rd = Reader(rec.data, 4)
+        rd.take('IB')
+        cmd = rd.wstr()
+        fid = rd.take('I') if rd.left() >= 4 else 0
+        def part(key):
+            i = cmd.find(key + ':wstring:')
+            if i < 0:
+                return ''
+            j = cmd.find(':', i + len(key) + 9)
+            try:
+                n = int(cmd[i + len(key) + 9:j])
+            except ValueError:
+                return ''
+            return cmd[j + 1:j + 1 + n]
+        ident = (self.nid(), fid or self.nid())
+        return ('<hp:ctrl><hp:fieldBegin id="%d" type="CLICK_HERE" name="" editable="1" dirty="0" zorder="-1" fieldid="%d">'
+                '<hp:parameters cnt="4" name=""><hp:integerParam name="Prop">9</hp:integerParam>'
+                '<hp:stringParam name="Command" xml:space="preserve">%s</hp:stringParam><hp:stringParam name="Direction">%s'
+                '</hp:stringParam><hp:stringParam name="HelpState">%s</hp:stringParam></hp:parameters></hp:fieldBegin></hp:ctrl>' % (
+                    ident[0], ident[1], esc(cmd), esc(part('Direction')), esc(part('HelpState')))), ident
+
+    def shape(self, c, comp, text_paras, depth):
+        """선·사각형(글상자)·타원을 옮긴다. 그 밖의 도형은 빈 글자를 낸다."""
+        d = comp.data
+        kind = d[3::-1].decode('latin-1') if len(d) >= 4 else ''
+        tag = {'$rec': 'rect', '$lin': 'line', '$ell': 'ellipse'}.get(kind)
+        off = 8 if d[:4] == d[4:8] else 4
+        if tag is None or len(d) < off + 44 + 48:
+            return ''
+        x, y, _, _, iw, ih, cw, ch, flip, angle, cx, cy = struct.unpack_from('<iiHHIIIIIhii', d, off)
+        nmat = struct.unpack_from('<H', d, off + 42)[0]
+        rd = Reader(d, off + 44 + 48 + nmat * 96)
+        lcolor, lwidth, lattr = rd.take('IiI') if rd.left() >= 12 else (0, 33, 1)
+        rd.take('B')
+        fill = ''
+        if rd.left() >= 4:
+            ftype = rd.take('I')
+            if ftype & 1 and rd.left() >= 12:
+                face, hatch, _ = rd.take('IIi')
+                fill = '<hc:fillBrush><hc:winBrush faceColor="%s" hatchColor="%s" alpha="0"/></hc:fillBrush>' % (
+                    color(face), color(hatch) if color(hatch) != 'none' else '#000000')
+        iw, ih = iw or cw or c['width'] or 1, ih or ch or c['height'] or 1
+        cw, ch = cw or c['width'] or iw, ch or c['height'] or ih
+        head = ('<hp:offset x="%d" y="%d"/><hp:orgSz width="%d" height="%d"/><hp:curSz width="%d" height="%d"/>'
+                '<hp:flip horizontal="%d" vertical="%d"/><hp:rotationInfo angle="%d" centerX="%d" centerY="%d" rotateimage="1"/>'
+                '<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>'
+                '<hc:scaMatrix e1="%.6f" e2="0" e3="0" e4="0" e5="%.6f" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>'
+                '</hp:renderingInfo><hp:lineShape color="%s" width="%d" style="%s" endCap="FLAT" headStyle="NORMAL" '
+                'tailStyle="NORMAL" headfill="1" tailfill="1" headSz="MEDIUM_MEDIUM" tailSz="MEDIUM_MEDIUM" outlineStyle="NORMAL" '
+                'alpha="0"/>%s<hp:shadow type="NONE" color="#B2B2B2" offsetX="0" offsetY="0" alpha="0"/>' % (
+                    x & 0xFFFFFFFF, y & 0xFFFFFFFF, iw, ih, cw, ch, flip & 1, (flip >> 1) & 1, angle, cx, cy, cw / iw, ch / ih,
+                    color(lcolor) if color(lcolor) != 'none' else '#000000', max(0, lwidth), pick(LINE[:12], lattr & 0x3F, 1),
+                    fill if tag != 'line' else ''))
+        attrs = '%s href="" groupLevel="0" instid="%d"' % (self.wrap_attrs(c, 'PICTURE'), self.nid())
+        if tag == 'line':
+            rec = comp.first(hwp5.SHAPE_LINE)
+            sx, sy, ex, ey = struct.unpack_from('<4i', rec.data) if rec is not None and len(rec.data) >= 16 else (0, 0, iw, 0)
+            return '<hp:line %s isReverseHV="0">%s<hc:startPt x="%d" y="%d"/><hc:endPt x="%d" y="%d"/>%s</hp:line>' % (
+                attrs, head, sx, sy, ex, ey, self.sz_pos(c))
+        if tag == 'ellipse':
+            rec = comp.first(hwp5.SHAPE_ELLIPSE)
+            v = struct.unpack_from('<14i', rec.data, 4) if rec is not None and len(rec.data) >= 60 else \
+                (iw // 2, ih // 2, iw, ih // 2, iw // 2, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+            names = ('center', 'ax1', 'ax2', 'start1', 'end1', 'start2', 'end2')
+            pts = ''.join('<hc:%s x="%d" y="%d"/>' % (n, v[i * 2], v[i * 2 + 1]) for i, n in enumerate(names))
+            return '<hp:ellipse %s intervalDirty="0" hasArcPr="0" arcType="NORMAL">%s%s%s</hp:ellipse>' % (
+                attrs, head, pts, self.sz_pos(c))
+        rec = comp.first(hwp5.SHAPE_RECT)
+        pts = struct.unpack_from('<8i', rec.data, 1) if rec is not None and len(rec.data) >= 33 else (0, 0, iw, 0, iw, ih, 0, ih)
+        ratio = rec.data[0] if rec is not None and rec.data else 0
+        draw = ''
+        if text_paras:
+            lh = next((k for k in comp.kids if k.tag == hwp5.LIST_HEADER), None)
+            va, m, last = 0, (283, 283, 283, 283), iw
+            if lh is not None and len(lh.data) >= 20:
+                va = (struct.unpack_from('<I', lh.data, 4)[0] >> 5) & 3
+                m = struct.unpack_from('<4H', lh.data, 8)
+                last = struct.unpack_from('<I', lh.data, 16)[0] or iw
+            draw = ('<hp:drawText lastWidth="%d" name="" editable="0">%s%s</hp:subList><hp:textMargin left="%d" right="%d" '
+                    'top="%d" bottom="%d"/></hp:drawText>' % (last, SUBLIST % (pick(['TOP', 'CENTER', 'BOTTOM'], va), 0, 0),
+                                                              self.paras(text_paras, depth + 1), m[0], m[1], m[2], m[3]))
+        return ('<hp:rect %s ratio="%d">%s%s<hc:pt0 x="%d" y="%d"/><hc:pt1 x="%d" y="%d"/><hc:pt2 x="%d" y="%d"/>'
+                '<hc:pt3 x="%d" y="%d"/>%s</hp:rect>' % ((attrs, ratio, head, draw) + tuple(pts) + (self.sz_pos(c),)))
 
     def picture(self, c, comp, pic):
         d = pic.data
@@ -602,6 +719,7 @@ class Converter:
             p0 = parse_para(paras[0])
             secd = next((k for k in p0.ctrls if ctrl_id(k) == 'secd'), None)
             cold = next((k for k in p0.ctrls if ctrl_id(k) == 'cold'), None)
+            self.first_cold = cold
             first = self.secpr(secd) + (self.cold(Reader(cold.data, 4)) if cold is not None else
                                         '<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/></hp:ctrl>')
         out = ['%s<hs:sec %s>' % (XML, NS)]
@@ -631,6 +749,7 @@ class Converter:
                 if k.tag == hwp5.PAGE_BORDER_FILL and len(k.data) >= 14:
                     fills.append(struct.unpack_from('<I5H', k.data))
         w, h, left, right, top, bottom, header, footer, gutter, pattr = page
+        self.text_width = max(1000, (h if pattr & 1 else w) - left - right - gutter)
         o = ['<hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="%d" tabStop="%d" tabStopVal="%d" tabStopUnit="HWPUNIT" '
              'outlineShapeIDRef="%d" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0">'
              '<hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/>'

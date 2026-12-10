@@ -41,7 +41,11 @@ class XlsxDoc:
     """받은 엑셀 파일을 사실의 출처로 쓸 수 있게 감싼다."""
 
     def __init__(self, path):
-        self.x = Xlsx(path)
+        if path.lower().endswith('.xls'):
+            from xls import Xls
+            self.x = Xls(path)
+        else:
+            self.x = Xlsx(path)
         self.paras = []
         for i, (name, _) in enumerate(self.x.sheets):
             for addr, val, _f in self.x.cells(name):
@@ -177,7 +181,7 @@ class Task:
                 except PdfError as e:
                     die('%s: %s' % (os.path.basename(p), e))
             else:
-                self._docs[p] = OdtDoc(p) if low.endswith('.odt') else XlsxDoc(p) if low.endswith('.xlsx') else H.Document(p)
+                self._docs[p] = OdtDoc(p) if low.endswith('.odt') else XlsxDoc(p) if low.endswith(('.xlsx', '.xls')) else H.Document(p)
         return self._docs[p]
 
     def school_path(self):
@@ -223,7 +227,7 @@ def cmd_init(a):
                 inbound[i] = p = hwp2hwpx.ensure_hwpx(p)
             except hwp5.HwpError as e:
                 die('%s: %s' % (os.path.basename(p), e))
-        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx', '.pdf', '.docx', '.pptx')):
+        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx', '.xls', '.pdf', '.docx', '.pptx')):
             die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀), PDF·워드·파워포인트(읽기만) 파일만 읽을 수 있습니다. 예전 한글 파일(.hwp)은 주면 .hwpx 로 바꿔 씁니다.' % os.path.basename(p))
     d = a.dir
     if not d:

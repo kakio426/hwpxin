@@ -5,10 +5,14 @@
 읽는 길은 둘이다.
   1. 실행 환경에 PDF 도구(pdfminer.six, pypdf, PyPDF2)가 이미 있으면 그것을 쓴다.
   2. 없으면 이 파일의 자체 해석기로 읽는다 (Python 표준 라이브러리만 씀).
-스캔한 그림으로 된 PDF 는 글자가 없어서 읽지 못한다. 암호·보안이 걸린 PDF 도 자체 해석기로는 읽지 못한다.
+스캔한 그림으로 된 PDF 는 글자가 없어서 읽지 못한다.
+복사·편집 제한만 걸린 PDF(여는 암호 없음, RC4·AES-128)는 자체 해석기가 풀어서 읽는다.
+열 때 암호를 묻는 PDF 와 최신 방식(AES-256) 보안 PDF 는 자체 해석기로는 읽지 못한다.
 표는 칸 구분 없이 줄 단위 글자로만 나온다.
 """
+import hashlib
 import re
+import struct
 import zlib
 
 from odt import OdtDoc, OdtPara
@@ -32,10 +36,11 @@ class Name(str):
 
 
 class Stream:
-    __slots__ = ('dict', 'raw')
+    __slots__ = ('dict', 'raw', 'crypt')
 
     def __init__(self, d, raw):
         self.dict, self.raw = d, raw
+        self.crypt = None                 # 보안 PDF: 아직 풀지 않은 스트림이면 (객체 번호, 세대 번호)
 
 
 WS = b' \t\r\n\x0c\x00'
@@ -233,6 +238,133 @@ def _lzw(data):
     return bytes(out)
 
 
+# ───────────────────────── 보안(복사·편집 제한) 풀기 ─────────────────────────
+
+_PAD = bytes.fromhex('28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A')
+NEED_PASSWORD = ('열 때 암호를 넣어야 하는 PDF 라서 읽지 못했습니다. '
+                 '암호를 푼 PDF 나 한글 파일(.hwpx)로 주세요.')
+NEW_SECURITY = ('최신 방식 보안(AES-256)이 걸린 PDF 라서 읽지 못했습니다. '
+                '보안이 없는 PDF 나 한글 파일(.hwpx)로 주세요.')
+ODD_SECURITY = ('표준이 아닌 보안(인증서·전용 보안 프로그램)이 걸린 PDF 라서 읽지 못했습니다. '
+                '보안이 없는 PDF 나 한글 파일(.hwpx)로 주세요.')
+
+
+def _rc4(key, data):
+    s = list(range(256))
+    j, n = 0, len(key)
+    for i in range(256):
+        j = (j + s[i] + key[i % n]) & 255
+        s[i], s[j] = s[j], s[i]
+    out = bytearray(len(data))
+    i = j = 0
+    for k, c in enumerate(data):
+        i = (i + 1) & 255
+        a = s[i]
+        j = (j + a) & 255
+        b = s[j]
+        s[i], s[j] = b, a
+        out[k] = c ^ s[(a + b) & 255]
+    return bytes(out)
+
+
+def _aes_cbc(key, data):
+    """AES-128-CBC 복호. 앞 16바이트가 초기값(IV)이고 끝의 채움(PKCS#5)을 뗀다."""
+    from hwp5 import aes128_ecb_decrypt
+    n = (len(data) // 16) * 16
+    if n < 32:
+        return b''
+    plain = aes128_ecb_decrypt(key, data[16:n])
+    out = bytes(a ^ b for a, b in zip(plain, data[:n - 16]))
+    pad = out[-1] if out else 0
+    return out[:-pad] if 1 <= pad <= 16 and len(out) >= pad else out
+
+
+class Security:
+    """표준 보안 처리기 (V1·V2·V4, R2~R4). 여는 암호가 비어 있는 PDF 만 푼다."""
+
+    def __init__(self, enc, ids):
+        g = lambda k, d=None: enc.get(k, d)
+        if g('Filter') not in (None, 'Standard'):
+            raise PdfError(ODD_SECURITY)
+        v, r = g('V', 0), g('R', 2)
+        if v == 5 or (isinstance(r, int) and r >= 5):
+            raise PdfError(NEW_SECURITY)
+        if v not in (1, 2, 4) or r not in (2, 3, 4):
+            raise PdfError(ODD_SECURITY)
+        o, u, perm = g('O'), g('U'), g('P')
+        if not isinstance(o, bytes) or not isinstance(u, bytes) or not isinstance(perm, (int, float)):
+            raise PdfError(ODD_SECURITY)
+        self.stm = self.str = 'V2'                       # 스트림과 문자열을 푸는 방법: None, 'V2'(RC4), 'AESV2'
+        if v == 4:
+            cf = g('CF') if isinstance(g('CF'), dict) else {}
+
+            def method(name):
+                if name in (None, 'Identity'):
+                    return None
+                f = cf.get(str(name))
+                m = f.get('CFM') if isinstance(f, dict) else None
+                if m in (None, 'None'):
+                    return None
+                if m == 'AESV3':
+                    raise PdfError(NEW_SECURITY)
+                if m not in ('V2', 'AESV2'):
+                    raise PdfError(ODD_SECURITY)
+                return str(m)
+            self.stm, self.str = method(g('StmF')), method(g('StrF'))
+        self.meta = g('EncryptMetadata') is not False    # False 면 메타데이터 스트림은 암호화하지 않은 것
+        bits = g('Length', 40)
+        sizes = [5] if r == 2 else []
+        if isinstance(bits, int) and 40 <= bits <= 128:
+            sizes.append(bits // 8)
+        sizes += [16, 5]                                 # 길이를 잘못 적은 파일 대비
+        first = ids[0] if isinstance(ids, list) and ids and isinstance(ids[0], bytes) else b''
+        base = _PAD + o[:32] + struct.pack('<i', int(perm) if int(perm) < 2 ** 31 else int(perm) - 2 ** 32) + first
+        if r >= 4 and not self.meta:
+            base += b'\xff\xff\xff\xff'
+        self.key = None
+        for n in dict.fromkeys(sizes):
+            key = hashlib.md5(base).digest()
+            if r >= 3:
+                for _ in range(50):
+                    key = hashlib.md5(key[:n]).digest()
+            key = key[:n]
+            if r == 2:
+                ok = _rc4(key, _PAD) == u[:32]
+            else:
+                x = _rc4(key, hashlib.md5(_PAD + first).digest())
+                for i in range(1, 20):
+                    x = _rc4(bytes(b ^ i for b in key), x)
+                ok = x == u[:16]
+            if ok:
+                self.key = key
+                break
+        if self.key is None:
+            raise PdfError(NEED_PASSWORD)
+
+    def _run(self, how, data, num, gen):
+        if how is None or not data:
+            return data
+        salt = b'sAlT' if how == 'AESV2' else b''
+        k = hashlib.md5(self.key + struct.pack('<I', num)[:3] + struct.pack('<H', gen & 0xFFFF) + salt).digest()
+        k = k[:min(len(self.key) + 5, 16)]
+        return _aes_cbc(k, data) if how == 'AESV2' else _rc4(k, data)
+
+    def string(self, data, num, gen):
+        return self._run(self.str, data, num, gen)
+
+    def stream(self, st, num, gen):
+        d = st.dict
+        if d.get('Type') == 'XRef' or (d.get('Type') == 'Metadata' and not self.meta):
+            return st.raw
+        f = d.get('Filter')
+        if 'Crypt' in (f if isinstance(f, list) else [f]):   # 스트림마다 따로 정한 방법: Identity 만 알아본다
+            pm = d.get('DecodeParms')
+            pm = pm[0] if isinstance(pm, list) and pm else pm
+            if not isinstance(pm, dict) or pm.get('Name', 'Identity') == 'Identity':
+                return st.raw
+        return self._run(self.stm, st.raw, num, gen)
+
+
 class Pdf:
     """PDF 파일의 객체를 읽는다. 교차 참조표를 믿지 않고 파일 전체에서 'n g obj' 를 찾는다."""
 
@@ -244,12 +376,58 @@ class Pdf:
             data = data[head:]
         self.data = data
         self.objs = {}
+        self.gens = {}                    # 객체 번호 -> 세대 번호 (보안 PDF 를 풀 때 쓴다)
         self.trailer = {}
+        self.sec = None
+        self._locked = set()              # 문자열을 아직 풀지 않은 객체 번호
         self._scan()
-        self._objstms()
         if 'Encrypt' in self.trailer:
-            raise PdfError('암호나 보안(복사·편집 제한)이 걸린 PDF 라서 읽지 못했습니다. '
-                           '보안이 없는 PDF 나 한글 파일(.hwpx)로 주세요.')
+            self._unlock()
+        self._objstms()
+
+    def _unlock(self):
+        """보안 PDF: 열쇠를 구하고, 객체마다 쓸 때 풀도록 표시해 둔다.
+        객체 스트림 안의 객체와 교차 참조 스트림, 보안 사전 자신은 따로 암호화되어 있지 않다."""
+        ref = self.trailer['Encrypt']
+        enc = self.objs.get(ref.num) if isinstance(ref, Ref) else ref
+        if not isinstance(enc, dict):
+            raise PdfError(ODD_SECURITY)
+        enc = {k: (self.objs.get(v.num) if isinstance(v, Ref) else v) for k, v in enc.items()}
+        ids = self.trailer.get('ID')
+        ids = self.objs.get(ids.num) if isinstance(ids, Ref) else ids
+        self.sec = Security(enc, ids)
+        skip = ref.num if isinstance(ref, Ref) else None
+        for num, o in self.objs.items():
+            if num == skip:
+                continue
+            if isinstance(o, Stream):
+                if o.dict.get('Type') != 'XRef':
+                    o.crypt = (num, self.gens.get(num, 0))
+                    self._locked.add(num)
+            elif isinstance(o, (dict, list, bytes)):
+                self._locked.add(num)
+
+    def _plain(self, num):
+        """객체 안의 문자열을 푼다 (처음 쓸 때 한 번)."""
+        self._locked.discard(num)
+        gen, sec = self.gens.get(num, 0), self.sec
+
+        def walk(x, depth=0):
+            if isinstance(x, bytes):
+                return sec.string(x, num, gen)
+            if depth > 40:
+                return x
+            if isinstance(x, list):
+                x[:] = [walk(v, depth + 1) for v in x]
+            elif isinstance(x, dict):
+                for k in x:
+                    x[k] = walk(x[k], depth + 1)
+            return x
+        o = self.objs.get(num)
+        if isinstance(o, Stream):
+            walk(o.dict)
+        else:
+            self.objs[num] = walk(o)
 
     def _scan(self):
         d, end = self.data, 0
@@ -280,16 +458,17 @@ class Pdf:
                 val = Stream(val, d[s:e])
                 end = e
                 if val.dict.get('Type') == 'XRef':
-                    for k in ('Root', 'Encrypt', 'Info'):
+                    for k in ('Root', 'Encrypt', 'Info', 'ID'):
                         if k in val.dict:
                             self.trailer[k] = val.dict[k]
             else:
                 end = lx.p
             self.objs[int(m.group(1))] = val
+            self.gens[int(m.group(1))] = int(m.group(2))
         for m in re.finditer(rb'trailer\s*<<', d):
             t = Lexer(d, m.end() - 2).obj()
             if isinstance(t, dict):
-                for k in ('Root', 'Encrypt', 'Info'):
+                for k in ('Root', 'Encrypt', 'Info', 'ID'):
                     if k in t:
                         self.trailer[k] = t[k]
 
@@ -315,18 +494,23 @@ class Pdf:
                     if num not in self.objs or not isinstance(self.objs[num], Stream):
                         try:
                             self.objs[num] = Lexer(body, first + off).obj()
+                            self._locked.discard(num)          # 객체 스트림 안의 객체는 따로 암호화되지 않는다
                         except (RecursionError, ValueError, IndexError):
                             pass
 
     def get(self, x):
         seen = 0
         while isinstance(x, Ref) and seen < 20:
+            if x.num in self._locked:
+                self._plain(x.num)
             x = self.objs.get(x.num)
             seen += 1
         return x
 
     def decode(self, st):
         """스트림의 압축을 푼다. 풀지 못하면 None."""
+        if st.crypt is not None:                               # 보안 PDF: 처음 쓸 때 한 번 푼다
+            st.raw, st.crypt = self.sec.stream(st, *st.crypt), None
         data = st.raw
         filters = self.get(st.dict.get('Filter')) or []
         parms = self.get(st.dict.get('DecodeParms')) or {}
@@ -355,6 +539,8 @@ class Pdf:
                     data = base64.a85decode(body.split(b'~>')[0], adobe=False)
                 elif f in ('LZWDecode', 'LZW'):
                     data = _predict(_lzw(data), pm)
+                elif f == 'Crypt':                             # 보안은 위에서 이미 풀었다
+                    pass
                 else:
                     return None
             except Exception:
@@ -809,6 +995,7 @@ def _with_own(path, stats):
     pages = pdf.pages()
     if not pages:
         raise PdfError('PDF 에서 쪽을 찾지 못했습니다. 파일이 손상되었을 수 있습니다.')
+    stats['secured'] = pdf.sec is not None
     return [page_chunks(pdf, pg, res, stats) for pg, res in pages]
 
 
@@ -881,4 +1068,6 @@ class PdfDoc(OdtDoc):
         bad = sum(p.plain.count('�') for p in self.paras) + stats['undecoded']
         if bad > max(20, chars * 0.05):
             self.notes.append('글꼴 정보가 없어 풀지 못한 글자가 %d개쯤 있습니다. 숫자와 이름은 원문과 대조해 주세요.' % bad)
+        if stats.get('secured') and self.engine == 'own':
+            self.notes.append('복사·편집 제한이 걸린 PDF 를 풀어서 읽었습니다 (읽기만 했고 파일은 그대로입니다).')
         self.notes.append('PDF 의 표는 칸 구분 없이 줄 단위 글자로만 읽습니다. 표의 숫자는 원문과 대조해 주세요.')

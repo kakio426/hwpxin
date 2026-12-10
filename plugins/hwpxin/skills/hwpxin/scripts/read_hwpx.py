@@ -166,7 +166,10 @@ def other_format(a):
         kind = 'PDF %d쪽, 문단 %d개. 주소는 p0, p1, … (읽기만 됩니다)\n%s' % (
             d.pages, len(items), '\n'.join('※ ' + n for n in d.notes))
     else:
-        from xlsx import Xlsx
+        if low.endswith('.xls'):
+            from xls import Xls as Xlsx
+        else:
+            from xlsx import Xlsx
         x = Xlsx(a.hwpx)
         items = []
         for i, (name, _) in enumerate(x.sheets):
@@ -227,7 +230,7 @@ def main():
                 a.diff = hwp2hwpx.ensure_hwpx(a.diff)
         except hwp5.HwpError as e:
             raise SystemExit('%s' % e)
-    if a.hwpx.lower().endswith(('.odt', '.xlsx', '.pdf', '.docx', '.pptx')):
+    if a.hwpx.lower().endswith(('.odt', '.xlsx', '.xls', '.pdf', '.docx', '.pptx')):
         try:
             return other_format(a)
         except Exception as e:

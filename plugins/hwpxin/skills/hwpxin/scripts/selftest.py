@@ -457,6 +457,54 @@ def main():
         expect(any('"가."' in x for x in p_), '건너뛴 항목 단계를 찾는다')
         expect(any('한 글자 띄웁니다' in x for x in p_), '끝 앞의 띄어쓰기를 찾는다')
         expect(any('24시각제' in x for x in n_) and any('한글로도' in x for x in n_), '시각과 금액 표기를 알린다')
+
+        print('19. 새 문서 만들기, 내보내기, 신구대조표, 개인정보 가리기, 도장')
+        import struct, zlib as _z
+        ex = os.path.join(os.path.dirname(HERE), 'examples', 'newdoc')
+        made = {}
+        for name in ('보고서', '계획서', '회의록', '개조식', '가정통신문'):
+            made[name] = os.path.join(tmp, 'new_%s.hwpx' % name)
+            run(os.path.join(HERE, 'newdoc.py'), os.path.join(ex, name + '.json'), '-o', made[name])
+        outs = [run(os.path.join(HERE, 'lint.py'), '--hwpx', p, ok=(0, 1)) for p in made.values()]
+        expect(all('문제 0건' in o for o in outs), '틀 다섯 종류로 만든 문서가 구조 검사를 통과한다')
+        expect(len(H.Document(made['가정통신문']).sections) == 1 and '가정통신문' in ''.join(texts(made['가정통신문'])), '만든 문서를 다시 읽는다')
+        html = os.path.join(tmp, 'out.html')
+        run(os.path.join(HERE, 'export.py'), made['계획서'], '-o', html)
+        with open(html, encoding='utf-8') as f:
+            page = f.read()
+        expect('<table' in page and '독서' in page, 'HTML 로 내보낸다')
+        md = run(os.path.join(HERE, 'export.py'), made['보고서'])
+        expect('공개수업' in md and '|' in md, 'Markdown 으로 내보낸다')
+        dump(os.path.join(tmp, 'rev.json'), {'ops': [{'op': 'replace', 'at': 'p0', 'find': '2027', 'text': '2028'}]})
+        first = next(p for p in all_paras(H.Document(SAMPLE)) if '2027' in p.text())
+        dump(os.path.join(tmp, 'rev.json'), {'ops': [{'op': 'replace', 'at': first.addr, 'find': '2027', 'text': '2028'}]})
+        rev = os.path.join(tmp, 'rev.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'rev.json'), '--source', SAMPLE, '-o', rev)
+        table = os.path.join(tmp, '대조표.hwpx')
+        out = run(os.path.join(HERE, 'compare.py'), SAMPLE, rev, '-o', table)
+        tt = ''.join(texts(table))
+        expect('바뀜 1곳' in out and '2028' in tt and '현' in tt, '신구대조표에 바뀐 곳이 실린다 (%s)' % out.strip().splitlines()[-1][:40])
+        dump(os.path.join(tmp, 'pii.json'), {'ops': [{'op': 'set', 'at': first.addr, 'text': '담당 연락처 010-1234-5678, 주민등록번호 900101-1234567'}]})
+        pii = os.path.join(tmp, 'pii.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'pii.json'), '--source', SAMPLE, '-o', pii)
+        clean = os.path.join(tmp, 'clean.hwpx')
+        out = run(os.path.join(HERE, 'redact.py'), pii, '-o', clean)
+        ct = ''.join(texts(clean))
+        expect('1234567' not in ct and '1234-5678' not in ct and '●' in ct and '1234567' not in out, '주민등록번호와 전화번호를 가리고 보고에도 값을 적지 않는다')
+        raw = b''.join(b'\x00' + b'\xff\x00\x00\xff' * 8 for _ in range(8))
+        chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', _z.crc32(t + d) & 0xffffffff)
+        png = os.path.join(tmp, 'seal.png')
+        with open(png, 'wb') as f:
+            f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 8, 8, 8, 6, 0, 0, 0)) + chunk(b'IDAT', _z.compress(raw)) + chunk(b'IEND', b''))
+        word = first.text().strip()[:4]
+        sealed = os.path.join(tmp, 'sealed.hwpx')
+        out = run(os.path.join(HERE, 'seal.py'), SAMPLE, '--image', png, '--anchor', word, '-o', sealed)
+        import zipfile as _zf
+        with _zf.ZipFile(sealed) as z:
+            names = z.namelist()
+            body = z.read('Contents/section0.xml').decode('utf-8')
+        expect(any(n.startswith('BinData/') and n.endswith('.png') for n in names) and '<hp:pic' in body, '도장 그림을 넣는다')
+        H.Document(sealed)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n실패 %d건' % len(fails))

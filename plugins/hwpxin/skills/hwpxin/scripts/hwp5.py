@@ -421,6 +421,8 @@ def parse_para(rec):
             elif c in INLINE:
                 if c == 9:
                     p.items.append((i, ('tab',)))
+                elif c == 4:
+                    p.items.append((i, ('fend',)))
                 i += 8
             else:
                 if ci < len(p.ctrls):

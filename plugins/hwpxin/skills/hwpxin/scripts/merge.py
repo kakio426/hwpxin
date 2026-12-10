@@ -52,8 +52,10 @@ def read_rows(path, sheet=None, header=1):
         else:
             raise H.EditError('CSV 의 글자 인코딩을 알 수 없습니다 (UTF-8 이나 CP949 로 저장해 주세요).')
         table = list(csv.reader(text.splitlines()))
-    elif low.endswith('.xlsx'):
+    elif low.endswith(('.xlsx', '.xls')):
         from xlsx import Xlsx, col_num
+        if low.endswith('.xls'):
+            from xls import Xls as Xlsx
         x = Xlsx(path)
         grid = {}
         for addr, val, _ in x.cells(sheet):
