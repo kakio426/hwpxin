@@ -662,7 +662,7 @@ class Document:
         except (zipfile.BadZipFile, OSError, RuntimeError, zlib.error):
             raise EditError('%s: 파일이 손상되어 일부를 읽지 못했습니다. 다시 내려받거나 한글에서 다시 저장해 주세요.' % base)
         if any(n.startswith('word/') or n.startswith('xl/') or n.startswith('ppt/') for n in self.order):
-            raise EditError('%s: 한글 문서가 아니라 MS 오피스 문서입니다.' % base)
+            raise EditError('%s: 한글 문서가 아니라 MS 오피스 문서입니다. 워드(.docx)와 파워포인트(.pptx)는 읽기만 됩니다 (read_hwpx.py).' % base)
         if b'encryption-data' in self.files.get('META-INF/manifest.xml', b''):
             raise EditError('%s: 암호가 걸린 문서입니다. 한글에서 열어 문서 암호를 해제한 뒤 다시 저장해 주세요.' % base)
         names = sorted((n for n in self.order if SECTION_NAME.search(n)),

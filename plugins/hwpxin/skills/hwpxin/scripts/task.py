@@ -164,7 +164,13 @@ class Task:
             if not os.path.exists(p):
                 die('받은 공문을 찾지 못했습니다: %s' % p)
             low = p.lower()
-            if low.endswith('.pdf'):
+            if low.endswith(('.docx', '.pptx')):
+                from office import OfficeDoc, OfficeError
+                try:
+                    self._docs[p] = OfficeDoc(p)
+                except OfficeError as e:
+                    die('%s: %s' % (os.path.basename(p), e))
+            elif low.endswith('.pdf'):
                 from pdf import PdfDoc, PdfError
                 try:
                     self._docs[p] = PdfDoc(p)
@@ -217,8 +223,8 @@ def cmd_init(a):
                 inbound[i] = p = hwp2hwpx.ensure_hwpx(p)
             except hwp5.HwpError as e:
                 die('%s: %s' % (os.path.basename(p), e))
-        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx', '.pdf')):
-            die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀), PDF(읽기만) 파일만 읽을 수 있습니다. 예전 한글 파일(.hwp)은 주면 .hwpx 로 바꿔 씁니다.' % os.path.basename(p))
+        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx', '.pdf', '.docx', '.pptx')):
+            die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀), PDF·워드·파워포인트(읽기만) 파일만 읽을 수 있습니다. 예전 한글 파일(.hwp)은 주면 .hwpx 로 바꿔 씁니다.' % os.path.basename(p))
     d = a.dir
     if not d:
         stem = NFC(os.path.splitext(os.path.basename(inbound[0]))[0])

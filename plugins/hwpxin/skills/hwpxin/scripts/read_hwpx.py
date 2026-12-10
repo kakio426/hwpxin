@@ -154,6 +154,11 @@ def other_format(a):
         from odt import OdtDoc
         items = [(p.addr, p.plain, '') for p in OdtDoc(a.hwpx).paras]
         kind = '본문(ODT) 문단 %d개. 주소는 p0, p1, …' % len(items)
+    elif low.endswith(('.docx', '.pptx')):
+        from office import OfficeDoc
+        d = OfficeDoc(a.hwpx)
+        items = [(p.addr, p.plain, '') for p in d.paras]
+        kind = '%s 문서, 문단 %d개. 주소는 p0, p1, … (읽기만 됩니다)' % (d.kind, len(items))
     elif low.endswith('.pdf'):
         from pdf import PdfDoc
         d = PdfDoc(a.hwpx)
@@ -222,7 +227,7 @@ def main():
                 a.diff = hwp2hwpx.ensure_hwpx(a.diff)
         except hwp5.HwpError as e:
             raise SystemExit('%s' % e)
-    if a.hwpx.lower().endswith(('.odt', '.xlsx', '.pdf')):
+    if a.hwpx.lower().endswith(('.odt', '.xlsx', '.pdf', '.docx', '.pptx')):
         try:
             return other_format(a)
         except Exception as e:

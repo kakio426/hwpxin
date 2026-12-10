@@ -200,10 +200,10 @@ var ZIP = REPO + '/raw/main/dist/hwpxin.zip';
 var AIS = [
   {id: 'chatgpt', name: 'ChatGPT', mode: 'Work', web: true,
    path: '왼쪽 플러그인 → 스킬 탭 → 추가 → 컴퓨터에서 업로드',
-   steps: ['ChatGPT 입력창 위에서 <b>Work</b> 를 고르세요.', '파일을 ChatGPT 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
+   steps: ['ChatGPT 입력창 위에서 <b>Work</b> 를 고르세요.', '입력창 아래 <b>플러그인</b>을 눌러 <b>hwpxin</b> 을 고르세요.', '파일을 ChatGPT 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
   {id: 'gemini', name: 'Gemini', mode: '태스크', web: true,
    path: '왼쪽 더보기 → 맞춤설정 → 스킬 탭 → 만들기 → 업로드하기',
-   steps: ['Gemini 입력창 아래에서 <b>태스크</b> 를 고르세요.', '파일을 Gemini 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
+   steps: ['Gemini 입력창 아래에서 <b>태스크</b> 를 고르세요.', '입력창에 <b>@hwpxin</b> 을 치고, 뜨는 목록에서 <b>hwpxin</b> 을 고르세요.', '파일을 Gemini 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
   {id: 'claude', name: 'Claude', mode: '', web: true,
    path: '설정 → 기능 → 스킬 → 업로드',
    steps: ['파일을 Claude 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
@@ -242,7 +242,7 @@ var TASKS = [
    ask: '시험지와 정답표를 한글 파일로 만들어 줘. 참고할 문서가 있으면 그 양식과 내용을 바탕으로 해. 학년·과목·단원·문항 수는 나에게 먼저 물어봐.'}
 ];
 
-var OK_EXT = /\.(hwpx|hwp|pdf|odt|xlsx|xls|csv|txt|zip)$/i;
+var OK_EXT = /\.(hwpx|hwp|pdf|docx|pptx|odt|xlsx|csv|txt|zip)$/i;
 var state = {ai: 'chatgpt', task: 'gongmun', files: {inbound: [], ref: [], form: []}, refText: ''};
 
 function el(tag, attrs, kids) {
@@ -373,7 +373,7 @@ function renderHowto() {
   var ol = document.getElementById('howto');
   ol.textContent = '';
   var steps = ai().steps.slice();
-  if (task().id === 'sync' && ai().web) steps.splice(1, 1, '고친 한글 파일과 전에 받은 작업 묶음(…_작업묶음.zip)을 함께 창에 끌어다 놓으세요.');
+  if (task().id === 'sync' && ai().web) steps.splice(steps.length - 2, 1, '고친 한글 파일과 전에 받은 작업 묶음(…_작업묶음.zip)을 함께 창에 끌어다 놓으세요.');
   steps.forEach(function (s) { ol.appendChild(el('li', {html: s})); });
 }
 
