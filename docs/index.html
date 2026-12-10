@@ -67,6 +67,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); g
 .once { margin-top: .7rem; background: var(--note); border-radius: 10px; padding: .6rem .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .once b { font-weight: 700; }
 .once .path { color: var(--soft); }
+.once .path.update { flex-basis: 100%; font-size: .9rem; }
 .once .lead { display: inline-flex; align-items: center; gap: .35rem; }
 .once .lead svg { color: #b9863a; }
 .preview .ico { color: var(--green); display: inline-flex; }
@@ -200,12 +201,15 @@ var ZIP = REPO + '/raw/main/dist/hwpxin.zip';
 var AIS = [
   {id: 'chatgpt', name: 'ChatGPT', mode: 'Work', web: true,
    path: '왼쪽 플러그인 → 스킬 탭 → 추가 → 컴퓨터에서 업로드',
+   update: '예전에 올린 hwpxin 이 있으면 먼저 지우세요 (hwpxin 옆 ⋯ → 삭제). 그대로 두면 예전 것이 답해요.',
    steps: ['ChatGPT 입력창 위에서 <b>Work</b> 를 고르세요.', '입력창 아래 <b>플러그인</b>을 눌러 <b>hwpxin</b> 을 고르세요.', '파일을 ChatGPT 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
   {id: 'gemini', name: 'Gemini', mode: '태스크', web: true,
    path: '왼쪽 더보기 → 맞춤설정 → 스킬 탭 → 만들기 → 업로드하기',
+   update: '예전에 올린 hwpxin 이 있으면 hwpxin 옆 ⋮ → 스킬 바꾸기로 새 파일을 올리세요.',
    steps: ['Gemini 입력창 아래에서 <b>태스크</b> 를 고르세요.', '입력창에 <b>@hwpxin</b> 을 치고, 뜨는 목록에서 <b>hwpxin</b> 을 고르세요.', '파일을 Gemini 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
   {id: 'claude', name: 'Claude', mode: '', web: true,
    path: '설정 → 기능 → 스킬 → 업로드',
+   update: '예전에 올린 hwpxin 이 있으면 먼저 지우고 새 파일을 올리세요.',
    steps: ['파일을 Claude 창에 끌어다 놓으세요.', '복사한 메시지를 붙여 넣고 보내세요.']},
   {id: 'agent', name: 'Claude Code·Codex·Antigravity', mode: '', web: false,
    steps: ['쓰는 에이전트에서 새 대화를 여세요.', '복사한 메시지를 붙여 넣고 보내세요. 파일은 올리지 않아도 돼요.']}
@@ -288,6 +292,7 @@ function renderOnce() {
   if (a.web) {
     box.appendChild(el('a', {class: 'btn', href: ZIP, download: 'hwpxin.zip', html: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> hwpxin.zip 내려받기'}));
     box.appendChild(el('span', {class: 'path', text: a.path}));
+    if (a.update) box.appendChild(el('span', {class: 'path update', text: a.update}));
   } else {
     box.appendChild(el('button', {type: 'button', class: 'btn', text: '설치 부탁 글 복사',
       onclick: function () { copy(INSTALL, '설치 부탁 글을 복사했어요. 에이전트의 새 대화에 붙여 넣으세요.'); }}));
