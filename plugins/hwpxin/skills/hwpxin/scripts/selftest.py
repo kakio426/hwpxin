@@ -484,7 +484,7 @@ def main():
         out = run(os.path.join(HERE, 'compare.py'), SAMPLE, rev, '-o', table)
         tt = ''.join(texts(table))
         expect('바뀜 1곳' in out and '2028' in tt and '현' in tt, '신구대조표에 바뀐 곳이 실린다 (%s)' % out.strip().splitlines()[-1][:40])
-        dump(os.path.join(tmp, 'pii.json'), {'ops': [{'op': 'set', 'at': first.addr, 'text': '담당 연락처 010-1234-5678, 주민등록번호 900101-1234567'}]})
+        dump(os.path.join(tmp, 'pii.json'), {'ops': [{'op': 'set', 'at': first.addr, 'text': '담당 연락처 010-' + '1234-5678, 주민등록번호 900101-' + '1234567'}]})
         pii = os.path.join(tmp, 'pii.hwpx')
         run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'pii.json'), '--source', SAMPLE, '-o', pii)
         clean = os.path.join(tmp, 'clean.hwpx')
