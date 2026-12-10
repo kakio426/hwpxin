@@ -1,0 +1,31 @@
+{
+ "설명": "학교에서 쓰던 1단 평가지를 바탕으로 학교·학급·지문을 비운 공통 양식. exam.py 의 \"base\": \"공통\" 으로 쓴다.",
+ "roles": {
+  "ask": "p5",
+  "ask_blank": "p1",
+  "option": "p2",
+  "short": "p2",
+  "essay": "p6",
+  "gap": "p4",
+  "head": "p5",
+  "box": "p0.t1",
+  "picture": "p3"
+ },
+ "body": [
+  "p1",
+  "p6"
+ ],
+ "cleanup": [
+  {
+   "op": "delete",
+   "at": "p0.t1"
+  }
+ ],
+ "fields": {
+  "subject": "p0.t0.r1.c0",
+  "unit": "p0.t0.r1.c1",
+  "school_line": "p0.t0.r2.c0"
+ },
+ "school_line": "{school}   제  {grade}  학년  {klass}  반      번   이름 ___________",
+ "gaps": 1
+}

@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""스킬이 이 컴퓨터에서 제대로 도는지 확인한다. 예시 견본으로 만들기 → 사람 수정 흉내 → 되받기 → 전파까지 돌려 본다.
+
+사용법: python3 selftest.py        (임시 폴더에서 돌고 끝나면 지운다. 모두 통과하면 종료 코드 0)
+"""
+import json
+import re
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import hwpxlib as H
+import facts as F
+from edit_hwpx import all_paras
+
+SAMPLE = os.path.join(os.path.dirname(HERE), 'examples', 'sample.hwpx')
+fails = []
+
+
+def run(*args, ok=(0,)):
+    r = subprocess.run([sys.executable, '-B'] + list(args), capture_output=True, text=True, encoding='utf-8')
+    if r.returncode not in ok:
+        fails.append('명령 실패 (%d): %s\n%s' % (r.returncode, ' '.join(os.path.basename(a) for a in args[:3]), (r.stdout + r.stderr)[-600:]))
+    return r.stdout + r.stderr
+
+
+def expect(cond, what):
+    print(('  통과  ' if cond else '  실패  ') + what)
+    if not cond:
+        fails.append(what)
+
+
+def texts(path):
+    return [p.text() for p in all_paras(H.Document(path))]
+
+
+def dump(path, obj):
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def main():
+    H.setup_io()
+    tmp = tempfile.mkdtemp(prefix='hwpxin-test-')
+    try:
+        print('1. 무변경 왕복')
+        doc = H.Document(SAMPLE)
+        expect(all(s.xml() == doc.files[s.name].decode('utf-8') for s in doc.sections), '읽었다가 그대로 쓰면 원본과 같다')
+
+        print('2. 표기 변환과 역변환')
+        expect(F.format_value('2027-04-21', 'dateday') == '2027. 4. 21.(수)', '날짜와 요일')
+        expect(F.format_value(113560, 'money') == '금113,560원(금일십일만삼천오백육십원)', '금액 한글 표기')
+        expect(F.unformat('2027. 4. 23.(금)', 'dateday', '2027-04-21')[0] == '2027-04-23', '날짜 되읽기')
+        expect(F.unformat('2027. 4. 23.(목)', 'dateday', '2027-04-21')[1] is not None, '틀린 요일을 알아챈다')
+        expect(F.format_value('2027-05-14', 'longdayfull') == '2027년 5월 14일(금요일)' and F.format_value('2027-05-14', 'kmd') == '5월 14일(금)', '긴 날짜 형식')
+        expect(F.unformat('2027년 5월 21일(금요일)', 'longdayfull', '2027-05-14')[0] == '2027-05-21', '긴 날짜 되읽기')
+        expect(F.Facts({'환불액': None}, {}).resolve('{{환불액|won}}') == '○○원' and F.format_value(2026, 'plain') == '2026', '빈 금액에 단위가 남고, 연도는 쉼표 없이')
+
+        print('2-1. 이름표 주소와 개수 맞추기')
+        dump(os.path.join(tmp, 'f.json'), {'ops': [
+            {'op': 'fill', 'from': 'p3', 'to': 'p4', 'items': ['첫째', '둘째', '셋째', '넷째']},
+            {'op': 'fill', 'from': 'p7', 'to': 'p10', 'items': [{'3': '일시', '4': ': 내일'}]},
+            {'op': 'fill', 'from': 'p16.t0.r1', 'to': 'p16.t0.r3', 'rows': [[str(i), '가', '나', '다'] for i in range(1, 6)]},
+            {'op': 'set', 'near': '기간', 'side': 'below', 'text': '이름표로 찾음'}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'f.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'f.hwpx'))
+        ft = texts(os.path.join(tmp, 'f.hwpx'))
+        order = [t.strip()[-2:] for t in ft if t.strip().endswith(('첫째', '둘째', '셋째', '넷째'))]
+        expect(order == ['첫째', '둘째', '셋째', '넷째'], '문단 네 개가 순서대로 들어간다')
+        expect(sum('일시: 내일' in t for t in ft) == 1 and not any('예산' in t for t in ft), '남는 문단은 지워진다')
+        fdoc = H.Document(os.path.join(tmp, 'f.hwpx'))
+        grade = next(t for t, r, c in fdoc.cells() if c.text() == '학년')
+        expect(len(grade.rows) == 6, '표의 행이 목록 개수에 맞춰진다')
+        expect('이름표로 찾음' in ft, '이름표 아래 칸을 찾아 채운다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', os.path.join(tmp, 'f.hwpx')), '구조 검수 통과')
+
+        print('2-2. 구역 설정과 쪽 번호 보존')
+        dump(os.path.join(tmp, 'g.json'), {'ops': [{'op': 'delete', 'from': 'p0', 'to': 'p6'}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'g.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'g.hwpx'))
+        gx = H.Document(os.path.join(tmp, 'g.hwpx')).sections[0].paras[0].xml()
+        expect('<hp:secPr' in gx and '<hp:pageNum' in gx, '첫 문단을 지워도 용지 설정과 쪽 번호가 남는다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', os.path.join(tmp, 'g.hwpx')), '구조 검수 통과')
+
+        d3 = H.Document(SAMPLE)
+        d3.sections[0].xml()                       # 고치기 전에 한 번 내보낸 적이 있어도
+        d3.find('p0').deleted = True
+        expect(d3.sections[0].xml().count('<hp:secPr') == 1, '먼저 내보낸 뒤에 첫 문단을 지워도 구역 설정이 하나 남는다')
+
+        print('3. 업무 폴더 만들기와 결과물 생성')
+        job = os.path.join(tmp, 'job')
+        run(os.path.join(HERE, 'task.py'), 'init', '--inbound', SAMPLE, '--dir', job)
+        dump(os.path.join(job, 'facts.json'), {'facts': {
+            '행사명': {'value': '2027학년도 독서 주간', 'source': 'user'},
+            '원래일시': {'value': '2027-04-21', 'source': {'at': 'p7', 'quote': '2027.4.21.(수)'}},      # 빈칸이 달라도 맞는 것으로 본다
+            '기간': {'value': ['2027-09-13', '2027-09-17'], 'source': 'user'},
+            '시작': {'value': '09:00', 'source': 'user'}, '예산': {'value': 850000, 'source': 'user'},
+            '장소': {'value': None, 'source': 'user'}, '연락처': {'kind': 'sensitive'}}})
+        dump(os.path.join(job, 'ops', '계획.json'), {'source': 'inbound:0', 'ops': [
+            {'op': 'set', 'at': 'p0.t0.r1.c0', 'text': '{{행사명}} 운영 계획'},
+            {'op': 'set', 'at': 'p7', 'runs': {'3': '기간', '4': ': {{기간|dateday}}'}},
+            {'op': 'set', 'at': 'p8', 'runs': {'3': '장소', '4': ': {{장소}}'}},
+            {'op': 'set', 'at': 'p9', 'runs': {'3': '문의', '4': ': {{연락처}}'}},
+            {'op': 'set', 'at': 'p10', 'runs': {'3': '예산', '4': ': {{예산|money}}'}},
+            {'op': 'clone', 'at': 'p16.t0.r2', 'cells': ['5', '독서 토론', '도서관', '토론 도서']}]})
+        dump(os.path.join(job, 'ops', '안내.json'), {'source': 'inbound:0', 'ops': [
+            {'op': 'delete', 'from': 'p2', 'to': 'p6'},
+            {'op': 'set', 'at': 'p7', 'runs': {'3': '기간', '4': ': {{기간|dateday}} {{시작|time}}부터'}},
+            {'op': 'set', 'at': 'p8', 'runs': {'3': '장소', '4': ': {{장소}}'}},
+            {'op': 'delete', 'from': 'p9', 'to': 'p18'}]})
+        with open(os.path.join(job, 'text', '메시지.txt'), 'w', encoding='utf-8') as f:
+            f.write('{{행사명}}: {{기간|md}}, 장소 {{장소}}, 예산 {{예산|won}}\n')
+        out = run(os.path.join(HERE, 'task.py'), 'check', job)
+        expect('출처 대조 통과 1건, 문제 0건' in out, '출처 대조가 인용문을 확인한다')
+        out = run(os.path.join(HERE, 'task.py'), 'build', job)
+        plan, note = os.path.join(job, 'out', '계획.hwpx'), os.path.join(job, 'out', '안내.hwpx')
+        expect(os.path.exists(plan) and os.path.exists(note), '한글 결과물 두 개가 생긴다')
+        expect('"연락처"' in out.split('fill_by_hand')[1][:60], '민감 항목은 직접 채울 칸으로 나온다')
+        expect(any('2027. 9. 13.(월) ~ 2027. 9. 17.(금)' in t for t in texts(plan)), '기간이 표기 규칙대로 들어간다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', plan), '결과 파일의 구조 검수 통과')
+        doc = H.Document(plan)
+        expect(len(doc.find('p16.t0').rows) == 5, '표의 행이 하나 늘었다')
+
+        print('4. 한글에서 고친 것을 흉내 낸 뒤 되받기')
+        dump(os.path.join(tmp, 'h.json'), {'ops': [
+            {'op': 'set', 'at': 'p7', 'runs': {'4': ': 2027. 9. 14.(화) ~ 2027. 9. 18.(금)'}},
+            {'op': 'set', 'at': 'p8', 'runs': {'4': ': 본교 도서관'}},
+            {'op': 'set', 'at': 'p10', 'runs': {'4': ': 금900,000원(금팔십오만원)'}},
+            {'op': 'set', 'at': 'p9', 'runs': {'4': ': 010-0000-0000'}},
+            {'op': 'clone', 'at': 'p3', 'text': '손으로 추가한 항목'},
+            {'op': 'delete', 'at': 'p12'}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'h.json'), '--source', plan, '-o', os.path.join(tmp, 'e.hwpx'), '--keep-meta')
+        shutil.copyfile(os.path.join(tmp, 'e.hwpx'), plan)
+        out = run(os.path.join(HERE, 'task.py'), 'build', job, ok=(1,))
+        expect('고쳐진 파일' in out, '고친 파일은 다시 만들기를 막는다')
+        out = run(os.path.join(HERE, 'task.py'), 'sync', job)
+        expect('기간:' in out and '장소:' in out and '예산:' in out, '바뀐 값 세 개를 찾는다')
+        expect('토요일' in out, '사람이 틀리게 적은 요일을 알린다')
+        expect('손으로 추가한 항목' in out, '손으로 추가한 문단을 알린다')
+        with open(os.path.join(job, 'facts.json'), encoding='utf-8') as f:
+            expect(json.load(f)['facts']['예산']['value'] == 850000, '미리보기는 아무것도 바꾸지 않는다')
+        out = run(os.path.join(HERE, 'task.py'), 'sync', job, '--apply', ok=(1,))
+        expect('어느 쪽이 맞는지' in out, '날짜와 요일이 안 맞으면 반영하지 않고 묻게 한다')
+        run(os.path.join(HERE, 'task.py'), 'sync', job, '--apply', '--trust-date')
+        out = run(os.path.join(HERE, 'task.py'), 'build', job, ok=(1,))
+        expect('고친 내용이 들어 있는 파일' in out, '되받은 뒤에도 사람이 고친 파일은 다시 만들기를 막는다')
+        with open(os.path.join(job, 'facts.json'), encoding='utf-8') as f:
+            fx = json.load(f)['facts']
+        expect(fx['예산']['value'] == 900000 and fx['기간']['value'] == ['2027-09-14', '2027-09-18'] and fx['장소']['value'] == '본교 도서관',
+               '사실 파일에 되받는다')
+        expect('value' not in fx['연락처'] or fx['연락처'].get('value') in (None, ''), '민감 항목은 사실 파일에 넣지 않는다')
+        with open(os.path.join(job, 'record', '계획.json'), encoding='utf-8') as f:
+            expect('010-0000-0000' not in f.read(), '민감 값은 기록 파일에도 남지 않는다')
+
+        print('5. 다른 결과물로 전파')
+        t_note, t_plan = texts(note), texts(plan)
+        expect(any('2027. 9. 14.(화) ~ 2027. 9. 18.(토) 09:00부터' in t for t in t_note), '다른 한글 결과물의 날짜가 바뀌고 빈칸이 유지된다')
+        expect(any('본교 도서관' in t for t in t_note), '다른 한글 결과물의 빈칸이 채워진다')
+        expect(any('금900,000원(금구십만원)' in t for t in t_plan), '고친 문서의 틀린 한글 금액이 바로잡힌다')
+        expect(any('손으로 추가한 항목' in t for t in t_plan), '손으로 고친 내용은 남는다')
+        expect(any('010-0000-0000' in t for t in t_plan), '직접 채운 민감 칸은 그대로 둔다')
+        with open(os.path.join(job, 'out', '메시지.txt'), encoding='utf-8') as f:
+            expect('9. 14.(화) ~ 9. 18.(토), 장소 본교 도서관, 예산 900,000원' in f.read(), '글 결과물이 다시 만들어진다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', plan), '전파 뒤에도 구조 검수 통과')
+        out = run(os.path.join(HERE, 'task.py'), 'sync', job)
+        expect('없음' in out.split('되받을 것)')[1][:20], '다시 점검하면 바뀐 것이 없다')
+
+        print('6. 사실 파일만 고쳤을 때')
+        with open(os.path.join(job, 'facts.json'), encoding='utf-8') as f:
+            data = json.load(f)
+        data['facts']['시작']['value'] = '10:30'
+        dump(os.path.join(job, 'facts.json'), data)
+        run(os.path.join(HERE, 'task.py'), 'sync', job, '--apply')
+        expect(any('10:30부터' in t for t in texts(note)), '사실 파일의 값이 한글 결과물에 들어간다')
+        expect(any('손으로 추가한 항목' in t for t in texts(plan)), '그때도 손으로 고친 내용은 남는다')
+
+        print('7. 충돌')
+        with open(os.path.join(job, 'facts.json'), encoding='utf-8') as f:
+            data = json.load(f)
+        data['facts']['예산']['value'] = 700000
+        dump(os.path.join(job, 'facts.json'), data)
+        dump(os.path.join(tmp, 'h2.json'), {'ops': [{'op': 'set', 'at': 'p11', 'runs': {'4': ': 금650,000원(금육십오만원)'}}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'h2.json'), '--source', plan, '-o', os.path.join(tmp, 'e2.hwpx'), '--keep-meta')
+        shutil.copyfile(os.path.join(tmp, 'e2.hwpx'), plan)
+        out = run(os.path.join(HERE, 'task.py'), 'sync', job, '--apply', ok=(1,))
+        expect('충돌' in out, '문서와 사실 파일이 다르게 바뀌면 충돌로 멈춘다')
+        run(os.path.join(HERE, 'task.py'), 'sync', job, '--apply', '--prefer', 'facts')
+        expect(any('금700,000원(금칠십만원)' in t for t in texts(plan)), '--prefer facts 로 사실 파일 값을 따른다')
+        print('8. 서식 살피기, 체크 표시, 합계')
+        import form
+        dump(os.path.join(tmp, 'g.json'), {'ops': [
+            {'op': 'set', 'at': 'p16.t0.r0', 'cells': ['구분', '인원', '성별', '비고']},
+            {'op': 'set', 'at': 'p16.t0.r1', 'cells': ['저학년', '120', '□남  □여', '']},
+            {'op': 'set', 'at': 'p16.t0.r2', 'cells': ['고학년', '150', '', '년  월  일']},
+            {'op': 'set', 'at': 'p16.t0.r3', 'cells': ['합계', '280', '', '']}]})
+        g = os.path.join(tmp, 'g.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'g.json'), '--source', SAMPLE, '-o', g)
+        gd = H.Document(g)
+        found = form.scan(gd)
+        expect(any(b['at'] == 'p16.t0.r2.c3' and b['kind'] == '틀만 있음' for b in found['blanks']), '틀만 있는 칸(년 월 일)을 채울 칸으로 본다')
+        expect(any(b['at'] == 'p16.t0.r1.c3' and b['left'] and b['up'] == '비고' for b in found['blanks']), '빈 칸에 왼쪽·위의 이름표를 붙인다')
+        expect([c['options'] for c in found['checks']] == [[('남', False), ('여', False)]], '체크 표시의 선택지를 읽는다')
+        bad = form.sums(gd)
+        expect(len(bad) == 1 and bad[0]['sum'] == '270' and bad[0]['written'] == '280', '틀린 합계를 알아챈다')
+        dump(os.path.join(tmp, 'g2.json'), {'ops': [{'op': 'check', 'near': '성별', 'side': 'below', 'choose': '여'},
+                                                   {'op': 'set', 'at': 'p16.t0.r3.c1', 'text': '270'}]})
+        g2 = os.path.join(tmp, 'g2.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'g2.json'), '--source', g, '-o', g2)
+        gd2 = H.Document(g2)
+        expect(gd2.find('p16.t0.r1.c2').text().replace(' ', '') == '□남■여', 'check 명령이 고른 선택지에만 표시한다')
+        expect(form.sums(gd2) == [], '맞는 합계는 지적하지 않는다')
+        out = run(os.path.join(HERE, 'read_hwpx.py'), g2, '--form')
+        expect('✔여' in out and '채울 칸' in out, 'read_hwpx.py --form 이 목록을 낸다')
+
+        print('9. 열지 못하는 파일의 안내')
+        cases = {'old.hwpx': (b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'x' * 64, '다른 이름으로 저장'),
+                 'fake.hwpx': (b'not a document', 'HWPX 문서가 아닙니다'),
+                 'empty.hwpx': (b'', '빈 파일'),
+                 'pdf.hwpx': (b'%PDF-1.7', 'PDF')}
+        for name, (data, word) in cases.items():
+            with open(os.path.join(tmp, name), 'wb') as f:
+                f.write(data)
+            out = run(os.path.join(HERE, 'read_hwpx.py'), os.path.join(tmp, name), ok=(1, 2))
+            expect(word in out and 'Traceback' not in out, '%s → "%s" 안내' % (name, word))
+
+        print('10. 작업 묶음 (채팅창에서 주고받기)')
+        bundle = os.path.join(tmp, 'b.zip')
+        run(os.path.join(HERE, 'task.py'), 'pack', job, '-o', bundle)
+        edited = os.path.join(tmp, os.path.splitext(os.path.basename(plan))[0] + ' (1).hwpx')
+        dump(os.path.join(tmp, 'h3.json'), {'ops': [{'op': 'set', 'at': 'p8', 'text': '  • 장소: 묶음으로 돌아온 강당'}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'h3.json'), '--source', plan, '-o', edited, '--keep-meta')
+        job2 = os.path.join(tmp, 'job2')
+        out = run(os.path.join(HERE, 'task.py'), 'unpack', bundle, edited, '--dir', job2)
+        expect(os.path.exists(os.path.join(job2, 'task.json')) and '고친 파일을 넣었습니다' in out, '묶음을 풀고 이름이 조금 달라진 고친 파일을 제자리에 넣는다')
+        with open(os.path.join(job2, 'task.json'), encoding='utf-8') as f:
+            tj = json.load(f)
+        expect(all(not os.path.isabs(x) and os.path.exists(os.path.join(job2, x)) for x in tj['inbound']), '받은 공문이 묶음 안에 함께 들어 있다')
+        out = run(os.path.join(HERE, 'task.py'), 'sync', job2, ok=(0, 1))
+        expect('묶음으로 돌아온 강당' in out, '풀어 놓은 곳에서 되받기가 고친 내용을 알아본다')
+        print('11. 표 짜임 바꾸기')
+        import tablelib as TL
+        from lint import lint_hwpx
+        dump(os.path.join(tmp, 't.json'), {'ops': [
+            {'op': 'clone', 'at': 'p16.t0.k2', 'as': '대상열', 'cells': ['대상']},
+            {'op': 'set', 'at': '대상열.r1', 'text': '저학년'},
+            {'op': 'delete', 'at': 'p16.t0.k3'},
+            {'op': 'merge', 'from': 'p16.t0.r2.c2', 'to': 'p16.t0.r3.c2'},
+            {'op': 'clone', 'at': 'p16.t0.r3', 'cells': ['7', '추가 활동', None]},
+            {'op': 'clone', 'at': 'p16.t0.r1', 'to': 'p16.t0.r2', 'after': 'p16.t0.r3'},
+            {'op': 'split', 'at': 'p0.t0.r1.c0'},
+            {'op': 'split', 'at': 'p18.t0.r1.c1', 'cols': 2},
+            {'op': 'table', 'after': 'p16', 'rows': 3, 'cols': 2, 'widths': [1, 3], 'as': '새표',
+             'cells': [['구분', '내용'], ['가', '나'], ['다', '라']]},
+            {'op': 'set', 'at': '새표.t0.r2.c1', 'text': '바꾼 칸'},
+            {'op': 'table', 'after': 'p12', 'rows': 2, 'cols': 2, 'like': 'basic', 'cells': [['항목', '값'], ['예산', '100']]},
+            {'op': 'set', 'at': 'p8', 'text': '  ◎ 준비물: 물병 / 모자 / 돗자리 / 우산'},
+            {'op': 'pick', 'at': 'p8', 'choose': ['모자', '우산']}]})
+        tt = os.path.join(tmp, 't.hwpx')
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 't.json'), '--source', SAMPLE, '-o', tt, ok=(0, 1))
+        expect(os.path.exists(tt) and not lint_hwpx(tt), '열·병합·분할·행 묶음·새 표를 한꺼번에 해도 구조 검수를 통과한다')
+        if os.path.exists(tt):
+            td = H.Document(tt)
+            L = TL.Layout(td.find('p17.t0'))
+            texts_ = [[L.grid[(i, j)].text() for j in range(L.ncols)] for i in range(L.nrows)]
+            expect(L.ncols == 4 and texts_[0][3] == '대상' and texts_[1][3] == '저학년', '열을 복제해 이름으로 그 열의 칸을 채운다')
+            expect(L.grid[(2, 2)] is L.grid[(3, 2)] is L.grid[(4, 2)], '병합한 칸 아래에 복제한 행이 병합 안으로 들어간다')
+            expect(texts_[4][:2] == ['7', '추가 활동'] and texts_[5][1] == '과학 상상화 그리기' and L.nrows == 7, '행 묶음을 복제해 정한 자리에 넣는다')
+            nt = TL.Layout(td.find('p18.t0'))
+            expect(nt.nrows == 3 and nt.ncols == 2 and nt.grid[(2, 1)].text() == '바꾼 칸', '본 표를 빌려 새 표를 만들고 이름으로 칸을 고친다')
+            w = [c.width for c in H.flatten(td.find('p18.t0').rows[0].cells)]
+            expect(abs(w[1] - 3 * w[0]) < 50, '새 표의 열 너비 비율을 지킨다')
+            expect(TL.Layout(td.find('p0.t0')).ncols == 2 and td.find('p0.t0.r1.c0').text().startswith('2027'), '병합을 풀어 낱칸으로 돌린다')
+            hdr = td.files['Contents/header.xml'].decode('utf-8')
+            expect(hdr.count('<hh:borderFill ') == int(re.search(r'<hh:borderFills itemCnt="(\d+)"', hdr).group(1)), '기본 표의 테두리 정의를 더하고 개수를 맞춘다')
+            expect(any('준비물: 모자 / 우산' in p.text() and '물병' not in p.text() for p in all_paras(td)), '나열된 항목 가운데 고른 것만 남긴다')
+        dump(os.path.join(tmp, 't2.json'), {'ops': [{'op': 'merge', 'from': 'p16.t0.r1.c0', 'to': 'p16.t0.r3.c0'},
+                                                   {'op': 'delete', 'at': 'p16.t0.r1'}]})
+        t2 = os.path.join(tmp, 't2.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 't2.json'), '--source', SAMPLE, '-o', t2)
+        if os.path.exists(t2):
+            L = TL.Layout(H.Document(t2).find('p16.t0'))
+            expect(L.nrows == 3 and L.grid[(1, 0)].rowspan == 2 and L.grid[(1, 0)].text().startswith('1~2') and not lint_hwpx(t2),
+                   '병합이 시작되는 행을 지우면 병합 칸이 아래로 내려간다')
+        dump(os.path.join(tmp, 't3.json'), {'ops': [{'op': 'merge', 'from': 'p16.t0.r1.c0', 'to': 'p16.t0.r1.c3'}]})
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 't3.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 't3.hwpx'), ok=(0, 1))
+        expect(os.path.exists(os.path.join(tmp, 't3.hwpx')), '한 행을 가로로 모두 병합할 수 있다')
+        dump(os.path.join(tmp, 't4.json'), {'ops': [{'op': 'merge', 'from': 'p16.t0.r1.c0', 'to': 'p16.t0.r3.c3'}]})
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 't4.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 't4.hwpx'), ok=(1,))
+        expect('칸이 하나도 남지 않는 행' in out, '행이 통째로 사라지는 병합은 이유를 대고 거부한다')
+        bad = [{'at': 'x', 'msg': m} for m in []]
+        import form
+        dump(os.path.join(tmp, 't5.json'), {'ops': [
+            {'op': 'set', 'at': 'p16.t0.r0', 'cells': ['항목', '배정액', '집행액', '잔액']},
+            {'op': 'set', 'at': 'p16.t0.r1', 'cells': ['가', '500,000', '480,000', '20,000']},
+            {'op': 'set', 'at': 'p16.t0.r2', 'cells': ['나', '300,000', '300,000', '10,000']},
+            {'op': 'set', 'at': 'p16.t0.r3', 'cells': ['다', '200,000', '150,000', '50,000']}]})
+        t5 = os.path.join(tmp, 't5.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 't5.json'), '--source', SAMPLE, '-o', t5)
+        msgs = [b['msg'] for b in form.sums(H.Document(t5))] if os.path.exists(t5) else []
+        expect(len(msgs) == 1 and '300,000 − 300,000' in msgs[0], '행 안의 계산(배정액 − 집행액 = 잔액)이 틀린 곳을 찾는다')
+
+        print('12. 행 정렬')
+        rows_ = [['3', '다솜', '2027. 12. 1.', '9,000원'], ['1', '나영', '2027. 5. 3.', '23,500원'], ['2', '가람', '2027. 4. 21.', '120,000원']]
+        base = [{'op': 'set', 'at': 'p16.t0.r%d' % (k + 1), 'cells': r} for k, r in enumerate(rows_)]
+        def sorted_by(extra):
+            dump(os.path.join(tmp, 's.json'), {'ops': base + [dict({'op': 'sort', 'from': 'p16.t0.r1', 'to': 'p16.t0.r3'}, **extra)]})
+            sp = os.path.join(tmp, 's.hwpx')
+            out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 's.json'), '--source', SAMPLE, '-o', sp, ok=(0, 1))
+            if not os.path.exists(sp):
+                return out, None
+            L = TL.Layout(H.Document(sp).find('p16.t0'))
+            got = [[L.grid[(i, j)].text() for j in range(4)] for i in range(1, 4)]
+            os.remove(sp)
+            return out, got
+        _, g = sorted_by({'by': 2})
+        expect(g and [r[1] for r in g] == ['가람', '나영', '다솜'], '날짜는 글자가 아니라 날짜로 비교한다 (12월이 4월 뒤)')
+        _, g = sorted_by({'by': 3, 'desc': True, 'renumber': 0})
+        expect(g and [r[3] for r in g] == ['120,000원', '23,500원', '9,000원'] and [r[0] for r in g] == ['1', '2', '3'],
+               '금액 내림차순으로 정렬하고 번호를 다시 매긴다')
+        _, g = sorted_by({'by': 1})
+        expect(g and [r[1] for r in g] == ['가람', '나영', '다솜'] and g[0][3] == '120,000원', '가나다순으로 정렬하면 같은 행의 다른 칸도 함께 옮겨진다')
+        dump(os.path.join(tmp, 's2.json'), {'ops': [{'op': 'merge', 'from': 'p16.t0.r1.c0', 'to': 'p16.t0.r2.c0'},
+                                                   {'op': 'sort', 'from': 'p16.t0.r1', 'to': 'p16.t0.r3', 'by': 1}]})
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 's2.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 's2.hwpx'), ok=(1,))
+        expect('세로로 병합된 칸' in out, '세로 병합이 든 범위는 이유를 대고 정렬하지 않는다')
+
+        print('13. 글자 정렬')
+        dump(os.path.join(tmp, 'a.json'), {'ops': [{'op': 'align', 'at': 'p16.t0.k3', 'align': '오른쪽', 'head': 1},
+                                                  {'op': 'align', 'at': 'p16.t0.r0', 'valign': 'bottom'},
+                                                  {'op': 'align', 'at': 'p12', 'align': 'center'},
+                                                  {'op': 'align', 'at': 'p16.t0.r1.c0', 'align': 'center'}]})
+        ap = os.path.join(tmp, 'a.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'a.json'), '--source', SAMPLE, '-o', ap)
+        if os.path.exists(ap):
+            ad = H.Document(ap)
+            hdr = ad.files['Contents/header.xml'].decode('utf-8')
+            def horiz(p):
+                pp = H.attr(p.open, 'paraPrIDRef')
+                return re.search(r'<hh:paraPr id="%s"[^>]*>.*?<hh:align\b[^>]*horizontal="(\w+)"' % pp, hdr, re.S).group(1)
+            L = TL.Layout(ad.find('p16.t0'))
+            col3 = [horiz(H.flatten(L.grid[(i, 3)].paras)[0]) for i in range(L.nrows)]
+            expect(col3[1:] == ['RIGHT'] * (L.nrows - 1) and col3[0] != 'RIGHT', '열 하나를 머리 행만 빼고 오른쪽으로 맞춘다')
+            expect(all('vertAlign="BOTTOM"' in c.prefix for c in H.flatten(ad.find('p16.t0.r0').cells)), '머리 행의 세로 정렬을 아래로 바꾼다')
+            expect(horiz(ad.find('p12')) == 'CENTER' and not lint_hwpx(ap), '본문 문단을 가운데로 맞추고 구조 검수를 통과한다')
+            expect(hdr.count('<hh:paraPr ') == int(re.search(r'<hh:paraProperties itemCnt="(\d+)"', hdr).group(1)), '문단 모양을 더하면 개수도 맞춘다')
+
+        print('14. 다른 문서 가져오기')
+        dump(os.path.join(tmp, 'm.json'), {'ops': [{'op': 'import', 'source': 't.hwpx', 'from': 'p16', 'to': 'p19', 'after': 'p18',
+                                                   'page_break': True, 'ops': [{'op': 'set', 'at': 'p16.x0.p0', 'text': '가져온 제목'}]}]})
+        mp = os.path.join(tmp, 'm.hwpx')
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'm.json'), '--source', SAMPLE, '-o', mp, ok=(0, 1))
+        if os.path.exists(mp):
+            md = H.Document(mp)
+            tx = [p.text() for p in all_paras(md)]
+            expect(not lint_hwpx(mp) and any('가져온 제목' in t for t in tx) and any('바꾼 칸' in t for t in tx),
+                   '다른 문서의 문단(표·글상자 포함)을 가져와 붙이고, 가져오기 전에 그 문서를 고친다')
+            expect('pageBreak="1"' in md.find('p19').open, '가져온 첫 문단 앞에서 쪽을 넘긴다')
+        else:
+            expect(False, '다른 문서 가져오기: ' + out[-200:])
+
+        print('15. 그림과 탭')
+        import struct, zlib as _z
+        def png(w, h):
+            raw = b''.join(b'\x00' + b'\xff\x00\x00' * w for _ in range(h))
+            chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', _z.crc32(t + d) & 0xffffffff)
+            return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', _z.compress(raw)) + chunk(b'IEND', b'')
+        with open(os.path.join(tmp, '빨강.png'), 'wb') as f:
+            f.write(png(40, 20))
+        dump(os.path.join(tmp, 'pic.json'), {'ops': [
+            {'op': 'set', 'at': 'p10', 'text': '예산은 얼마입니까?\t(      )'}]})
+        pp_ = os.path.join(tmp, 'pic.hwpx')
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'pic.json'), '--source', SAMPLE, '-o', pp_, ok=(0, 1))
+        expect(os.path.exists(pp_) and '<hp:tab' in H.Document(pp_).find('p10').own(), '글자 속 \\t 를 탭으로 넣는다')
+        import docmerge
+        expect(docmerge.image_size(png(40, 20)) == (40, 20), '그림 크기를 읽는다')
+
+        print('16. 바뀐 것만 갈아 끼우는 저장')
+        import zipfile as _zf
+        d = H.Document(SAMPLE)
+        d.find('p1').set_text('바꾼 글자')
+        zp = os.path.join(tmp, 'zip.hwpx')
+        d.save(zp)
+        a_, b_ = _zf.ZipFile(SAMPLE), _zf.ZipFile(zp)
+        raw1, raw2 = open(SAMPLE, 'rb').read(), open(zp, 'rb').read()
+        kept = 0
+        for i in b_.infolist():
+            if i.filename in ('Contents/section0.xml', 'Contents/content.hpf', 'Preview/PrvText.txt') or i.filename not in a_.namelist():
+                continue
+            j = a_.getinfo(i.filename)
+            n = 30 + len(j.filename.encode()) + len(j.extra) + j.compress_size
+            kept += raw1[j.header_offset:j.header_offset + n] == raw2[i.header_offset:i.header_offset + n]
+        expect(b_.testzip() is None and kept >= 3, '손대지 않은 항목은 원본 바이트 그대로 옮긴다 (%d개)' % kept)
+        d.save(zp)
+        expect(H.Document(zp).find('p1').text() == '바꾼 글자', '같은 파일에 다시 저장해도 열린다')
+
+        print('17. 명단별 개인 문서')
+        d = H.Document(SAMPLE)
+        d.find('p1').set_text('{{이름}} 학생 / {{체험일|dateday}} / {{금액|money}}')
+        tp = os.path.join(tmp, '서식.hwpx')
+        d.save(tp)
+        with open(os.path.join(tmp, '명단.csv'), 'w', encoding='utf-8') as f:
+            f.write('번호,이름,체험일,금액\n1,가람,2027-05-14,23500\n2,나래,2027. 5. 21.,"1,000"\n3,가람,2027-05-14,0\n')
+        od = os.path.join(tmp, '개인별')
+        run(os.path.join(HERE, 'merge.py'), tp, os.path.join(tmp, '명단.csv'), '-o', od, '--name', '{{이름}}',
+            '--combine', os.path.join(tmp, '합본.hwpx'))
+        names = sorted(os.listdir(od)) if os.path.isdir(od) else []
+        expect(names == ['가람.hwpx', '가람_2.hwpx', '나래.hwpx'], '사람마다 파일 하나, 같은 이름은 번호를 붙인다 (%s)' % names)
+        if '나래.hwpx' in names:
+            t = H.Document(os.path.join(od, '나래.hwpx')).find('p1').text()
+            expect(t == '나래 학생 / 2027. 5. 21.(금) / 금1,000원(금일천원)', '값과 형식이 들어간다: %s' % t)
+        hb = os.path.join(tmp, '합본.hwpx')
+        expect(os.path.exists(hb) and sum('학생 /' in t for t in texts(hb)) == 3, '합본에 세 사람이 다 들어간다')
+
+        print('18. 공문 작성 규칙')
+        import gonmun
+        p_, n_ = gonmun.check('제목  보고\n\n1. 관련\n  가. 일시: 2027. 5. 14.\n\n붙임  계획서 1부.  끝.')
+        expect(not p_ and not n_, '맞게 쓴 글은 지적하지 않는다 %s %s' % (p_, n_))
+        p_, n_ = gonmun.check('1. 관련\n    1) 일시: 오후 2시\n  경비 300,000원 입니다.끝.')
+        expect(any('"가."' in x for x in p_), '건너뛴 항목 단계를 찾는다')
+        expect(any('한 글자 띄웁니다' in x for x in p_), '끝 앞의 띄어쓰기를 찾는다')
+        expect(any('24시각제' in x for x in n_) and any('한글로도' in x for x in n_), '시각과 금액 표기를 알린다')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print('\n실패 %d건' % len(fails))
+    for f in fails:
+        print('  - ' + f)
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()

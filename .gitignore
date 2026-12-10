@@ -1,0 +1,7 @@
+# 실제 업무·시험 자료는 올리지 않는다
+work/
+out/
+__pycache__/
+*.pyc
+.DS_Store
+*.tmp-hwpxin

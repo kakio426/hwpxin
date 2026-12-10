@@ -1,0 +1,852 @@
+#!/usr/bin/env python3
+"""편집 명령(JSON)으로 HWPX 문서를 고쳐 새 파일로 저장한다. 원본은 바꾸지 않는다.
+
+사용법:
+  python3 edit_hwpx.py 명령.json -o 결과.hwpx [--source 견본.hwpx] [--facts 사실.json]
+
+명령.json:
+  {"source": "견본.hwpx",
+   "facts": {"행사일": "2027-04-21"},
+   "ops": [
+     {"op": "set",    "at": "p20.t0.r1.c0", "text": "새 제목"},
+     {"op": "set",    "at": "p31", "runs": {"3": "일시", "4": ": {{행사일|dateday}}"}},
+     {"op": "clone",  "at": "p31", "text": "같은 모양의 새 문단"},
+     {"op": "clone",  "at": "p36.t0.r2", "cells": ["가", "나", "다"]},
+     {"op": "delete", "from": "p1", "to": "p19"}
+   ]}
+
+주소는 read_hwpx.py 가 보여주는 원본 기준 주소다. 자세한 규칙은 references/ops.md.
+결과 요약과, 손대지 않아 원본 글자가 그대로 남은 곳의 목록을 출력한다.
+"""
+import argparse
+import collections
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hwpxlib as H
+import tablelib as T
+from facts import Facts, FactError, load_facts
+
+# 손대지 않은 글자 가운데 숫자가 든 것은 이전 문서의 날짜·인원·금액·연락처일 가능성이 높다
+STALE = re.compile(r'\d|[\w.]+@[\w.]+')
+
+
+class Editor:
+    def __init__(self, doc, facts):
+        self.doc, self.facts = doc, facts
+        self.kept_seal, self.restyled = [], []
+        self.made_tables = []
+        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
+
+    def val(self, v):
+        return self.facts.resolve(v)
+
+    # ---------------------------------------------------------------- set
+    def apply_content(self, node, op, where):
+        keys = [k for k in ('text', 'runs', 'cells') if k in op]
+        if not keys:
+            return False
+        if isinstance(node, H.Para):
+            if 'cells' in op:
+                raise H.EditError('%s: cells 는 표의 행에 씁니다. 문단에는 text 나 runs 를 씁니다.' % where)
+            if 'runs' in op:
+                node.set_runs({int(k): self.val(v) for k, v in op['runs'].items()})
+            if 'text' in op:
+                if 'runs' in op:
+                    raise H.EditError('%s: text 와 runs 는 함께 쓸 수 없습니다.' % where)
+                node.set_text(self.val(op['text']))
+        elif isinstance(node, H.ParaHolder):
+            if 'text' not in op:
+                raise H.EditError('%s: 칸에는 text 를 씁니다. 칸 안의 특정 문단은 주소 끝에 .p0 을 붙여 가리킵니다.' % where)
+            self.put_cell(node, self.val(op['text']), op)
+        elif isinstance(node, H.Row):
+            cells = op.get('cells')
+            if cells is None:
+                raise H.EditError('%s: 행에는 cells 를 씁니다.' % where)
+            live = H.flatten(node.cells)        # 열을 넣고 빼거나 병합한 뒤에는 지금 보이는 칸
+            if len(cells) != len(live):
+                raise H.EditError('%s: 이 행의 칸은 %d개인데 cells 는 %d개입니다. 바꾸지 않을 칸은 null 로 둡니다.'
+                                  % (where, len(live), len(cells)))
+            for c, v in zip(live, cells):
+                if v is not None:
+                    self.put_cell(c, self.val(v), op)
+        else:
+            raise H.EditError('%s: 표 전체나 구역에는 글자를 넣을 수 없습니다. 칸이나 문단을 가리키세요.' % where)
+        return True
+
+    SEAL = re.compile(r'\((?:인|서명|직인|서명또는인|인또는서명|서명또는날인|印)\)')
+
+    def guide_styles(self):
+        """안내 문구에 쓰인 것으로 볼 글자 모양 번호: 검정이 아닌 색이거나 기울임."""
+        if not hasattr(self, '_guide'):
+            self._guide = set()
+            header = self.doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
+            for m in re.finditer(r'<hh:charPr\b[^>]*\bid="(\d+)"[^>]*>(.*?)</hh:charPr>', header, re.S):
+                color = re.search(r'\btextColor="([^"]*)"', m.group(0))
+                dark = color is None or color.group(1).upper() in ('#000000', 'NONE', '#000000FF')
+                if not dark or '<hh:italic' in m.group(2):
+                    self._guide.add(m.group(1))
+        return self._guide
+
+    def put_cell(self, cell, text, op):
+        """칸에 글자를 넣는다. 서명 표시 (인) 은 남기고, 안내 문구의 색·기울임 글자 모양은 물려받지 않는다."""
+        old = cell.text()
+        text = '' if text is None else str(text)
+        mark = self.SEAL.fullmatch(H.squash(old))
+        if mark and text.strip() and not self.SEAL.search(H.squash(text)):
+            text = text.rstrip() + ' ' + old.strip()
+            self.kept_seal.append(cell.addr)
+        cell.set_text(text)
+        if op.get('keep_style') or not text.strip() or not H.squash(old) or not isinstance(cell, H.Cell):
+            return
+        guide = self.guide_styles()
+        if not guide:
+            return
+        paras = H.flatten(cell.paras)
+        ids = set(i for p in paras for part in p.parts if isinstance(part, str) for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', part))
+        if not ids or not ids <= guide:
+            return                                   # 안내 문구 모양으로만 된 칸이 아니다
+        plain = self.plain_style(cell, guide)
+        if plain is None:
+            return
+        for p in paras:
+            p.parts = [re.sub(r'(<hp:run charPrIDRef=")(\d+)(")', lambda m: m.group(1) + plain + m.group(3), part)
+                       if isinstance(part, str) else part for part in p.parts]
+        self.restyled.append(cell.addr)
+
+    def plain_style(self, cell, guide):
+        """같은 표에서 값이 들어갈 칸이 쓰는 보통 글자 모양: 빈 칸들의 것을 먼저 보고, 없으면 표에서 가장 흔한 것."""
+        for t, r, c in self.doc.cells():
+            if c is cell:
+                table = t
+                break
+        else:
+            return None
+        blank, every = collections.Counter(), collections.Counter()
+        for r in table.rows:
+            for c in r.cells:
+                if c is cell or r.deleted:
+                    continue
+                for p in H.flatten(c.paras):
+                    for part in p.parts:
+                        if isinstance(part, str):
+                            for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', part):
+                                if i not in guide:
+                                    every[i] += 1
+                                    if not H.squash(c.text()):
+                                        blank[i] += 1
+        pick = blank or every
+        return pick.most_common(1)[0][0] if pick else None
+
+    def target(self, op):
+        if 'near' in op:
+            return self.doc.find_label(op['near'], op.get('side', 'right'))
+        return self.doc.find(op['at'])
+
+    def op_set(self, op, where):
+        node = self.target(op)
+        self.check_alive(node, where)
+        if not self.apply_content(node, op, where):
+            raise H.EditError('%s: set 에는 text, runs, cells 중 하나가 있어야 합니다.' % where)
+
+    # ---------------------------------------------------------------- clone
+    def op_clone(self, op, where):
+        src = self.doc.find(op['at'])
+        if isinstance(src, T.Column):
+            return self.clone_col(src, op, where)
+        if not isinstance(src, (H.Para, H.Row)):
+            raise H.EditError('%s: 복제는 문단, 표의 행(r), 표의 열(k)만 됩니다. 표를 통째로 복제하려면 그 표가 든 문단을 복제하세요.' % where)
+        name = op.get('as')
+        if name is not None:
+            self.check_name(name, where)
+        srcs = [src]
+        if 'to' in op:
+            if not isinstance(src, H.Row):
+                raise H.EditError('%s: to 는 행 묶음을 복제할 때만 씁니다 (from 은 at).' % where)
+            last = self.doc.find(op['to'])
+            table = self.doc.owner.get(id(src))
+            if not isinstance(last, H.Row) or self.doc.owner.get(id(last)) is not table:
+                raise H.EditError('%s: at 과 to 는 같은 표의 행이어야 합니다.' % where)
+            L = T.Layout(table, where)
+            i0, i1 = sorted((L.index(src), L.index(last)))
+            srcs = L.rows[i0:i1 + 1]
+        before = 'before' in op
+        anchor = self.doc.find(op['before'] if before else op.get('after', op.get('to', op['at'])))
+        if type(anchor) is not type(src):
+            raise H.EditError('%s: 문단은 문단 옆에, 행은 행 옆에만 넣을 수 있습니다.' % where)
+        news = [H.clone_node(x, name if k == 0 else None) for k, x in enumerate(srcs)]
+        if isinstance(src, H.Row):
+            table = self.doc.owner[id(src)]
+            if self.doc.owner.get(id(anchor)) is not table:
+                raise H.EditError('%s: 행은 같은 표 안에만 넣을 수 있습니다.' % where)
+            for n in news:
+                self.doc.owner[id(n)] = table
+            T.insert_rows(table, news, anchor, before, where, srcs=srcs)
+        else:
+            # 같은 자리에 여러 번 넣으면 넣은 순서대로 놓인다.
+            (anchor.before if before else anchor.after).append(news[0])
+        if name:
+            self.doc.names[name] = news[0]
+        if 'rows' in op:
+            if len(op['rows']) != len(news):
+                raise H.EditError('%s: 복제한 행은 %d개인데 rows 는 %d개입니다.' % (where, len(news), len(op['rows'])))
+            for n, cells in zip(news, op['rows']):
+                self.apply_content(n, {'cells': cells}, where)
+        else:
+            self.apply_content(news[0], op, where)
+
+    def check_name(self, name, where):
+        if not re.fullmatch(r'[A-Za-z가-힣_][\w가-힣]*', name) or re.fullmatch(r'[sptxrck]\d+', name):
+            raise H.EditError('%s: as 의 이름 %r 은 쓸 수 없습니다. 글자로 시작하고 주소 조각(p3 등)과 겹치지 않게 짓습니다.' % (where, name))
+        if name in self.doc.names:
+            raise H.EditError('%s: 이름 %r 을 이미 썼습니다.' % (where, name))
+
+    def clone_col(self, col, op, where):
+        target = col
+        before = 'before' in op
+        if 'after' in op or 'before' in op:
+            target = self.doc.find(op['before'] if before else op['after'])
+            if not isinstance(target, T.Column) or target.table is not col.table or target.orig != col.orig:
+                raise H.EditError('%s: 열은 복제한 열의 바로 옆(before/after 에 같은 열)에만 넣습니다.' % where)
+        table = col.table
+        if table.colmap is None:
+            table.colmap = list(range(T.Layout(table).ncols))
+        name = op.get('as')
+        if name is not None:
+            self.check_name(name, where)
+        T.insert_col(table, col.current(), before=before, texts=op.get('cells'), grow=bool(op.get('grow')), where=where)
+        if name:
+            self.doc.names[name] = T.insert_col.last
+
+    # ---------------------------------------------------------------- merge / split / table / pick
+    def op_merge(self, op, where):
+        a, b = self.doc.find(op['from']), self.doc.find(op['to'])
+        if not isinstance(a, H.Cell) or not isinstance(b, H.Cell):
+            raise H.EditError('%s: merge 의 from 과 to 는 표의 칸 주소입니다 (p3.t0.r1.c0).' % where)
+        if a.deleted or b.deleted:
+            raise H.EditError('%s: 지운 칸은 병합할 수 없습니다.' % where)
+        ta, tb = self.table_of(a), self.table_of(b)
+        if ta is None or ta is not tb:
+            raise H.EditError('%s: 같은 표의 칸이어야 합니다.' % where)
+        T.merge(ta, a, b, where)
+
+    def op_split(self, op, where):
+        c = self.doc.find(op['at'])
+        if not isinstance(c, H.Cell):
+            raise H.EditError('%s: split 의 at 은 표의 칸 주소입니다.' % where)
+        t = self.table_of(c)
+        if t is None or c.deleted:
+            raise H.EditError('%s: 지운 칸이거나 표에서 찾지 못한 칸입니다.' % where)
+        if t.colmap is None:
+            t.colmap = list(range(T.Layout(t).ncols))
+        T.split(t, c, op.get('rows'), op.get('cols'), where)
+
+    def table_of(self, cell):
+        t = self.doc.cell_owner.get(id(cell))
+        if t is not None:
+            return t
+        for t, r, c in self.doc.cells():
+            if c is cell:
+                return t
+        for sec in self.doc.sections:
+            for top in sec.paras:
+                for t in H.walk_tables(top):
+                    for r in H.flatten(t.rows):
+                        if any(x is cell for x in H.flatten(r.cells)):
+                            return t
+        return None
+
+    def op_table(self, op, where):
+        before = 'before' in op
+        if not before and 'after' not in op:
+            raise H.EditError('%s: table 에는 넣을 자리 after(또는 before)가 있어야 합니다.' % where)
+        anchor = self.doc.find(op['before'] if before else op['after'])
+        if not isinstance(anchor, H.Para):
+            raise H.EditError('%s: 새 표는 문단 옆에 넣습니다 (after 에 문단 주소).' % where)
+        cells = op.get('cells')
+        nrows = op.get('rows', len(cells) if cells else None)
+        ncols = op.get('cols', max(len(r) for r in cells) if cells else None)
+        if not nrows or not ncols:
+            raise H.EditError('%s: rows 와 cols (또는 cells) 가 있어야 합니다.' % where)
+        like = op.get('like')
+        model = None
+        if like == 'basic':
+            model = 'basic'
+        elif like:
+            model = self.doc.find(like)
+            if not isinstance(model, H.Table):
+                raise H.EditError('%s: like 는 표의 주소입니다 (p16.t0) 또는 "basic".' % where)
+        name = op.get('as')
+        if name is not None:
+            self.check_name(name, where)
+        para, source = T.build_table(self.doc, anchor, int(nrows), int(ncols), model, op.get('head'), op.get('widths'), where)
+        H.label(para, name or (anchor.addr + '+'))
+        (anchor.before if before else anchor.after).append(para)
+        if name:
+            self.doc.names[name] = para
+        self.made_tables.append((where, source))
+        if cells:
+            t = para.tables[0]
+            for r, vals in zip(t.rows, cells):
+                if len(vals) > len(r.cells):
+                    raise H.EditError('%s: 한 행의 글자가 열 수(%d)보다 많습니다.' % (where, len(r.cells)))
+                for c, v in zip(r.cells, vals):
+                    if v is not None:
+                        c.set_text(self.val(v))
+
+    def op_sort(self, op, where):
+        """표의 행들을 기준 열로 정렬한다. 칸의 내용만 옮기고 테두리·병합은 제자리에 둔다."""
+        a, b = self.doc.find(op['from']), self.doc.find(op['to'])
+        if not isinstance(a, H.Row) or not isinstance(b, H.Row):
+            raise H.EditError('%s: sort 의 from 과 to 는 표의 행 주소입니다 (p5.t0.r1).' % where)
+        table = self.doc.owner.get(id(a))
+        if table is None or self.doc.owner.get(id(b)) is not table:
+            raise H.EditError('%s: from 과 to 는 같은 표의 행이어야 합니다.' % where)
+        by = op.get('by')
+        if by is None:
+            raise H.EditError('%s: sort 에는 기준 열 by 가 있어야 합니다 (열 번호, 여러 개면 목록).' % where)
+        bys = by if isinstance(by, list) else [by]
+        desc = op.get('desc', False)
+        descs = desc if isinstance(desc, list) else [desc] * len(bys)
+        if len(descs) != len(bys) or not all(isinstance(x, int) for x in bys):
+            raise H.EditError('%s: by 는 열 번호(정수) 목록이고, desc 는 그와 같은 길이의 목록이거나 true/false 입니다.' % where)
+        L = T.Layout(table, where)
+        lo, hi = sorted((L.index(a), L.index(b)))
+        T.sort_rows(table, L.rows[lo:hi + 1], list(zip(bys, [bool(x) for x in descs])), op.get('renumber'), where)
+
+    def op_align(self, op, where):
+        """글자 정렬: 문단·칸·행·열·표 전체의 가로 정렬(align)과 칸의 세로 정렬(valign)."""
+        h = op.get('align')
+        v = op.get('valign')
+        if h is None and v is None:
+            raise H.EditError('%s: align 에는 align(왼쪽·가운데·오른쪽·양쪽) 이나 valign(위·가운데·아래) 이 있어야 합니다.' % where)
+        if h is not None and str(h).lower() not in T.ALIGN:
+            raise H.EditError('%s: align 은 left, center, right, justify, distribute (또는 왼쪽, 가운데, 오른쪽, 양쪽, 배분) 중 하나입니다.' % where)
+        if v is not None and str(v).lower() not in T.VALIGN:
+            raise H.EditError('%s: valign 은 top, center, bottom (또는 위, 가운데, 아래) 중 하나입니다.' % where)
+        h = T.ALIGN[str(h).lower()] if h is not None else None
+        v = T.VALIGN[str(v).lower()] if v is not None else None
+        node = self.target(op)
+        head = int(op.get('head', 0) or 0)
+        if isinstance(node, H.Para):
+            if v:
+                raise H.EditError('%s: 세로 정렬(valign)은 표의 칸에만 씁니다.' % where)
+            T.align_paras(self.doc, [node], h)
+            return
+        if isinstance(node, H.Cell):
+            cells = [node]
+        elif isinstance(node, H.Row):
+            cells = H.flatten(node.cells)
+        elif isinstance(node, (H.Table, T.Column, T.NewColumn)):
+            table = node if isinstance(node, H.Table) else node.table
+            L = T.Layout(table, where)
+            if isinstance(node, H.Table):
+                cells = [c for c in L.cells if L.pos[id(c)][0] >= head]
+            else:
+                j = node.current() if isinstance(node, T.Column) else None
+                pick = node.cells if isinstance(node, T.NewColumn) else [
+                    c for c in L.cells if L.span(c)[1] == j and L.span(c)[3] == j]
+                cells = [c for c in pick if id(c) in L.pos and L.pos[id(c)][0] >= head]
+        else:
+            raise H.EditError('%s: align 은 문단, 칸, 행, 열(k), 표(t) 에 씁니다.' % where)
+        if not cells:
+            raise H.EditError('%s: 정렬할 칸이 없습니다.' % where)
+        T.align_cells(self.doc, cells, h, v)
+
+    def op_import(self, op, where):
+        """다른 한글 문서의 문단들을 가져와 붙인다. 가져오기 전에 그 문서에 ops 를 먼저 적용할 수 있다."""
+        import docmerge
+        path = op.get('source')
+        if not path:
+            raise H.EditError('%s: import 에는 가져올 문서 source 가 있어야 합니다.' % where)
+        if not os.path.isabs(path):
+            for base in (getattr(self, 'base_dir', None), os.getcwd()):
+                if base and os.path.exists(os.path.join(base, path)):
+                    path = os.path.join(base, path)
+                    break
+        src = H.Document(path)
+        if op.get('ops'):
+            sub = Editor(src, self.facts)
+            try:
+                sub.run(op['ops'])
+            except H.EditError as e:
+                raise H.EditError('%s (가져올 문서 %s 에 적용한 ops): %s' % (where, os.path.basename(path), e))
+        a, b = op.get('from', 'p0'), op.get('to', op.get('from'))
+        sec = src.sections[0]
+        m = re.fullmatch(r'(?:s(\d+)\.)?p(\d+)', a)
+        n = re.fullmatch(r'(?:s(\d+)\.)?p(\d+)', b) if b else None
+        if not m or not n or m.group(1) != n.group(1):
+            raise H.EditError('%s: from 과 to 는 가져올 문서의 같은 구역 최상위 문단 주소입니다 (p3, s1.p3).' % where)
+        sec = src.sections[int(m.group(1) or 0)]
+        lo, hi = sorted((int(m.group(2)), int(n.group(2))))
+        if hi >= len(sec.paras):
+            raise H.EditError('%s: 가져올 문서에는 문단이 p%d 까지 있습니다.' % (where, len(sec.paras) - 1))
+        paras = H.flatten(sec.paras[lo:hi + 1])
+        before = 'before' in op
+        if not before and 'after' not in op:
+            raise H.EditError('%s: 붙일 자리 after(또는 before)가 있어야 합니다.' % where)
+        anchor = self.doc.find(op['before'] if before else op['after'])
+        if not isinstance(anchor, H.Para):
+            raise H.EditError('%s: 붙일 자리는 문단 주소입니다.' % where)
+        made = docmerge.import_paras(self.doc, src, paras, anchor, before, bool(op.get('page_break')), bool(op.get('column_break')))
+        name = op.get('as')
+        if name:
+            self.check_name(name, where)
+            self.doc.names[name] = made[-1]
+
+    def op_image(self, op, where):
+        """그림 바꾸기·넣기: at 문단의 그림을 file 로 바꾸거나, like 의 그림 문단을 after 에 복제해 바꾼다."""
+        import docmerge
+        if op.get('remove'):
+            para = self.doc.find(op['at'])
+            if not isinstance(para, H.Para):
+                raise H.EditError('%s: 그림을 뺄 문단 주소를 at 에 주세요.' % where)
+            n = sum(len(docmerge.PIC_RE.findall(x)) for x in para.parts if isinstance(x, str))
+            if not n:
+                raise H.EditError('%s: 이 문단에 그림이 없습니다.' % where)
+            para.parts = [docmerge.PIC_RE.sub('', x) if isinstance(x, str) else x for x in para.parts]
+            para._changed()
+            return
+        path = op.get('file')
+        if not path:
+            raise H.EditError('%s: image 에는 그림 파일 file 이 있어야 합니다 (그림을 빼려면 "remove": true).' % where)
+        if not os.path.isabs(path):
+            for base in (getattr(self, 'base_dir', None), os.getcwd()):
+                if base and os.path.exists(os.path.join(base, path)):
+                    path = os.path.join(base, path)
+                    break
+        if not os.path.exists(path):
+            raise H.EditError('%s: 그림 파일이 없습니다: %s' % (where, op['file']))
+        if 'like' in op:
+            model = self.doc.find(op['like'])
+            anchor = self.doc.find(op.get('after') or op.get('before') or op['like'])
+            if not isinstance(model, H.Para) or not isinstance(anchor, H.Para):
+                raise H.EditError('%s: like 와 after 는 문단 주소입니다.' % where)
+            para = H.clone_node(model, op.get('as'))
+            (anchor.before if 'before' in op else anchor.after).append(para)
+            if op.get('as'):
+                self.check_name(op['as'], where)
+                self.doc.names[op['as']] = para
+        else:
+            para = self.doc.find(op['at'])
+            if not isinstance(para, H.Para):
+                raise H.EditError('%s: image 의 at 은 그림이 든 문단 주소입니다.' % where)
+        docmerge.put_image(self.doc, para, path, op.get('width'))
+
+    def op_columns(self, op, where):
+        """구역의 단 수를 바꾼다 (2단 시험지 양식으로 1단 정답표를 만들 때 등)."""
+        n = int(op.get('count', 1))
+        if not 1 <= n <= 8:
+            raise H.EditError('%s: count 는 1~8 입니다.' % where)
+        sec = self.doc.sections[int(str(op.get('section', 's0')).lstrip('s') or 0)]
+        first = sec.paras[0]
+        for k, part in enumerate(first.parts):
+            if isinstance(part, str) and '<hp:colPr' in part:
+                first.parts[k] = H.set_attr(part, 'hp:colPr', 'colCount', n)
+                first.touched = True
+                return
+        raise H.EditError('%s: 이 구역의 첫 문단에 단 설정이 없습니다.' % where)
+
+    def op_tabstop(self, op, where):
+        """문단에 오른쪽 끝 점선 탭을 둔다 (발문 끝의 '······ (      )' 답 칸). 글자 속 \\t 가 이 탭이 된다."""
+        p = self.doc.find(op['at'])
+        if not isinstance(p, H.Para):
+            raise H.EditError('%s: tabstop 의 at 은 문단 주소입니다.' % where)
+        pos = int(float(op['pos']) * 283.465) if op.get('pos') else T.column_width(self.doc) - int(op.get('inset', 0))
+        leader = {'dot': 'DASH', 'dash': 'DASH', 'none': 'NONE', 'line': 'SOLID'}.get(str(op.get('leader', 'dot')).lower(), 'DASH')
+        new = T.para_with_right_tab(self.doc, H.attr(p.open, 'paraPrIDRef'), pos, leader)
+        p.open = H.set_attr(p.open, 'hp:p', 'paraPrIDRef', new)
+        code = '3' if leader != 'NONE' else '0'
+        p.parts = [re.sub(r'<hp:tab\b[^>]*/>', T.TAB_IN_TEXT % code, x) if isinstance(x, str) else x for x in p.parts]
+        p._changed()
+
+    def op_keep(self, op, where):
+        if 'with_next' in op or 'lines' in op:
+            return self.keep_together(op, where)
+        return self.op_keep_range(op, where)
+
+    def keep_together(self, op, where):
+        """문단들을 다음 문단과 같은 쪽에 두거나(with_next), 문단 안에서 쪽이 나뉘지 않게(lines) 한다."""
+        targets = op['at'] if isinstance(op.get('at'), list) else [op['at']]
+        for a in targets:
+            p = self.doc.find(a)
+            if not isinstance(p, H.Para):
+                raise H.EditError('%s: %s 는 문단이 아닙니다.' % (where, a))
+            new = T.para_with_break(self.doc, H.attr(p.open, 'paraPrIDRef'), op.get('with_next'), op.get('lines'))
+            p.open = H.set_attr(p.open, 'hp:p', 'paraPrIDRef', new)
+
+    def op_pick(self, op, where):
+        """'가족: 갈등 / 폭력 / 방임' 처럼 나열된 것 가운데 고른 것만 남긴다."""
+        node = self.target(op)
+        paras = [node] if isinstance(node, H.Para) else H.flatten(node.paras) if isinstance(node, H.ParaHolder) else []
+        want = op.get('choose')
+        wants = [H.squash(self.val(w)) for w in (want if isinstance(want, list) else [want])] if want is not None else None
+        if not wants:
+            raise H.EditError('%s: pick 에는 choose (남길 항목) 가 있어야 합니다.' % where)
+        found = set()
+        for p in paras:
+            text = p.text()
+            colon = max(text.rfind(':', 0, max(text.find('/'), 0)), text.rfind('：', 0, max(text.find('/'), 0)))
+            body_at = colon + 1 if colon >= 0 else 0
+            body = text[body_at:]
+            if body.count('/') < 1:
+                continue
+            spans, pos = [], body_at
+            for seg in body.split('/'):
+                spans.append((pos, pos + len(seg), seg))
+                pos += len(seg) + 1
+            keep = [any(H.squash(seg).startswith(w) for w in wants) for _, _, seg in spans]
+            for (a, b, seg), k in zip(spans, keep):
+                if k:
+                    found |= {w for w in wants if H.squash(seg).startswith(w)}
+            if not any(keep):
+                continue
+            # 뒤에서부터 지운다 (앞의 위치가 바뀌지 않게)
+            kept_idx = [i for i, k in enumerate(keep) if k]
+            for i in reversed(range(len(spans))):
+                if keep[i]:
+                    continue
+                a, b, seg = spans[i]
+                cur = p.text()
+                if i + 1 < len(spans) and any(keep[i + 1:]) or i < kept_idx[0]:
+                    cut_a, cut_b = a, b + 1          # 뒤의 빗금까지
+                else:
+                    cut_a, cut_b = a - 1, b          # 앞의 빗금부터
+                piece = cur[cut_a:cut_b]
+                if p.replace_text(piece, '', cut_a) < 0:
+                    raise H.EditError('%s: "%s" 를 지우지 못했습니다.' % (where, seg.strip()))
+        missing = [w for w in wants if w not in found]
+        if missing:
+            raise H.EditError('%s: 나열된 항목에서 %s 을 찾지 못했습니다.' % (where, ', '.join(missing)))
+
+    # ---------------------------------------------------------------- fill
+    def op_fill(self, op, where):
+        """나란한 문단들이나 표의 행들을 목록의 개수에 맞춘다: 바꾸고, 모자라면 복제하고, 남으면 지운다."""
+        a, b = op.get('from'), op.get('to', op.get('from'))
+        items = op.get('rows') if 'rows' in op else op.get('items')
+        if a is None or items is None:
+            raise H.EditError('%s: fill 에는 from(과 to), 그리고 items 또는 rows 가 있어야 합니다.' % where)
+        pa, ia = a.rsplit('.', 1) if '.' in a else ('', a)
+        pb, ib = b.rsplit('.', 1) if '.' in b else ('', b)
+        if pa != pb or ia[0] != ib[0] or ia[0] not in 'pr':
+            raise H.EditError('%s: from 과 to 는 나란한 문단들이거나 같은 표의 행들이어야 합니다.' % where)
+        lo, hi = sorted((int(ia[1:]), int(ib[1:])))
+        prefix = pa + '.' if pa else ''
+        nodes = [self.doc.find('%s%s%d' % (prefix, ia[0], i)) for i in range(lo, hi + 1)]
+        is_row = isinstance(nodes[0], H.Row)
+        if is_row != ('rows' in op):
+            raise H.EditError('%s: 문단에는 items, 표의 행에는 rows 를 씁니다.' % where)
+        if not items:
+            raise H.EditError('%s: 목록이 비어 있습니다. 모두 없애려면 delete 를 쓰세요.' % where)
+
+        def put(node, item):
+            if is_row:
+                self.apply_content(node, {'cells': item}, where)
+            elif isinstance(item, dict):
+                self.apply_content(node, {'runs': item}, where)
+            else:
+                self.apply_content(node, {'text': item}, where)
+
+        n, k = len(items), len(nodes)
+        if n <= k:
+            # 마지막 것은 마지막 자리에 둔다 (표의 맨 아래 테두리 등 끝 모양을 살리려고)
+            keep = nodes[:n - 1] + [nodes[-1]] if n > 0 else []
+            gone = [node for node in nodes if not any(node is x for x in keep)]
+            if is_row and gone:
+                T.delete_rows(self.doc.owner[id(gone[0])], gone, where)
+            else:
+                for node in gone:
+                    node.deleted = True
+            for node, item in zip(keep, items):
+                put(node, item)
+        else:
+            # 가운데 모양의 것을 복제해 마지막 것 앞에 끼운다
+            model = nodes[-2] if k >= 2 else nodes[-1]
+            for node, item in zip(nodes[:-1], items[:k - 1]):
+                put(node, item)
+            extra = items[k - 1:-1] if k >= 2 else items[1:]
+            anchor = nodes[-2] if k >= 2 else nodes[-1]
+            for item in extra:
+                new = H.clone_node(model)
+                if is_row:
+                    table = self.doc.owner[id(model)]
+                    self.doc.owner[id(new)] = table
+                    T.insert_rows(table, [new], anchor, False, where, srcs=[model])
+                else:
+                    anchor.after.append(new)
+                put(new, item)
+            if k >= 2:
+                put(nodes[-1], items[-1])
+            else:
+                put(nodes[0], items[0])
+
+    # ---------------------------------------------------------------- keep
+    def op_keep_range(self, op, where):
+        """이 범위의 문단만 남기고 문서의 나머지를 모두 지운다 (서식 하나만 떼어 낼 때)."""
+        a, b = op.get('from'), op.get('to', op.get('from'))
+        if a is None:
+            raise H.EditError('%s: keep 에는 from(과 to)이 있어야 합니다.' % where)
+        na, nb = self.doc.find(a), self.doc.find(b)
+        if not isinstance(na, H.Para) or not isinstance(nb, H.Para):
+            raise H.EditError('%s: keep 의 from 과 to 는 최상위 문단이어야 합니다 (p12 또는 s1.p3).' % where)
+        hit = None
+        for sec in self.doc.sections:
+            ia = next((i for i, p in enumerate(sec.paras) if p is na), None)
+            ib = next((i for i, p in enumerate(sec.paras) if p is nb), None)
+            if ia is not None and ib is not None:
+                hit = (sec, min(ia, ib), max(ia, ib))
+        if hit is None:
+            raise H.EditError('%s: from 과 to 는 같은 구역의 최상위 문단이어야 합니다.' % where)
+        for sec in self.doc.sections:
+            if sec is not hit[0]:
+                sec.deleted = True
+                continue
+            for i, p in enumerate(sec.paras):
+                if not hit[1] <= i <= hit[2]:
+                    p.deleted = True
+
+    # ---------------------------------------------------------------- replace
+    def op_replace(self, op, where):
+        """문단이나 칸의 글자 가운데 find 를 text 로 바꾼다. 나머지 글자와 모양은 그대로 둔다."""
+        node = self.target(op)
+        find = op.get('find')
+        if not find or 'text' not in op:
+            raise H.EditError('%s: replace 에는 find 와 text 가 있어야 합니다.' % where)
+        new = self.val(op['text'])
+        paras = [node] if isinstance(node, H.Para) else H.flatten(node.paras) if isinstance(node, H.ParaHolder) else None
+        if paras is None:
+            raise H.EditError('%s: replace 는 문단이나 칸에 씁니다.' % where)
+        for p in paras:
+            if p.replace_text(find, new) >= 0:
+                return
+        shown = ' / '.join(p.text() for p in paras)
+        raise H.EditError('%s: "%s" 을 찾지 못했습니다. 그 자리의 글자: "%s"' % (where, find, shown[:120]))
+
+    # ---------------------------------------------------------------- check
+    def op_check(self, op, where):
+        """□ 남 □ 여 같은 선택지에서 choose 에 적은 것에 표시한다 (□→■, ☐→☑). 다른 글자는 그대로 둔다."""
+        node = self.target(op)
+        want = op.get('choose')
+        if want is None:
+            raise H.EditError('%s: check 에는 choose 가 있어야 합니다 (표시할 선택지의 글자, 여러 개면 목록).' % where)
+        wants = [self.val(w) for w in (want if isinstance(want, list) else [want])]
+        paras = [node] if isinstance(node, H.Para) else H.flatten(node.paras) if isinstance(node, H.ParaHolder) else None
+        if paras is None:
+            raise H.EditError('%s: check 는 문단이나 칸에 씁니다.' % where)
+        on = {'□': '■', '☐': '☑', '▢': '■'}
+        if op.get('mark'):                     # 표시할 기호를 정해 줄 때 (☑, ■, ▣, √ 등)
+            on = {k: str(op['mark']) for k in on}
+        box = '[□☐▢]'
+        chosen = {}
+        for w in wants:
+            key = H.squash(w)
+            done = False
+            for p in paras:
+                text = p.text()
+                marks = [m for m in re.finditer('[□☐▢■☑▣☒]', text)]
+                if not marks:
+                    continue
+                before = text[:marks[0].start()].strip() == '' or text[marks[-1].end():].strip() != ''
+                hits = []
+                for i, m in enumerate(marks):
+                    if before:
+                        label = text[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(text)]
+                    else:
+                        label = text[marks[i - 1].end() if i else 0:m.start()]
+                    lab = H.squash(label.strip(' \t,/·'))
+                    if lab == key or (lab.startswith(key) and not lab[len(key):len(key) + 1].isalnum() and not ('가' <= lab[len(key):len(key) + 1] <= '힣')):
+                        hits.append(m)
+                if len(hits) > 1:
+                    raise H.EditError('%s: "%s" 선택지가 %d개입니다. 그 자리의 글자: "%s"' % (where, w, len(hits), text[:100]))
+                if hits:
+                    m = hits[0]
+                    if m.group(0) in on:
+                        if p.replace_text(m.group(0), on[m.group(0)], m.start()) < 0:
+                            raise H.EditError('%s: "%s" 의 표시를 바꾸지 못했습니다.' % (where, w))
+                    chosen.setdefault(id(p), (p, set()))[1].add(m.start())
+                    done = True
+                    break
+            if not done:
+                shown = ' / '.join(p.text() for p in paras)
+                raise H.EditError('%s: 선택지 "%s" 을 찾지 못했습니다. 그 자리의 글자: "%s"' % (where, w, shown[:120]))
+        if not op.get('keep_others'):
+            self.uncheck_others(chosen)
+
+    # 표시 기호는 모두 한 글자라, 바꿔도 글자 위치가 달라지지 않는다
+    OFF = {'■': '□', '☑': '☐', '▣': '□', '☒': '☐'}
+
+    def uncheck_others(self, chosen):
+        """고르지 않은 선택지에 이미 있던 표시를 지운다 (choose 가 표시될 전부가 되도록)."""
+        for p, keep in chosen.values():
+            text = p.text()
+            for m in re.finditer('[■☑▣☒]', text):
+                if m.start() not in keep:
+                    p.replace_text(m.group(0), self.OFF[m.group(0)], m.start())
+
+    # ---------------------------------------------------------------- delete
+    def op_delete(self, op, where):
+        if 'at' in op:
+            nodes = [self.doc.find(op['at'])]
+        elif 'from' in op and 'to' in op:
+            a, b = self.doc.find(op['from']), self.doc.find(op['to'])
+            pa, ia = op['from'].rsplit('.', 1) if '.' in op['from'] else ('', op['from'])
+            pb, ib = op['to'].rsplit('.', 1) if '.' in op['to'] else ('', op['to'])
+            if pa != pb or ia[0] != ib[0] or ia[0] not in 'prsk':
+                raise H.EditError('%s: from 과 to 는 같은 곳에 나란히 있는 문단들, 같은 표의 행들·열들, 또는 구역들이어야 합니다.' % where)
+            lo, hi = sorted((int(ia[1:]), int(ib[1:])))
+            prefix = pa + '.' if pa else ''
+            nodes = [self.doc.find('%s%s%d' % (prefix, ia[0], i)) for i in range(lo, hi + 1)]
+        else:
+            raise H.EditError('%s: delete 에는 at 또는 from 과 to 가 있어야 합니다.' % where)
+        rows = [n for n in nodes if isinstance(n, H.Row)]
+        if rows:
+            T.delete_rows(self.doc.owner[id(rows[0])], rows, where)
+        cols = [n for n in nodes if isinstance(n, T.Column)]
+        if cols:
+            T.delete_cols(cols[0].table, [c.current() for c in cols], grow=bool(op.get('grow')), where=where)
+        for n in nodes:
+            if isinstance(n, (H.Row, T.Column)):
+                continue
+            if isinstance(n, H.Section):
+                n.deleted = True
+            elif isinstance(n, H.Para):
+                n.deleted = True
+            elif isinstance(n, H.ParaHolder):
+                raise H.EditError('%s: 칸은 지울 수 없습니다. 비우려면 set 으로 text 를 "" 로 두세요.' % where)
+            elif isinstance(n, H.Table):
+                n.deleted = True          # 문단 안의 표 하나만 지운다 (문단의 다른 표·글자는 남는다)
+            else:
+                raise H.EditError('%s: 이것은 지울 수 없습니다.' % where)
+
+    def check_alive(self, node, where):
+        if getattr(node, 'deleted', False):
+            raise H.EditError('%s: 지운 곳에는 글자를 넣을 수 없습니다.' % where)
+
+    def run(self, ops):
+        for i, op in enumerate(ops):
+            where = 'ops[%d]' % i
+            kind = op.get('op')
+            if kind not in self.count:
+                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, import, image, columns, tabstop 중 하나입니다 (받은 값: %r).' % (where, kind))
+            allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
+                       'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow'},
+                       'merge': {'op', 'from', 'to'},
+                       'split': {'op', 'at', 'rows', 'cols'},
+                       'table': {'op', 'after', 'before', 'rows', 'cols', 'like', 'head', 'widths', 'cells', 'as'},
+                       'pick': {'op', 'at', 'near', 'side', 'choose'},
+                       'sort': {'op', 'from', 'to', 'by', 'desc', 'renumber'},
+                       'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
+                       'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
+                       'columns': {'op', 'count', 'section'},
+                       'tabstop': {'op', 'at', 'pos', 'inset', 'leader'},
+                       'import': {'op', 'source', 'from', 'to', 'after', 'before', 'ops', 'page_break', 'column_break', 'as'},
+                       'fill': {'op', 'from', 'to', 'items', 'rows'},
+                       'keep': {'op', 'from', 'to', 'at', 'with_next', 'lines'},
+                       'replace': {'op', 'at', 'near', 'side', 'find', 'text'},
+                       'check': {'op', 'at', 'near', 'side', 'choose', 'mark', 'keep_others'},
+                       'delete': {'op', 'at', 'from', 'to', 'grow'}}[kind]
+            extra = set(op) - allowed
+            if extra:
+                raise H.EditError('%s: %s 에 쓸 수 없는 키 %s. 쓸 수 있는 키: %s' % (where, kind, sorted(extra), ', '.join(sorted(allowed - {'op'}))))
+            if kind in ('set', 'clone', 'replace', 'check', 'pick', 'split', 'align') and 'at' not in op and not (kind in ('set', 'replace', 'check', 'pick', 'align') and 'near' in op):
+                raise H.EditError('%s: at 이 없습니다 (set 은 near 로 이름표를 줘도 됩니다).' % where)
+            try:
+                getattr(self, 'op_' + kind)(op, where)
+            except H.EditError as e:
+                raise H.EditError(str(e) if str(e).startswith('ops[') else '%s: %s' % (where, e))
+            self.count[kind] += 1
+
+
+def all_paras(doc):
+    """문서의 모든 문단을 최종 순서대로 (표의 칸과 글상자 안 포함)."""
+    out = []
+    for sec in doc.sections:
+        if sec.deleted:
+            continue
+        for top in H.flatten(sec.paras):
+            out.extend(H.walk_paras(top))
+    return out
+
+
+def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
+    """견본에 명령을 적용한 문서와 편집기를 돌려준다 (저장은 하지 않는다)."""
+    doc = H.Document(source)
+    for sec in doc.sections:
+        sec.carry = keep_header
+    ed = Editor(doc, facts)
+    ed.base_dir = base_dir or os.path.dirname(os.path.abspath(source))
+    ed.run(ops or [])
+    return doc, ed
+
+
+def untouched(doc):
+    """손대지 않아 원본 글자가 그대로 남은 문단."""
+    out = []
+    for sec in doc.sections:
+        if sec.deleted:
+            continue
+        for top in H.flatten(sec.paras):
+            for p in H.walk_paras(top):
+                t = p.text()
+                if not p.touched and H.WORD.search(t):
+                    out.append((p.addr, t))
+    return out
+
+
+def main():
+    H.setup_io()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('ops')
+    ap.add_argument('-o', '--out', required=True)
+    ap.add_argument('--source', help='견본 HWPX (명령 파일의 source 보다 우선)')
+    ap.add_argument('--facts', help='여러 문서가 함께 쓰는 사실 파일(JSON)')
+    ap.add_argument('--keep-meta', action='store_true', help='원본의 제목·작성자·날짜 정보를 지우지 않는다')
+    ap.add_argument('--max-untouched', type=int, default=200)
+    a = ap.parse_args()
+    with open(a.ops, encoding='utf-8') as f:
+        spec = json.load(f)
+    if isinstance(spec, list):          # 명령 목록만 적은 파일도 받는다
+        spec = {'ops': spec}
+    source = a.source or spec.get('source')
+    if not source:
+        raise SystemExit('견본을 정하지 않았습니다. 명령 파일에 "source" 를 넣거나 --source 를 주세요.')
+    if not os.path.isabs(source) and not a.source:
+        source = os.path.join(os.path.dirname(os.path.abspath(a.ops)), source)
+    if os.path.abspath(source) == os.path.abspath(a.out):
+        raise SystemExit('견본과 결과가 같은 파일입니다. 견본은 덮어쓰지 않습니다.')
+    shared = {}
+    if a.facts:
+        with open(a.facts, encoding='utf-8') as f:
+            shared = json.load(f)
+    values, meta = load_facts(shared, spec.get('facts') or {})
+    facts = Facts(values, meta)
+    try:
+        doc, ed = apply_ops(source, spec.get('ops'), facts, spec.get('keep_header', True),
+                            base_dir=os.path.dirname(os.path.abspath(a.ops)))
+        doc.save(a.out, clean_meta=not a.keep_meta)
+        left = untouched(doc)
+    except (H.EditError, FactError) as e:
+        raise SystemExit(str(e))
+    stale = [(ad, t) for ad, t in left if STALE.search(t)]
+    print(json.dumps({'out': os.path.abspath(a.out), 'ops': ed.count, 'unfilled': facts.unfilled,
+                      'unused_facts': sorted(set(values) - facts.used),
+                      'untouched': len(left), 'untouched_with_numbers': len(stale)}, ensure_ascii=False, indent=1))
+    if ed.kept_seal:
+        print('\n서명 표시를 남기고 그 앞에 글자를 넣은 칸: ' + ', '.join(ed.kept_seal))
+    if ed.restyled:
+        print('\n안내 문구의 색·기울임 대신 같은 표의 보통 글자 모양으로 넣은 칸 (모양을 그대로 두려면 명령에 "keep_style": true): ' + ', '.join(ed.restyled))
+    if left:
+        print('\n손대지 않아 원본 글자가 그대로 남은 곳 (! 는 숫자가 들어 있어 이전 문서의 날짜·인원·연락처일 수 있는 곳):')
+        order = stale + [x for x in left if x not in stale]
+        for ad, t in order[:a.max_untouched]:
+            t = t.replace('\n', '⏎')
+            print('%s %-24s "%s"' % ('!' if STALE.search(t) else ' ', ad, t if len(t) <= 70 else t[:70] + '…'))
+        if len(order) > a.max_untouched:
+            print('  … 외 %d곳 (--max-untouched 로 더 볼 수 있음)' % (len(order) - a.max_untouched))
+
+
+if __name__ == '__main__':
+    main()
