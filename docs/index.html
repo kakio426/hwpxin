@@ -97,6 +97,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); g
 .files li span { flex: 1; overflow-wrap: anywhere; }
 .files li .doc { flex: none; color: var(--green); }
 .files li .warn { color: #a3461f; font-size: .85rem; flex-basis: 100%; }
+.files li .note { color: var(--soft); font-size: .85rem; flex-basis: 100%; }
 .x { border: 0; background: none; cursor: pointer; color: var(--soft); width: 2rem; height: 2rem; border-radius: 6px; flex: none; }
 .x:hover { background: var(--mint); }
 textarea { width: 100%; min-height: 3.2rem; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .55rem; resize: vertical; font-size: .95rem; }
@@ -241,7 +242,7 @@ var TASKS = [
    ask: '시험지와 정답표를 한글 파일로 만들어 줘. 참고할 문서가 있으면 그 양식과 내용을 바탕으로 해. 학년·과목·단원·문항 수는 나에게 먼저 물어봐.'}
 ];
 
-var OK_EXT = /\.(hwpx|odt|xlsx|xls|csv|txt|zip)$/i;
+var OK_EXT = /\.(hwpx|hwp|pdf|odt|xlsx|xls|csv|txt|zip)$/i;
 var state = {ai: 'chatgpt', task: 'gongmun', files: {inbound: [], ref: [], form: []}, refText: ''};
 
 function el(tag, attrs, kids) {
@@ -320,8 +321,8 @@ function renderBoxes() {
     var ul = el('ul', {class: 'files'});
     names.forEach(function (n, i) {
       var warn = null;
-      if (/\.hwp$/i.test(n)) warn = el('span', {class: 'warn', text: '.hwp 는 안 돼요. 한글에서 "다른 이름으로 저장 → HWPX" 로 바꿔 주세요.'});
-      else if (/\.pdf$/i.test(n)) warn = el('span', {class: 'warn', text: 'PDF 는 읽지 못해요. 한글 파일(.hwpx)로 주세요.'});
+      if (/\.hwp$/i.test(n)) warn = el('span', {class: 'note', text: '예전 형식(.hwp)이에요. AI가 .hwpx 로 바꿔서 써요.'});
+      else if (/\.pdf$/i.test(n)) warn = el('span', {class: b.id === 'form' ? 'warn' : 'note', text: b.id === 'form' ? 'PDF 는 채울 수 없어요. 한글 파일(.hwpx, .hwp)로 주세요.' : 'PDF 는 읽기만 해요. 스캔한 PDF 는 읽지 못해요.'});
       else if (!OK_EXT.test(n)) warn = el('span', {class: 'warn', text: '이 파일 형식은 다루지 못할 수 있어요.'});
       ul.appendChild(el('li', {}, [docIcon(), el('span', {text: n}),
         el('button', {type: 'button', class: 'x', 'aria-label': n + ' 빼기', text: '✕',
@@ -343,7 +344,7 @@ function renderBoxes() {
 function message() {
   var a = ai(), t = task(), lines = [];
   lines.push('hwpxin 스킬로 해 줘.');
-  var usable = function (id) { return state.files[id].filter(function (n) { return !/\.(hwp|pdf)$/i.test(n); }); };
+  var usable = function (id) { return state.files[id].filter(function (n) { return !(id === 'form' && /\.pdf$/i.test(n)); }); };
   var listed = BOXES.filter(function (b) { return usable(b.id).length; });
   if (listed.length) {
     lines.push('');

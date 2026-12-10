@@ -215,7 +215,7 @@ def main():
         expect('✔여' in out and '채울 칸' in out, 'read_hwpx.py --form 이 목록을 낸다')
 
         print('9. 열지 못하는 파일의 안내')
-        cases = {'old.hwpx': (b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'x' * 64, '다른 이름으로 저장'),
+        cases = {'old.hwpx': (b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'x' * 64, 'hwp2hwpx'),
                  'fake.hwpx': (b'not a document', 'HWPX 문서가 아닙니다'),
                  'empty.hwpx': (b'', '빈 파일'),
                  'pdf.hwpx': (b'%PDF-1.7', 'PDF')}
@@ -224,6 +224,42 @@ def main():
                 f.write(data)
             out = run(os.path.join(HERE, 'read_hwpx.py'), os.path.join(tmp, name), ok=(1, 2))
             expect(word in out and 'Traceback' not in out, '%s → "%s" 안내' % (name, word))
+
+        print('9-2. PDF 읽기와 예전 한글 파일(.hwp)')
+        import zlib
+        import pdf as P
+        import hwp5
+        words = '제출 기한: 2027. 4. 21.(수)까지'
+        cmap = 'begincodespacerange <0000> <FFFF> endcodespacerange %d beginbfchar %s endbfchar' % (
+            len(words), ' '.join('<%04X> <%04X>' % (i + 1, ord(c)) for i, c in enumerate(words)))
+        content = zlib.compress(('BT /F1 12 Tf 72 700 Td <%s> Tj ET' % ''.join('%04X' % (i + 1) for i in range(len(words)))).encode())
+        objs = [b'<< /Type /Catalog /Pages 2 0 R >>', b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+                b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+                b'<< /Length %d /Filter /FlateDecode >>\nstream\n' % len(content) + content + b'\nendstream',
+                b'<< /Type /Font /Subtype /Type0 /BaseFont /X /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R >>',
+                b'<< /Type /Font /Subtype /CIDFontType2 /BaseFont /X /DW 1000 >>',
+                b'<< /Length %d >>\nstream\n' % len(cmap.encode()) + cmap.encode() + b'\nendstream']
+        body = b'%PDF-1.5\n' + b''.join(b'%d 0 obj\n' % (i + 1) + o + b'\nendobj\n' for i, o in enumerate(objs))
+        body += b'trailer\n<< /Root 1 0 R /Size 8 >>\n%%EOF\n'
+        pdf_path = os.path.join(tmp, '안내.pdf')
+        with open(pdf_path, 'wb') as f:
+            f.write(body)
+        d = P.PdfDoc(pdf_path, engine='own')
+        expect(len(d.paras) == 1 and d.paras[0].plain == words, '자체 해석기가 PDF 의 한글 글자를 읽는다')
+        out = run(os.path.join(HERE, 'read_hwpx.py'), pdf_path, '--find', '기한')
+        expect('2027. 4. 21.(수)' in out, 'read_hwpx.py 가 PDF 에서 글자를 찾는다')
+        scan = os.path.join(tmp, '스캔.pdf')
+        with open(scan, 'wb') as f:
+            f.write(body.replace(objs[3], b'<< /Length 0 >>\nstream\n\nendstream'))
+        out = run(os.path.join(HERE, 'read_hwpx.py'), scan, ok=(1, 2))
+        expect('글자가 없는 PDF' in out and 'Traceback' not in out, '글자 없는 PDF 는 이유를 알린다')
+        expect(hwp5.aes128_ecb_decrypt(bytes(range(16)), bytes.fromhex('69c4e0d86a7b0430d8cdb78070b4c55a')).hex()
+               == '00112233445566778899aabbccddeeff', '배포용 문서 복호(AES)가 표준 시험값과 맞는다')
+        junk = os.path.join(tmp, '옛문서.hwp')
+        with open(junk, 'wb') as f:
+            f.write(b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'\x00' * 600)
+        out = run(os.path.join(HERE, 'hwp2hwpx.py'), junk, ok=(1, 2))
+        expect('Traceback' not in out and ('한글' in out or '손상' in out), '깨진 .hwp 는 이유를 알린다')
 
         print('10. 작업 묶음 (채팅창에서 주고받기)')
         bundle = os.path.join(tmp, 'b.zip')

@@ -164,7 +164,14 @@ class Task:
             if not os.path.exists(p):
                 die('받은 공문을 찾지 못했습니다: %s' % p)
             low = p.lower()
-            self._docs[p] = OdtDoc(p) if low.endswith('.odt') else XlsxDoc(p) if low.endswith('.xlsx') else H.Document(p)
+            if low.endswith('.pdf'):
+                from pdf import PdfDoc, PdfError
+                try:
+                    self._docs[p] = PdfDoc(p)
+                except PdfError as e:
+                    die('%s: %s' % (os.path.basename(p), e))
+            else:
+                self._docs[p] = OdtDoc(p) if low.endswith('.odt') else XlsxDoc(p) if low.endswith('.xlsx') else H.Document(p)
         return self._docs[p]
 
     def school_path(self):
@@ -201,11 +208,17 @@ class Task:
 
 def cmd_init(a):
     inbound = [os.path.abspath(p) for p in a.inbound]
-    for p in inbound:
+    for i, p in enumerate(inbound):
         if not os.path.exists(p):
             die('받은 공문을 찾지 못했습니다: %s' % p)
-        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx')):
-            die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀) 파일만 읽을 수 있습니다. .hwp 는 한글에서 "다른 이름으로 저장 → HWPX" 로 바꿔 주세요.' % os.path.basename(p))
+        if p.lower().endswith('.hwp'):
+            import hwp2hwpx, hwp5
+            try:
+                inbound[i] = p = hwp2hwpx.ensure_hwpx(p)
+            except hwp5.HwpError as e:
+                die('%s: %s' % (os.path.basename(p), e))
+        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx', '.pdf')):
+            die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀), PDF(읽기만) 파일만 읽을 수 있습니다. 예전 한글 파일(.hwp)은 주면 .hwpx 로 바꿔 씁니다.' % os.path.basename(p))
     d = a.dir
     if not d:
         stem = NFC(os.path.splitext(os.path.basename(inbound[0]))[0])

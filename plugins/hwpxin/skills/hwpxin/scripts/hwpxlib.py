@@ -640,9 +640,11 @@ class Document:
                             '먼저 컴퓨터에 내려받고, 한글에서 열려 있으면 닫은 뒤 다시 해 주세요.' % base)
         how = '한글에서 열어 "파일 → 다른 이름으로 저장" 에서 파일 형식을 "한글 표준 문서 (*.hwpx)" 로 바꿔 저장한 뒤 그 파일을 주세요.'
         if magic.startswith(b'\xd0\xcf\x11\xe0'):
-            raise EditError('%s: 예전 형식(.hwp)의 한글 문서입니다. 이 도구는 .hwpx 만 다룹니다. %s' % (base, how))
+            raise EditError('%s: 예전 형식(.hwp)의 한글 문서입니다. 먼저 "python3 scripts/hwp2hwpx.py 파일.hwp" 로 .hwpx 로 바꾼 뒤 '
+                            '그 파일로 다시 해 주세요 (사용자에게 시키지 말고 직접 실행).' % base)
         if magic.startswith(b'%PDF'):
-            raise EditError('%s: PDF 파일입니다. 이 도구는 한글 문서(.hwpx)만 다룹니다.' % base)
+            raise EditError('%s: PDF 파일입니다. PDF 는 읽기만 됩니다 (read_hwpx.py 로 읽거나 받은 공문으로 넣기). '
+                            '고치거나 채우려면 한글 파일(.hwpx, .hwp)이 필요합니다.' % base)
         if not magic:
             raise EditError('%s: 내용이 없는 빈 파일입니다. 내려받다 끊겼을 수 있으니 다시 받아 주세요.' % base)
         try:

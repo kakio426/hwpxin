@@ -11,6 +11,7 @@ HWPX 는 문단·표 구조까지, 본문(.odt)과 엑셀(.xlsx)은 글자와 �
   python3 read_hwpx.py 문서.hwpx --find 기한 --facts   # 찾은 곳을 facts.json 출처 뼈대로
   python3 read_hwpx.py 본문.odt                 # 공문 본문 (p0, p1, …)
   python3 read_hwpx.py 서식.xlsx                # 엑셀 서식의 칸 (B3, 시트!B3)
+  python3 read_hwpx.py 안내.pdf                 # PDF 의 글자 (p0, p1, …). 읽기만 된다
   python3 read_hwpx.py --task 업무폴더 --doc 1 --find 기한 --facts   # 업무 폴더의 받은 공문 1번에서 찾아 출처 뼈대로
 
 줄의 모양:
@@ -146,13 +147,19 @@ def find(doc, word, width):
 
 
 def other_format(a):
-    """본문(.odt)과 엑셀(.xlsx)은 글자와 주소만 보여 준다."""
+    """본문(.odt), 엑셀(.xlsx), PDF 는 글자와 주소만 보여 준다."""
     import json
     low = a.hwpx.lower()
     if low.endswith('.odt'):
         from odt import OdtDoc
         items = [(p.addr, p.plain, '') for p in OdtDoc(a.hwpx).paras]
         kind = '본문(ODT) 문단 %d개. 주소는 p0, p1, …' % len(items)
+    elif low.endswith('.pdf'):
+        from pdf import PdfDoc
+        d = PdfDoc(a.hwpx)
+        items = [(p.addr, p.plain, '') for p in d.paras]
+        kind = 'PDF %d쪽, 문단 %d개. 주소는 p0, p1, … (읽기만 됩니다)\n%s' % (
+            d.pages, len(items), '\n'.join('※ ' + n for n in d.notes))
     else:
         from xlsx import Xlsx
         x = Xlsx(a.hwpx)
@@ -207,7 +214,15 @@ def main():
         a.hwpx = paths[a.doc] if os.path.isabs(paths[a.doc]) else os.path.join(a.task, paths[a.doc])
     if not a.hwpx:
         ap.error('읽을 파일을 주거나 --task 업무폴더 를 주세요.')
-    if a.hwpx.lower().endswith(('.odt', '.xlsx')):
+    if a.hwpx.lower().endswith('.hwp') or (a.diff or '').lower().endswith('.hwp'):
+        import hwp2hwpx, hwp5
+        try:
+            a.hwpx = hwp2hwpx.ensure_hwpx(a.hwpx)
+            if a.diff:
+                a.diff = hwp2hwpx.ensure_hwpx(a.diff)
+        except hwp5.HwpError as e:
+            raise SystemExit('%s' % e)
+    if a.hwpx.lower().endswith(('.odt', '.xlsx', '.pdf')):
         try:
             return other_format(a)
         except Exception as e:
