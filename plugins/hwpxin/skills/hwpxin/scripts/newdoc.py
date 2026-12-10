@@ -6,7 +6,7 @@
 
 원고.json:
 {
- "preset": "보고서",                       # 보고서 | 계획서 | 회의록 | 개조식 | 가정통신문
+ "preset": "보고서",                       # 보고서 | 계획서 | 회의록 | 개조식 | 가정통신문 | 신청서 | 공문
  "title": "2027학년도 학부모 공개수업 운영 결과",
  "meta": {"날짜": "2027. 4. 21.", "부서": "교무기획부"},
  "body": [
@@ -64,7 +64,7 @@ PAPER = (59528, 84188)                                            # A4 (HWPUNIT,
 MARGIN_MM = {'위': 20, '아래': 15, '왼쪽': 20, '오른쪽': 20, '머리말': 10, '꼬리말': 10}
 CELL_PAD = (510, 510, 141, 141)                                   # 칸 안 여백: 왼쪽, 오른쪽, 위, 아래
 
-BLOCKS = ('h1', 'h2', 'p', 'items', 'table', 'note', 'pagebreak', 'sign', 'reply')
+BLOCKS = ('h1', 'h2', 'p', 'items', 'table', 'note', 'pagebreak', 'sign', 'reply', 'attach', 'confirm')
 REPLY_ROWS = [['학년 반 번호', '      학년      반      번'], ['학생 이름', ''], ['보호자 이름', ''], ['보호자 연락처', '']]
 REPLY_ROW_MM = 7                                                   # 회신서 칸 높이: 손으로 적을 수 있게
 ALIGN = {'left': 'LEFT', 'center': 'CENTER', 'right': 'RIGHT', '왼쪽': 'LEFT', '가운데': 'CENTER', '오른쪽': 'RIGHT'}
@@ -201,6 +201,20 @@ PRESETS = {
         levels=[L('■', '돋움', 12, True, 0, 10), L('1.', '바탕', 12, False, 4, 3), L('가.', '바탕', 12, False, 16, 1),
                 L('-', '바탕', 12, False, 30, 1), L('·', '바탕', 11, False, 42, 1)],
         base={None: 1, 'h1': 1, 'h2': 2}, p=(0, 12), note=(4, 11), table=11, sign=18),
+    # 신청서·동의서: 가운데 제목, 적을 칸은 왼쪽 이름 칸이 회색인 표, 끝에 확인 글·날짜·서명·받는 사람.
+    '신청서': dict(
+        line=160, body=12, title=('plain', 20), meta='table', pagenum=False,
+        levels=[L('■', '돋움', 12, True, 0, 10), L('1.', '바탕', 12, False, 4, 3), L('가.', '바탕', 12, False, 16, 1),
+                L('-', '바탕', 12, False, 30, 1), L('·', '바탕', 11, False, 42, 1)],
+        base={None: 1, 'h1': 1, 'h2': 2}, p=(0, 12), note=(4, 11), table=10.5, sign=16),
+    # 공문 본문: 업무관리시스템(K-에듀파인)이 수신·제목·결재·발신을 맡으므로 제목 없이 본문만 만든다.
+    # 항목 기호는 행정업무의 운영 및 혁신에 관한 규정 시행규칙 제2조제1항의 순서, 단계마다 2타(한 글자)씩 들어간다.
+    '공문': dict(
+        line=160, body=12, title=('none', 15), meta='none', pagenum=False,
+        levels=[L('1.', '바탕', 12, False, 0, 4), L('가.', '바탕', 12, False, 12, 2), L('1)', '바탕', 12, False, 24, 1),
+                L('가)', '바탕', 12, False, 36, 1), L('(1)', '바탕', 12, False, 48, 1), L('(가)', '바탕', 12, False, 60, 1),
+                L('①', '바탕', 12, False, 72, 1), L('㉮', '바탕', 12, False, 84, 1)],
+        base={None: 0, 'h1': 1, 'h2': 2}, p=(0, 0), note=(12, 11), table=11, sign=16),
 }
 META_BARE = ('날짜', '작성일', '부서', '학교명', '기관', '소속')           # 이름표 없이 값만 적는 항목
 META_WIDE = ('참석자', '불참자', '안건', '회의명', '배부처')               # 회의록 표에서 한 줄을 다 쓰는 항목
@@ -459,10 +473,15 @@ class Maker:
     def title(self, text, meta):
         b, P = self.book, self.P
         kind, size = P['title']
+        room = self.width / 100.0 - (8 if kind == 'plain' else 16)    # 제목이 놓일 폭(pt): 상자·줄 제목은 칸 여백만큼 좁다
+        if em(text) * size > room:                                # 긴 제목은 한 줄에 들도록 줄이되 15pt 아래로는 줄이지 않는다
+            size = max(15, math.floor(room / em(text) * 2) / 2.0)
         cid = b.char(P.get('title_font', '돋움'), size, True)
         if P['meta'] == 'letter':
             self.letter_head(meta)
-        if kind == 'plain':
+        if kind == 'none':                                        # 공문 본문: 제목은 업무관리시스템에 적는다
+            pass
+        elif kind == 'plain':
             self.text(text, cid, b.para('CENTER', prev=10 if P['meta'] == 'letter' else 0, next=10, line=130))
         else:
             thick = ('SOLID', '0.7')
@@ -600,6 +619,35 @@ class Maker:
         rows.append([cell(tail, span=2, bare=True, valign='TOP')])
         self.put_table(rows, self.split([24, 76]), dict(self.grid, frameless=True), True, prev=14)
 
+    def attach(self, a):
+        """공문의 붙임: '붙임' 다음 두 칸 띄우고 첨부물 이름. 둘 이상이면 번호를 매기고, 다음 줄은 빈칸(타)으로
+        '붙임  ' 폭(반각 6칸)만큼 띄워 번호를 맞춘다 (시행규칙 제4조제4항). 업무관리시스템에 붙여 넣어도 줄이 그대로다."""
+        b, size = self.book, self.P['body']
+        cid = b.char('바탕', size)
+        many = len(a) > 1
+        for i, text in enumerate(a):
+            num = '%d. ' % (i + 1) if many else ''
+            lead = '붙임  ' if i == 0 else ' ' * max(1, 7 - len(str(i + 1)))
+            pid = b.para('JUSTIFY', prev=8 if i == 0 else 1, line=self.P['line'])
+            self.text(text, cid, pid, lead + num)
+
+    def confirm(self, c):
+        """신청서·동의서의 끝: 확인 글, 날짜, 신청인 서명, 받는 사람. 테두리 없는 표 하나에 묶어 쪽 경계에서 갈라지지 않게 한다."""
+        b, P = self.book, self.P
+        body = P['body']
+        center = lambda prev=0: b.para('CENTER', prev=prev, line=130, word='BREAK_WORD')
+        right = b.para('RIGHT', prev=6, line=130, word='BREAK_WORD')
+        left = b.para('LEFT', prev=8, line=130, word='BREAK_WORD')
+        paras = []
+        if c['text']:
+            paras.append((c['text'], b.char('바탕', body), center(), body))
+        paras.append((c['date'], b.char('바탕', body), center(6), body))
+        for who in c['from']:
+            paras.append(('%s:                    (서명)' % who, b.char('바탕', body), right, body))
+        if c['to']:
+            paras.append((c['to'], b.char('돋움', P['sign'], True), left, P['sign']))
+        self.put_table([[cell(paras, bare=True, valign='TOP')]], self.split([1]), dict(self.grid, frameless=True), True, prev=8)
+
     def table(self, t):
         b, size = self.book, self.P['table']
         head, rows = t.get('head'), t.get('rows', [])
@@ -637,6 +685,10 @@ class Maker:
                 line.append(cell([(x, hc if label else bc, pid, size) for x in v.split('\n')],
                                  shade=self.grid['head'] if label else None))
             out.append(line)
+        if t.get('minh'):                                         # 손으로 적을 칸은 줄 높이를 넉넉히
+            for line in out[1 if head else 0:]:
+                for c in line:
+                    c['min_h'] = mm(t['minh'])
         self.put_table(out, self.split(widths), self.grid, None, prev=4, next=4, repeat=1 if head else 0)
 
     def section(self):
@@ -687,9 +739,9 @@ def check_items(items, where):
 def check_table(t, where):
     if not isinstance(t, dict):
         raise SpecError('%s: table 은 {"head": […], "rows": [[…]]} 꼴이어야 합니다.' % where)
-    extra = set(t) - {'head', 'rows', 'widths', 'align', 'headcol'}
+    extra = set(t) - {'head', 'rows', 'widths', 'align', 'headcol', 'minh'}
     if extra:
-        raise SpecError('%s: 표에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 head, rows, widths, align, headcol 입니다.' % (
+        raise SpecError('%s: 표에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 head, rows, widths, align, headcol, minh 입니다.' % (
             where, ', '.join(sorted(extra))))
     head, rows = t.get('head'), t.get('rows', [])
     if head is not None and (not isinstance(head, list) or not head):
@@ -719,6 +771,39 @@ def check_table(t, where):
             raise SpecError('%s: align 은 left, center, right 가운데 하나씩 %d개여야 합니다.' % (where, ncols))
         out['align'] = a
     out['headcol'] = bool(t.get('headcol'))
+    if t.get('minh') is not None:
+        h = t['minh']
+        if isinstance(h, bool) or not isinstance(h, (int, float)) or not 0 < h <= 40:
+            raise SpecError('%s: minh 는 칸의 가장 작은 높이(mm)로 0보다 크고 40 이하인 수여야 합니다.' % where)
+        out['minh'] = h
+    return out
+
+
+def check_attach(a, where):
+    if isinstance(a, str):
+        a = [a]
+    if not isinstance(a, list) or not a:
+        raise SpecError('%s: attach 는 첨부물 이름 하나 이상의 목록이어야 합니다.' % where)
+    return [as_text(x, '%s의 %d번째 첨부물' % (where, i + 1)) for i, x in enumerate(a)]
+
+
+def check_confirm(c, where):
+    if c is True:
+        c = {}
+    if not isinstance(c, dict):
+        raise SpecError('%s: confirm 은 {"text": …, "date": …, "from": …, "to": …} 꼴이거나 true 여야 합니다.' % where)
+    extra = set(c) - {'text', 'date', 'from', 'to'}
+    if extra:
+        raise SpecError('%s: 확인란에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 text, date, from, to 입니다.' % (
+            where, ', '.join(sorted(extra))))
+    out = {}
+    for key, default in (('text', '위 내용을 확인하고 신청합니다.'), ('date', '20    .     .     .'), ('to', '')):
+        out[key] = as_text(c[key], '%s의 %s' % (where, key)) if c.get(key) is not None else default
+    who = c.get('from', '신청인')
+    who = who if isinstance(who, list) else [who]
+    out['from'] = [as_text(x, '%s의 from' % where) for x in who if str(x).strip()]
+    if not out['from']:
+        raise SpecError('%s: 확인란의 from(서명하는 사람)은 비울 수 없습니다.' % where)
     return out
 
 
@@ -801,6 +886,10 @@ def check(spec, preset=None, style=None):
             blocks.append((kind, check_table(v, where)))
         elif kind == 'reply':
             blocks.append((kind, check_reply(v, where)))
+        elif kind == 'attach':
+            blocks.append((kind, check_attach(v, where)))
+        elif kind == 'confirm':
+            blocks.append((kind, check_confirm(v, where)))
         elif kind == 'pagebreak':
             if v is not True:
                 raise SpecError('%s: 쪽 나눔은 {"pagebreak": true} 로 적습니다.' % where)
@@ -976,6 +1065,10 @@ def build(spec, out_path, preset=None, style=None, base=None):
             mk.sign(v)
         elif kind == 'reply':
             mk.reply(v)
+        elif kind == 'attach':
+            mk.attach(v)
+        elif kind == 'confirm':
+            mk.confirm(v)
         elif kind == 'pagebreak':
             mk.brk = True
     if mk.brk:                                                    # 쪽 나눔으로 끝나면 빈 문단을 새 쪽에 둔다

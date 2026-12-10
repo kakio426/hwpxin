@@ -462,14 +462,22 @@ def main():
         import struct, zlib as _z
         ex = os.path.join(os.path.dirname(HERE), 'examples', 'newdoc')
         made = {}
-        for name in ('보고서', '계획서', '회의록', '개조식', '가정통신문'):
+        for name in ('보고서', '계획서', '회의록', '개조식', '가정통신문', '신청서', '공문'):
             made[name] = os.path.join(tmp, 'new_%s.hwpx' % name)
             run(os.path.join(HERE, 'newdoc.py'), os.path.join(ex, name + '.json'), '-o', made[name])
         outs = [run(os.path.join(HERE, 'lint.py'), '--hwpx', p, ok=(0, 1)) for p in made.values()]
-        expect(all('문제 0건' in o for o in outs), '틀 다섯 종류로 만든 문서가 구조 검사를 통과한다')
+        expect(all('문제 0건' in o for o in outs), '틀 일곱 종류로 만든 문서가 구조 검사를 통과한다')
         expect(len(H.Document(made['가정통신문']).sections) == 1 and '가정통신문' in ''.join(texts(made['가정통신문'])), '만든 문서를 다시 읽는다')
         letter = ''.join(texts(made['가정통신문']))
         expect(all(w in letter for w in ('절 취 선', '참가 회신서', '(서명)', '귀하')), '가정통신문 끝에 회신서를 붙인다')
+        form = texts(made['신청서'])
+        expect(any('(서명)' in t for t in form) and form[-1].endswith('귀하'), '신청서 끝에 확인 글·날짜·서명·받는 사람을 둔다')
+        notice = [t for t in texts(made['공문']) if t.strip()]
+        expect('학교폭력 예방교육 실적 제출' not in ''.join(notice), '공문 본문에는 제목을 적지 않는다 (업무관리시스템이 적는다)')
+        expect(notice[-2].startswith('붙임  1.') and notice[-1].startswith('      2.') and notice[-1].endswith('1부.  끝.'),
+               '공문 붙임은 두 칸 띄우고 다음 줄은 빈칸으로 번호를 맞춘다 %r' % notice[-2:])
+        lines = gonmun.check('\n'.join(notice))
+        expect(not lines[0], '만든 공문 본문이 공문 작성 규칙 검사를 통과한다 %s' % (lines[0],))
         html = os.path.join(tmp, 'out.html')
         run(os.path.join(HERE, 'export.py'), made['계획서'], '-o', html)
         with open(html, encoding='utf-8') as f:
