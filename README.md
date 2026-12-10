@@ -57,3 +57,7 @@ python3 hwpxin/scripts/selftest.py                    # 전체 흐름 자체 시
 python3 hwpxin/scripts/corpus_test.py 폴더 --limit 300   # 실제 문서로 읽기·왕복·무작위 편집 시험
 python3 package.py                                      # dist/ 에 배포 파일 만들기
 ```
+
+## 라이선스
+
+MIT 라이선스입니다 ([LICENSE](LICENSE)). 자유롭게 쓰고 고치고 나눌 수 있습니다. 저작권 표시만 남겨 주세요. 결과 문서는 한글에서 직접 확인하고 쓰세요.

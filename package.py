@@ -51,7 +51,7 @@ def main():
             if n.endswith(('.py', '.md', '.json', '.yaml', '.txt')):
                 with open(full, encoding='utf-8') as f:
                     for i, line in enumerate(f, 1):
-                        if LEAK.search(line.replace('010-0000-0000', '')):
+                        if LEAK.search(line.replace('010-0000-0000', '').replace('Copyright (c) 2026 kakio426', '')):
                             leaks.append('%s:%d: %s' % (os.path.relpath(full, SKILL), i, line.strip()[:90]))
     if leaks:
         print('개인 정보나 이 컴퓨터의 경로로 보이는 글자가 있습니다. 확인하세요:')
