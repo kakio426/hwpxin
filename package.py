@@ -3,6 +3,7 @@
 
   python3 package.py        → dist/hwpxin.zip      (Claude, ChatGPT, Gemini 에 올리는 파일)
                               dist/hwpxin.skill    (같은 내용. .skill 이름을 받는 곳용)
+                              dist/hwpxin-plugin.zip (ChatGPT·Codex 플러그인 목록 제출용)
                               dist/맞춤 지침.txt      (스킬 올리기가 안 되는 곳에서 쓰는 지침)
 
 Gemini 스킬은 글자 파일(.py .md .json .yaml .txt)만 받는다. 그래서 스킬에 든 견본 한글 파일은
@@ -98,6 +99,15 @@ def main():
             sys.exit('묶은 것을 풀어 돌린 자체 시험이 실패했습니다.')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # 플러그인 목록(ChatGPT·Codex) 제출용 묶음: 맨 위에 plugin.json, 그 아래 skills/hwpxin/ 과 assets/
+    plugin_root = os.path.join(HERE, 'plugins', 'hwpxin')
+    pout = os.path.join(DIST, 'hwpxin-plugin.zip')
+    with zipfile.ZipFile(pout, 'w', zipfile.ZIP_DEFLATED) as z:
+        for n in ('plugin.json', 'README.md', os.path.join('assets', 'logo.png')):
+            z.write(os.path.join(plugin_root, n), n.replace(os.sep, '/'))
+        src = zipfile.ZipFile(out)
+        for n in src.namelist():
+            z.writestr('skills/' + n, src.read(n))
     with open(out, 'rb') as a, open(os.path.join(DIST, 'hwpxin.skill'), 'wb') as b:
         b.write(a.read())
     with open(os.path.join(DIST, '맞춤 지침.txt'), 'w', encoding='utf-8') as f:
