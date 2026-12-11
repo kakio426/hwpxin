@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hwpxin",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "한글(HWPX) 문서를 읽고, 채우고, 고치고, 서로 맞춥니다. 공문 대응, 서식 채우기, 명단별 문서, 시험지 만들기. 예전 형식(.hwp)은 .hwpx 로 바꿔서 씁니다.",
   "license": "MIT",
   "repository": "https://github.com/kakio426/hwpxin",
@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "hwpxin",
         "shortDescription": "한글(HWPX) 문서 채우기·고치기",
-        "longDescription": "한글(HWPX) 문서를 읽고, 채우고, 고칩니다. 받은 서식(신청서, 계획서, 보고서, 명부)의 칸을 채우고, 작년 문서를 견본으로 올해 문서를 만들고, 공문과 붙임을 읽어 할 일을 정리합니다. 같은 날짜·금액·인원을 여러 문서에 일관되게 넣고, 한글에서 사람이 고친 내용을 다른 문서에 반영합니다. 날짜의 요일, 금액의 한글 표기, 표의 합계를 검산합니다. 예전 형식(.hwp)은 .hwpx 로 바꿔서 쓰고, PDF·워드·파워포인트는 읽기만 합니다. Python 표준 라이브러리만 쓰며 인터넷에 아무것도 보내지 않습니다. 주민등록번호 같은 민감한 칸은 채우지 않고 사용자가 직접 적도록 남깁니다. For Korean Hangul (HWPX) documents: fill forms, build this year's document from last year's, handle incoming official letters, and keep values consistent across documents.",
+        "longDescription": "한글(HWPX) 문서를 읽고, 채우고, 고칩니다. 받은 서식(신청서, 계획서, 보고서, 명부)의 칸을 채우고, 작년 문서를 견본으로 올해 문서를 만들고, 공문과 붙임을 읽어 할 일을 정리합니다. 같은 날짜·금액·인원을 여러 문서에 일관되게 넣고, 한글에서 사람이 고친 내용을 다른 문서에 반영합니다. 날짜의 요일, 금액의 한글 표기, 표의 합계를 검산합니다. 예전 형식(.hwp)은 .hwpx 로 바꿔서 쓰고, PDF·워드·파워포인트는 읽기만 합니다. Python 표준 라이브러리만 쓰며 인터넷에 아무것도 보내지 않습니다. For Korean Hangul (HWPX) documents: fill forms, build this year's document from last year's, handle incoming official letters, and keep values consistent across documents.",
         "developerName": "kakio426",
         "category": "Education & Research",
         "capabilities": [],

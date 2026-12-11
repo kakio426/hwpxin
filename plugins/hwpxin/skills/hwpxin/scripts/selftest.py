@@ -97,7 +97,7 @@ def main():
             '원래일시': {'value': '2027-04-21', 'source': {'at': 'p7', 'quote': '2027.4.21.(수)'}},      # 빈칸이 달라도 맞는 것으로 본다
             '기간': {'value': ['2027-09-13', '2027-09-17'], 'source': 'user'},
             '시작': {'value': '09:00', 'source': 'user'}, '예산': {'value': 850000, 'source': 'user'},
-            '장소': {'value': None, 'source': 'user'}, '연락처': {'kind': 'sensitive'}}})
+            '장소': {'value': None, 'source': 'user'}, '연락처': {'value': None, 'source': 'user'}}})
         dump(os.path.join(job, 'ops', '계획.json'), {'source': 'inbound:0', 'ops': [
             {'op': 'set', 'at': 'p0.t0.r1.c0', 'text': '{{행사명}} 운영 계획'},
             {'op': 'set', 'at': 'p7', 'runs': {'3': '기간', '4': ': {{기간|dateday}}'}},
@@ -117,7 +117,7 @@ def main():
         out = run(os.path.join(HERE, 'task.py'), 'build', job)
         plan, note = os.path.join(job, 'out', '계획.hwpx'), os.path.join(job, 'out', '안내.hwpx')
         expect(os.path.exists(plan) and os.path.exists(note), '한글 결과물 두 개가 생긴다')
-        expect('"연락처"' in out.split('fill_by_hand')[1][:60], '민감 항목은 직접 채울 칸으로 나온다')
+        expect('fill_by_hand' not in out and '"연락처"' in out.split('"unfilled"')[1].split(']')[0], '연락처도 다른 값처럼 빈칸 목록에 나온다')
         expect(any('2027. 9. 13.(월) ~ 2027. 9. 17.(금)' in t for t in texts(plan)), '기간이 표기 규칙대로 들어간다')
         expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', plan), '결과 파일의 구조 검수 통과')
         doc = H.Document(plan)
@@ -150,9 +150,7 @@ def main():
             fx = json.load(f)['facts']
         expect(fx['예산']['value'] == 900000 and fx['기간']['value'] == ['2027-09-14', '2027-09-18'] and fx['장소']['value'] == '본교 도서관',
                '사실 파일에 되받는다')
-        expect('value' not in fx['연락처'] or fx['연락처'].get('value') in (None, ''), '민감 항목은 사실 파일에 넣지 않는다')
-        with open(os.path.join(job, 'record', '계획.json'), encoding='utf-8') as f:
-            expect('010-0000-0000' not in f.read(), '민감 값은 기록 파일에도 남지 않는다')
+        expect(fx['연락처'].get('value') == '010-0000-0000', '한글에서 채운 연락처도 사실 파일에 되받는다')
 
         print('5. 다른 결과물로 전파')
         t_note, t_plan = texts(note), texts(plan)
@@ -160,7 +158,7 @@ def main():
         expect(any('본교 도서관' in t for t in t_note), '다른 한글 결과물의 빈칸이 채워진다')
         expect(any('금900,000원(금구십만원)' in t for t in t_plan), '고친 문서의 틀린 한글 금액이 바로잡힌다')
         expect(any('손으로 추가한 항목' in t for t in t_plan), '손으로 고친 내용은 남는다')
-        expect(any('010-0000-0000' in t for t in t_plan), '직접 채운 민감 칸은 그대로 둔다')
+        expect(any('010-0000-0000' in t for t in t_plan), '직접 채운 연락처는 그대로 둔다')
         with open(os.path.join(job, 'out', '메시지.txt'), encoding='utf-8') as f:
             expect('9. 14.(화) ~ 9. 18.(토), 장소 본교 도서관, 예산 900,000원' in f.read(), '글 결과물이 다시 만들어진다')
         expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', plan), '전파 뒤에도 구조 검수 통과')

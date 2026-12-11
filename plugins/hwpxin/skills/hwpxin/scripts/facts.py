@@ -26,7 +26,7 @@ import datetime
 import re
 
 EMPTY = '○○'
-HAND = '(직접 입력)'      # 민감 항목 자리에 넣는 표시. 한글에서 직접 채운다
+HAND = '(직접 입력)'      # 예전 판이 민감 항목 자리에 넣던 표시. 예전 업무 폴더를 읽을 때만 쓴다
 REF = re.compile(r'\{\{\s*([^{}|]+?)\s*(?:\|\s*([a-z]+)\s*)?\}\}')
 DAYS = '월화수목금토일'
 
@@ -195,14 +195,12 @@ def format_value(v, fmt=None):
 
 MARK_L, MARK_R = '⟦', '⟧'          # ⟦이름|형식⟧ : 값 대신 넣는 표시 (출처 기록용)
 MARK = re.compile(MARK_L + r'([^|' + MARK_R + r']+)\|([a-z]*)' + MARK_R)
-SENSITIVE = ('sensitive', '민감')
 
 
 def load_facts(*objs):
     """사실 파일 여러 개를 합친다 (뒤의 것이 우선). (값 목록, 부가 정보 목록)을 돌려준다.
 
     값은 그대로 적거나 {"value": 값, "kind": 종류, "source": {...}, "note": ...} 로 적는다.
-    kind 가 sensitive 인 항목은 값을 가질 수 없고 언제나 ○○ 로 남는다.
     """
     values, meta = {}, {}
     for obj in objs:
@@ -217,10 +215,6 @@ def load_facts(*objs):
                 values[k] = v
                 meta.setdefault(k, {})
     return values, meta
-
-
-def is_sensitive(meta, key):
-    return (meta.get(key) or {}).get('kind') in SENSITIVE
 
 
 DATE_RE = re.compile(r'(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?')
@@ -355,15 +349,9 @@ class Facts:
                     raise FactError('사실 "%s": 모르는 형식 %r' % (key, fmt))
                 return MARK_L + key + '|' + (fmt or '') + MARK_R
             v = self.values.get(key)
-            if is_sensitive(self.meta, key):
-                if v not in (None, ''):
-                    raise FactError('사실 "%s": 민감 항목에는 값을 넣지 않습니다. 값을 지우고 문서에서 직접 채우세요.' % key)
-                v = None
             if v is None or v == '':
                 if key not in self.unfilled:
                     self.unfilled.append(key)
-                if is_sensitive(self.meta, key):
-                    return HAND
                 pre, post = EMPTY_WRAP.get(fmt, ('', ''))
                 return pre + EMPTY + post
             try:

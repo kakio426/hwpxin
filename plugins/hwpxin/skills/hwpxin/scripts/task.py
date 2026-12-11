@@ -325,10 +325,6 @@ def check(task):
     cited, loose = 0, []
     for k in sorted(values):
         m, v = meta.get(k) or {}, values[k]
-        if F.is_sensitive(meta, k):
-            if v not in (None, ''):
-                problems.append('사실 "%s": 민감 항목에 값이 들어 있습니다. 값을 지우세요 (문서에는 ○○ 로 남기고 직접 채웁니다).' % k)
-            continue
         if k in school_keys:
             continue
         src = m.get('source')
@@ -598,12 +594,9 @@ def cmd_build(a):
             elif GUIDE.search(t):
                 report['guide'].append((name, outp.addr, t))
     build_texts(task, values, meta, report)
-    sens_all = set(k for k in report['unfilled'] if F.is_sensitive(meta, k))
-    sens = sorted(k for k in report['doc_unfilled'] if F.is_sensitive(meta, k))
     print(json.dumps({
         'outputs': report['outputs'],
-        'unfilled': sorted(k for k in report['unfilled'] if k not in sens_all),
-        'fill_by_hand': sens,
+        'unfilled': sorted(report['unfilled']),
         'unused_facts': sorted(k for k in values if k not in report['used'] and k not in school_keys),
         'sum_mismatch': report.get('sums', []),
     }, ensure_ascii=False, indent=1))
@@ -737,24 +730,6 @@ def match_tpl(tpl, text, base):
     return ([m.group(g + 1) for g in range(len(refs))] if m else None), refs
 
 
-def mask_sensitive(tpl, text, base, meta):
-    """기록에 남길 글자에서 민감 항목의 값을 ○○ 로 가린다."""
-    got, refs = match_tpl(tpl, text, base)
-    if got is None or not any(F.is_sensitive(meta, k) for k, _ in refs):
-        return text
-    pos = 0
-    for (key, _), piece in zip(refs, got):
-        at = text.find(piece, pos)
-        if at < 0:
-            continue
-        if F.is_sensitive(meta, key):
-            text = text[:at] + F.HAND + text[at + len(piece):]
-            pos = at + len(F.HAND)
-        else:
-            pos = at + len(piece)
-    return text
-
-
 def same(a, b):
     return json.dumps(a, ensure_ascii=False, sort_keys=True) == json.dumps(b, ensure_ascii=False, sort_keys=True)
 
@@ -810,8 +785,6 @@ def cmd_sync(a):
                 continue
             for (key, fmt), got in zip(refs, pieces[(id(r), i)]):
                 base = r['rec']['facts'].get(key)
-                if F.is_sensitive(meta, key):
-                    continue
                 if F.EMPTY in got or got.strip() == F.HAND or fmt == 'dday':
                     continue
                 try:
@@ -947,9 +920,6 @@ def cmd_sync(a):
             pos = 0
             for (key, fmt), cur_piece in zip(refs, pieces[(id(r), i)]):
                 v = values.get(key)
-                if F.is_sensitive(meta, key):
-                    pos = max(p.text().find(cur_piece, pos) + len(cur_piece), pos)
-                    continue
                 want = F.EMPTY if v in (None, '') else F.format_value(v, fmt)
                 if want == cur_piece:
                     at = p.text().find(cur_piece, pos)
@@ -975,7 +945,7 @@ def cmd_sync(a):
                 i = inv.get(j)
                 if i is not None and 'tpl' in r['rec']['paras'][i] and (id(r), i) in pieces:
                     tpl = r['rec']['paras'][i]['tpl']
-                    item = {'a': p.addr, 't': mask_sensitive(tpl, p.text(), values, meta), 'tpl': tpl}
+                    item = {'a': p.addr, 't': p.text(), 'tpl': tpl}
                 else:
                     item = rec_item(p.addr, p.text())
                 new_paras.append(item)
