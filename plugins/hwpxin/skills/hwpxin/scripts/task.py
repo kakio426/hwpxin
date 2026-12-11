@@ -144,7 +144,7 @@ class Task:
         if os.path.isabs(p) and not windows:
             full = p
         elif windows:
-            full = None
+            full = p if os.name == 'nt' else None    # Windows 에서 만든 절대경로는 Windows 에서는 그대로 쓴다
         else:
             full = os.path.normpath(os.path.join(self.dir, p.replace('\\', '/')))
         if full and os.path.exists(full):

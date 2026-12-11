@@ -106,7 +106,9 @@ class Editor:
         if not guide:
             return
         paras = H.flatten(cell.paras)
-        ids = set(i for p in paras for part in p.parts if isinstance(part, str) for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', part))
+        ids = set(m.group(1) for p in paras for part in p.parts if isinstance(part, str)
+                  for m in re.finditer(r'<hp:run charPrIDRef="(\d+)"[^>]*?(?:/>|>(.*?)</hp:run>)', part, re.S)
+                  if H.squash(re.sub(r'<[^>]+>', '', m.group(2) or '')))   # 빈칸뿐인 런은 판단에서 뺀다
         if not ids or not ids <= guide:
             return                                   # 안내 문구 모양으로만 된 칸이 아니다
         plain = self.plain_style(cell, guide)
