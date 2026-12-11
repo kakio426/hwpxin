@@ -728,16 +728,26 @@ class Editor:
             raise H.EditError('%s: check 에는 choose 가 있어야 합니다 (표시할 선택지의 글자, 여러 개면 목록).' % where)
         wants = [self.val(w) for w in (want if isinstance(want, list) else [want])]
         paras = [node] if isinstance(node, H.Para) else H.flatten(node.paras) if isinstance(node, H.ParaHolder) else None
+        if isinstance(node, H.Row):                                # 선택지가 칸마다 하나씩 놓인 행 (양식 체크 상자가 흔히 이렇다)
+            paras = [p for c in H.flatten(node.cells) for p in H.flatten(c.paras)]
         if paras is None:
-            raise H.EditError('%s: check 는 문단이나 칸에 씁니다.' % where)
+            raise H.EditError('%s: check 는 문단이나 칸, 행에 씁니다.' % where)
         on = {'□': '■', '☐': '☑', '▢': '■'}
         if op.get('mark'):                     # 표시할 기호를 정해 줄 때 (☑, ■, ▣, √ 등)
             on = {k: str(op['mark']) for k in on}
         box = '[□☐▢]'
         chosen = {}
+        form_hit = set()
         for w in wants:
             key = H.squash(w)
             done = False
+            holders = [p for p in paras if any(H.squash(cap) == key for cap, _ in p.boxes_in())]      # 양식 개체의 체크 상자
+            if len(holders) > 1 or holders and sum(H.squash(cap) == key for cap, _ in holders[0].boxes_in()) > 1:
+                raise H.EditError('%s: "%s" 체크 상자가 여러 개입니다. 더 좁은 자리(칸이나 문단)를 at 으로 주세요.' % (where, w))
+            if holders:
+                holders[0].set_box(w, True)
+                form_hit.add(key)
+                continue
             for p in paras:
                 text = p.text()
                 marks = [m for m in re.finditer('[□☐▢■☑▣☒]', text)]
@@ -766,6 +776,11 @@ class Editor:
             if not done:
                 shown = ' / '.join(p.text() for p in paras)
                 raise H.EditError('%s: 선택지 "%s" 을 찾지 못했습니다. 그 자리의 글자: "%s"' % (where, w, shown[:120]))
+        if form_hit and not op.get('keep_others'):               # 고르지 않은 체크 상자는 끈다
+            for p in paras:
+                for cap, on_ in p.boxes_in():
+                    if on_ and H.squash(cap) not in form_hit:
+                        p.set_box(cap, False)
         if not op.get('keep_others'):
             self.uncheck_others(chosen)
 

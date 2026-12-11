@@ -57,7 +57,7 @@ def para_line(p, width, indent=''):
         extra += ' [표 %s: %d행 x %d열%s]' % (t.addr.rsplit('.', 1)[-1], len(t.rows), t.ncols, ', 병합 있음' if t.merged() else '')
     for b in p.boxes:
         extra += ' [글상자 %s]' % b.addr.rsplit('.', 1)[-1]
-    print('%s%-14s ¶%-9s %s%s' % (indent, p.addr, p.signature(), show(p.text(), width), (' ' + extra.strip()) if extra.strip() else ''))
+    print('%s%-14s ¶%-9s %s%s' % (indent, p.addr, p.signature(), show(p.shown(), width), (' ' + extra.strip()) if extra.strip() else ''))
 
 
 def para_detail(p):
@@ -82,13 +82,13 @@ def table_lines(t, width, indent='  ', rows=None):
             note += ' [안에 표 %d개]' % nested if nested else ''
             if any('<hp:fieldBegin' in p.own() for p in c.paras):
                 note += ' [누름틀]'
-            print('%s%-22s 열%d%s  %s%s' % (indent, c.addr, c.col, span, show(c.text(), width), note))
+            print('%s%-22s 열%d%s  %s%s' % (indent, c.addr, c.col, span, show(c.shown(), width), note))
             for p in c.paras:
                 for inner in p.tables:
                     table_lines(inner, width, indent + '  ')
                 for b in p.boxes:            # 칸 안의 글상자 (서식의 작성 안내가 여기에 들어 있는 경우가 많다)
                     for bp in b.paras:
-                        print('%s  글상자 %-18s %s' % (indent, bp.addr, show(bp.text(), width)))
+                        print('%s  글상자 %-18s %s' % (indent, bp.addr, show(bp.shown(), width)))
                         for inner in bp.tables:
                             table_lines(inner, width, indent + '    ')
 
@@ -127,21 +127,21 @@ def find(doc, word, width):
     n = 0
     cell_paras = set()
     for t, r, c in doc.cells():
-        if key in H.squash(c.text()):
+        if key in H.squash(c.shown()):
             n += 1
-            print('  칸   %-24s %s' % (c.addr, show(c.text(), width)))
+            print('  칸   %-24s %s' % (c.addr, show(c.shown(), width)))
             for side, name in (('right', '오른쪽'), ('below', '아래')):
                 nb = doc.neighbor(t, r, c, side)
                 if nb is not None:
-                    print('         %s %-22s %s' % (name, nb.addr, show(nb.text(), width)))
+                    print('         %s %-22s %s' % (name, nb.addr, show(nb.shown(), width)))
         for p in c.paras:
             cell_paras.add(id(p))
     for sec in doc.sections:
         for top in sec.paras:
             for p in H.walk_paras(top):
-                if id(p) not in cell_paras and key in H.squash(p.text()):
+                if id(p) not in cell_paras and key in H.squash(p.shown()):
                     n += 1
-                    print('  문단 %-24s ¶%-9s %s' % (p.addr, p.signature(), show(p.text(), width)))
+                    print('  문단 %-24s ¶%-9s %s' % (p.addr, p.signature(), show(p.shown(), width)))
     if not n:
         print('  없음')
 
@@ -241,8 +241,8 @@ def main():
             import difflib
             from edit_hwpx import all_paras
             other = H.Document(a.diff)
-            A = [(p.addr, ' '.join(p.text().split())) for p in all_paras(doc)]
-            B = [(p.addr, ' '.join(p.text().split())) for p in all_paras(other)]
+            A = [(p.addr, ' '.join(p.shown().split())) for p in all_paras(doc)]
+            B = [(p.addr, ' '.join(p.shown().split())) for p in all_paras(other)]
             A, B = [x for x in A if x[1]], [x for x in B if x[1]]
             cut = lambda t: t if not a.width or len(t) <= a.width * 2 else t[:a.width * 2 - 1] + '…'
             n = 0
@@ -272,14 +272,14 @@ def main():
                 keys = [H.squash(w) for w in a.find]
                 hits, seen = {}, set()
                 for t, r, c in doc.cells():
-                    if any(k in H.squash(c.text()) for k in keys):
+                    if any(k in H.squash(c.shown()) for k in keys):
                         hits['이름%d' % (len(hits) + 1)] = {'value': None, 'source': {'doc': a.doc, 'at': c.addr, 'quote': c.text().replace('\n', ' ').strip()}}
                     for p in c.paras:
                         seen.add(id(p))
                 for sec in doc.sections:
                     for top in sec.paras:
                         for p in H.walk_paras(top):
-                            if id(p) not in seen and any(k in H.squash(p.text()) for k in keys):
+                            if id(p) not in seen and any(k in H.squash(p.shown()) for k in keys):
                                 hits['이름%d' % (len(hits) + 1)] = {'value': None, 'source': {'doc': a.doc, 'at': p.addr, 'quote': p.text().strip()}}
                 print(json.dumps(hits, ensure_ascii=False, indent=1))
                 return
@@ -292,6 +292,9 @@ def main():
             return
         pics = sum(n.startswith('BinData/') for n in doc.files)
         print('구역 %d개, 그림 %d개' % (len(doc.sections), pics))
+        if getattr(doc, 'tracked', False):
+            print('수정 기록(변경 추적)이 남은 문서입니다. 지운 글자는 빼고, 넣은 글자는 넣어서 읽었습니다 (한글 화면의 최종본 기준). '
+                  '이 문서를 고치려면 한글에서 변경 내용을 모두 적용하거나 취소한 뒤 저장한 파일이 필요합니다.')
         for sec in doc.sections:
             if a.section is not None and sec.index != a.section:
                 continue

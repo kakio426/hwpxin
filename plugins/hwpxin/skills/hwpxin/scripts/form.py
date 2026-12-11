@@ -107,7 +107,7 @@ def scan(doc):
                         blanks.append({'at': c.addr, 'kind': kind, 'left': left, 'up': up, 'text': ' '.join(text.split())})
     from edit_hwpx import all_paras
     for p in all_paras(doc):
-        text = p.text()
+        text = p.shown() if p.boxes_in() else p.text()             # 양식 개체의 체크 상자도 선택 칸이다
         n_marks = sum(text.count(ch) for ch in BOXES + CHECKED)
         lone = n_marks == 1 and text.lstrip()[:1] in BOXES + CHECKED      # 개조식 머리표(□ 배경)는 체크 표시가 아니다
         if n_marks and re.search(r'[%s]\s*,' % re.escape(BOXES), text):   # "□, △ 등을 사용하여" 같은 본문

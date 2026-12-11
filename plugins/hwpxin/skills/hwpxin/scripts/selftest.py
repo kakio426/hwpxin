@@ -524,6 +524,86 @@ def main():
         expect(any('"가."' in x for x in p_), '건너뛴 항목 단계를 찾는다')
         expect(any('한 글자 띄웁니다' in x for x in p_), '끝 앞의 띄어쓰기를 찾는다')
         expect(any('24시각제' in x for x in n_) and any('한글로도' in x for x in n_), '시각과 금액 표기를 알린다')
+        p_, n_ = gonmun.check('수신  가람교육지원청교육장(교육과장)\n제목  체험학습 계획 제출\n\n1. 관련: 교육과-1234(2027.4.1.)\n'
+                              '2. 아래와 같이 제출합니다.\n  가. 일시: 2027. 4. 21.(수) 09:00~15:30\n  나. 경비: 금300,000원(금삼십만원)\n\n'
+                              '붙임  1. 계획서 1부.\n      2. 명단 1부.  끝.\n\n가람초등학교장\n수신자  가람교육지원청교육장\n교사  김가람\n시행  가람초-123 (2027. 4. 2.)')
+        expect(not p_ and not n_, '"끝." 뒤의 발신 명의와 결재란은 본문으로 보지 않는다 %s %s' % (p_, n_))
+        p_, n_ = gonmun.check('1.관련: 2027년 4월 1일 공문\n2. 일시: 2027.04.21(수) 9:00, 14시까지 3시간, 1교시\n3. 경비는 삼십만 원이며 5월 3일까지\n붙임  계획서.  끝.')
+        for word, what in (('글자 대신 온점', '연·월·일 글자로 쓴 날짜'), ('일 뒤에도', '일 뒤에 온점이 빠진 날짜'), ('14:00', '시만 적은 시각'),
+                           ('아라비아', '한글로 적은 금액'), ('수량이 없습니다', '수량이 빠진 붙임'), ('0 을 붙이지', '0 을 붙인 날짜'),
+                           ('두 자리', '한 자리 시각'), ('항목 기호 뒤', '붙여 쓴 항목 기호')):
+            expect(any(word in x for x in n_), '공문 표기: %s 를 알린다' % what)
+        expect(not any('3시간' in x or '1교시' in x for x in n_) and not p_, '시간(3시간)과 교시는 시각으로 보지 않는다')
+        p_, n_ = gonmun.check('1. 행사일 2026-07-18, 참가비 1만5천원, 계약금 금 113,560원\n2. MOU(업무협약) 체결\n붙임: 계획서 1부. 끝.')
+        for word, what in (('2026. 7. 18.', '붙임표로 쓴 날짜'), ('끝까지 적습니다', '숫자와 한글 단위를 섞은 금액'), ('붙여 적습니다', '"금" 뒤를 띄운 금액'),
+                           ('업무협약(MOU)', '외국어를 앞에 둔 표기'), ('쌍점을 찍지', '"붙임:"'), ('한 글자(두 칸)', '"끝" 앞 한 칸')):
+            expect(any(word in x for x in n_), '공문 표기: %s 를 알린다' % what)
+        expect(sum('만5천원' in x for x in n_) == 1, '같은 금액을 두 번 지적하지 않는다')
+        p_, n_ = gonmun.check('1. 관련: 가람초-12(2027. 4. 1.)\n2. 업무 협약(MOU)을 맺었습니다. (주)가람과 6. 22.(월)까지 협의합니다.\n'
+                              '  가. 일정\n6. 22.(월) ~\n6. 30.(화)\n  나. 붙임 2(서식)를 참고\n붙 임  1. 계획서 1부.\n        2. 명단 1부.  끝.')
+        expect(not p_ and not n_, '"(주)", 줄 머리의 날짜, 본문 안의 "붙임 2", "붙 임" 을 잘못 읽지 않는다 %s %s' % (p_, n_))
+        p_, n_ = gonmun.check('1. 알림\n붙임  계획서 1부.  끝.\n2. 추가로 알립니다.')
+        expect(any('뒤에 본문이 이어집니다' in x for x in p_), '"끝." 뒤에 본문이 이어지면 알린다')
+        import words
+        got = {g for _, g, _, _ in words.find('컨텐츠 워크샵을 금번에 열고 몇일 뒤 역활을 나눕니다. 장애자와 학부형께 송부. 지난 년도 자료. 할께요. 않됩니다.')}
+        expect({'컨텐츠', '워크샵', '금번', '몇일', '역활', '장애자', '학부형', '송부', '년도', '할께요', '않됩'} <= got,
+               '낱말 검사: 맞춤법, 외래어, 쉬운 말, 차별 표현을 찾는다')
+        expect(not words.find('교장님과 부장님께 청소부터 부탁드립니다. 체온이 정상인 학생만 등교. 학부모님들께 알립니다. 접수순 15교. 지참·조퇴·외출. '
+                              '1차년도 2026년도 몇 년간 10년간. 상기된 얼굴. 개소식. 제작년도. 타올랐다. 농아인협회. 스텝. 워크숍 콘텐츠 며칠 역할 예산 내역'),
+               '낱말 검사: 글자가 겹치는 다른 낱말(교장님, 청소부터, 정상인 학생 등)은 지적하지 않는다')
+        p_, n_ = gonmun.check('1. 금번 워크샵 일정을 알립니다.\n붙임  계획서 1부.  끝.')
+        expect(not p_ and any('워크숍' in x for x in n_) and any('틀린 말은 아님' in x for x in n_), '공문 본문 검사가 낱말도 알린다')
+        import facts as F_
+        expect(any('금요일' in x for x in F_.verify_text('기간: 2026. 6. 1.(월) ~ 6. 5.(목)')) and not F_.verify_text('2026. 12. 29.(화)∼1. 2.(토)'),
+               '연도를 줄여 적은 기간 끝 날짜의 요일도 검산한다')
+
+        print('18-2. 수정 기록(변경 추적)이 남은 문서')
+        d = H.Document(SAMPLE)
+        tops = [x for x in all_paras(d) if re.fullmatch(r'p\d+', x.addr) and len(x.text()) > 6]
+        a_, b_, c_ = tops[0], tops[1], tops[2]
+        mk = lambda p_, body: p_.parts.__setitem__(0, re.sub(r'<hp:t>.*?</hp:t>', lambda m, done=[0]: m.group(0) if done[0] or done.append(1) else
+                                                            done.__setitem__(0, 1) or '<hp:t>' + body + '</hp:t>', p_.parts[0], count=1, flags=re.S))
+        mk(a_, '남는 글 <hp:deleteBegin Id="1" TcId="1"/>지운 글<hp:deleteEnd Id="1" TcId="1" paraend="0"/><hp:insertBegin Id="2" TcId="2"/>넣은 글<hp:insertEnd Id="2" TcId="2"/> 끝')
+        mk(b_, '앞은 남고 <hp:deleteBegin Id="3" TcId="1"/>여기부터 지움')
+        mk(c_, '다음 문단까지 지움<hp:deleteEnd Id="3" TcId="1" paraend="0"/> 뒤는 남음 <hp:deleteBegin Id="9" TcId="1"/>짝 없는 표시 뒤')
+        tracked = os.path.join(tmp, '수정기록.hwpx')
+        d.save(tracked, clean_meta=False)
+        d2 = H.Document(tracked)
+        t2 = {x.addr: x.text() for x in all_paras(d2)}
+        expect(d2.tracked and '지운 글' not in t2[a_.addr] and '남는 글 넣은 글 끝' in t2[a_.addr], '수정 기록의 지운 글자는 빼고 넣은 글자는 넣어서 읽는다')
+        expect('여기부터' not in t2[b_.addr] and '앞은 남고' in t2[b_.addr] and '다음 문단까지' not in t2[c_.addr] and '뒤는 남음' in t2[c_.addr],
+               '문단을 넘어 이어진 지운 구간도 뺀다')
+        expect('짝 없는 표시 뒤' in t2[c_.addr] and all('지움' not in v for v in t2.values()), '짝이 없는 시작 표시 때문에 뒤 본문을 버리지 않는다')
+        out = run(os.path.join(HERE, 'read_hwpx.py'), tracked)
+        expect('수정 기록' in out and '남는 글 넣은 글 끝' in out and '여기부터 지움' not in out, 'read_hwpx.py 가 수정 기록이 남은 문서임을 알리고 최종본으로 보여 준다')
+        dump(os.path.join(tmp, 'trk.json'), {'source': tracked, 'ops': [{'op': 'set', 'at': a_.addr, 'text': '바꿈'}]})
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'trk.json'), '-o', os.path.join(tmp, 'trk.hwpx'), ok=(1, 2))
+        expect('수정 기록' in out and 'Traceback' not in out, '수정 기록이 남은 문단은 고치지 않고 이유를 알린다')
+
+        print('18-3. 양식 개체의 체크 상자')
+        d = H.Document(SAMPLE)
+        row = d.find('p16.t0.r1')
+        box = lambda cap, val: ('<hp:run charPrIDRef="0"><hp:checkBtn caption="%s" value="%s" name="C" tabOrder="1"><hp:sz width="6000" widthRelTo="ABSOLUTE" '
+                                'height="1700" heightRelTo="ABSOLUTE" protect="0"/></hp:checkBtn></hp:run>' % (cap, val))
+        c0, c1 = H.flatten(row.cells)[0], H.flatten(row.cells)[1]
+        p0_, p1_ = H.flatten(c0.paras)[0], H.flatten(c1.paras)[0]
+        p0_.parts[0] = box('원천기술형', 'UNCHECKED') + p0_.parts[0]
+        p1_.parts[0] = box('혁신제품형', 'CHECKED') + p1_.parts[0]
+        boxed = os.path.join(tmp, '체크상자.hwpx')
+        d.save(boxed, clean_meta=False)
+        d2 = H.Document(boxed)
+        expect('☐ 원천기술형' in d2.find(p0_.addr).shown() and '☑ 혁신제품형' in d2.find(p1_.addr).shown(), '양식 체크 상자의 글자와 표시 여부를 읽는다')
+        out = run(os.path.join(HERE, 'read_hwpx.py'), boxed, '--find', '원천기술형')
+        expect('☐ 원천기술형' in out, 'read_hwpx.py 가 체크 상자의 글자를 찾는다')
+        out = run(os.path.join(HERE, 'export.py'), boxed)
+        expect('☐ 원천기술형' in out and '☑ 혁신제품형' in out, '내보낸 글에도 체크 상자가 나온다')
+        out = run(os.path.join(HERE, 'read_hwpx.py'), boxed, '--form')
+        expect('원천기술형' in out, '서식 살피기가 체크 상자를 선택 칸으로 보여 준다')
+        dump(os.path.join(tmp, 'box.json'), {'source': boxed, 'ops': [{'op': 'check', 'at': 'p16.t0.r1', 'choose': '원천기술형'}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'box.json'), '-o', os.path.join(tmp, 'box.hwpx'))
+        d3 = H.Document(os.path.join(tmp, 'box.hwpx'))
+        expect('☑ 원천기술형' in d3.find(p0_.addr).shown() and '☐ 혁신제품형' in d3.find(p1_.addr).shown(),
+               'check 명령이 체크 상자를 켜고, 고르지 않은 것은 끈다')
 
         print('19. 새 문서 만들기, 내보내기, 신구대조표, 개인정보 가리기, 도장')
         import struct, zlib as _z

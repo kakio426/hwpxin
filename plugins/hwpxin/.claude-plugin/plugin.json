@@ -1,6 +1,6 @@
 {
   "name": "hwpxin",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "한글(HWPX) 문서를 읽고, 채우고, 고치고, 서로 맞춥니다. 공문 대응, 서식 채우기, 명단별 문서, 시험지 만들기. 예전 형식(.hwp)은 .hwpx 로 바꿔서 씁니다.",
   "author": {
     "name": "kakio426"

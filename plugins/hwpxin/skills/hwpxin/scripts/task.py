@@ -271,12 +271,12 @@ def node_text(node):
     if isinstance(node, OdtPara):
         return node.plain
     if isinstance(node, H.Para):
-        t = node.text()
+        t = node.shown()
         return t + ' ' + ' '.join(node_text(x) for x in node.tables + node.boxes)
     if isinstance(node, H.Table):
         return ' '.join(node_text(r) for r in node.rows)
     if isinstance(node, H.Row):
-        return ' '.join(c.text() for c in node.cells)
+        return ' '.join(c.shown() for c in node.cells)
     if isinstance(node, H.ParaHolder):
         return ' '.join(node_text(p) for p in node.paras)
     if isinstance(node, H.Section):

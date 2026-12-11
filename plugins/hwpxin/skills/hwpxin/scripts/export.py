@@ -58,9 +58,11 @@ class Styles:
 def _part_text(xml):
     """문단에 직접 든 글자. 그림과 수식은 자리 표시로 바꾼다."""
     out, pos = [], 0
-    for m in re.finditer(r'<hp:t>(.*?)</hp:t>|<hp:t/>|<hp:pic\b|<hp:equation\b.*?</hp:equation>', xml, re.S):
+    for m in re.finditer(r'<hp:t>(.*?)</hp:t>|<hp:t/>|<hp:pic\b|<hp:equation\b.*?</hp:equation>|<hp:(?:checkBtn|radioBtn)\b[^>]*>', xml, re.S):
         tok = m.group(0)
-        if tok.startswith('<hp:pic'):
+        if tok.startswith('<hp:checkBtn') or tok.startswith('<hp:radioBtn'):      # 양식의 체크 상자
+            out.append(' %s %s ' % ('☑' if H.attr(tok, 'value', '') == 'CHECKED' else '☐', H.unesc(H.attr(tok, 'caption', ''))))
+        elif tok.startswith('<hp:pic'):
             out.append('[그림]')
         elif tok.startswith('<hp:equation'):
             s = re.search(r'<hp:script>(.*?)</hp:script>', tok, re.S)
@@ -91,11 +93,11 @@ def blocks(paras, styles, top=False):
                 out.append(('p', t, dict(info, level=level if ok else 0)))
                 made = True
             buf = ''
-        for i, part in enumerate(p.parts):
+        for i, (part, gone) in enumerate(p.live_parts()):          # 수정 기록으로 지운 글자와 표는 빼고 낸다
             if isinstance(part, str):
                 buf += _part_text(part)
                 continue
-            if getattr(part, 'deleted', False):
+            if gone or getattr(part, 'deleted', False):
                 continue
             if isinstance(part, H.Table):
                 flush()

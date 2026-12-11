@@ -21,6 +21,10 @@ import zlib
 
 TAG = re.compile(r'<(/?)([A-Za-z0-9_:.\-]+)((?:"[^"]*"|\'[^\']*\'|[^>"\'])*?)(/?)>')
 SLOT_RE = re.compile(r'<hp:t>(.*?)</hp:t>|<hp:t/>', re.S)
+DEL_MARK = re.compile(r'<hp:delete(Begin|End)\b([^>]*)/?>')        # 변경 추적의 지운 구간 표시. <hp:t> 안이나 <hp:ctrl> 안에 있다
+TEXT_OR_DEL = re.compile(r'<hp:t>(.*?)</hp:t>|<hp:delete(Begin|End)\b([^>]*)/?>', re.S)
+FORM_BOX = re.compile(r'<hp:(checkBtn|radioBtn)\b([^>]*)>')           # 양식 개체의 체크 상자·라디오 단추 (글자는 caption 에 있다)
+TEXT_OR_BOX = re.compile(r'<hp:t>(.*?)</hp:t>|<hp:(?:checkBtn|radioBtn)\b([^>]*)>', re.S)
 LINESEG_RE = re.compile(r'<hp:linesegarray>.*?</hp:linesegarray>', re.S)
 CONTAINER_RE = re.compile(r'<hp:(tbl|subList)[\s>]')
 WORD = re.compile(r'[0-9A-Za-z가-힣]')
@@ -234,8 +238,105 @@ class Para(Node):
             out.append((cps[-1] if cps else '?', unesc(inner)))
         return out
 
+    del_in = 0        # 이 문단이 시작할 때 이미 열려 있는 "지운 구간" 의 겹 수 (변경 추적). mark_deletions 가 정한다
+    del_skip = ()     # 짝이 되는 끝 표시가 없는 시작 표시의 Id. 깨진 파일에서 뒤 본문이 모두 지운 글이 되지 않게 세지 않는다
+
     def text(self):
-        return ''.join(t for _, t in self.slots())
+        """문단의 글자. 변경 추적으로 지운 구간의 글자는 빼고, 넣은 글자는 넣어서 낸다 (한글 화면의 최종본과 같게)."""
+        own = self.own()
+        if not self.del_in and 'hp:delete' not in own:
+            return ''.join(t for _, t in self.slots())
+        return self._final(own)[0]
+
+    def _live(self, xml, depth):
+        """xml 조각에서 지운 구간의 글자를 뺀다. (고친 xml, 끝났을 때의 겹 수). 표시(deleteBegin·deleteEnd)도 뺀다."""
+        out, at = [], 0
+        for m in TEXT_OR_DEL.finditer(xml):
+            out.append(xml[at:m.start()])
+            at = m.end()
+            if m.group(2):                                         # <hp:t> 밖(제어 안)에 놓인 표시
+                depth = self._step(depth, m.group(2), m.group(3))
+                continue
+            inner, pos, keep = m.group(1) or '', 0, []
+            for d in DEL_MARK.finditer(inner):
+                if not depth:
+                    keep.append(inner[pos:d.start()])
+                depth = self._step(depth, d.group(1), d.group(2))
+                pos = d.end()
+            if not depth:
+                keep.append(inner[pos:])
+            out.append('<hp:t>' + ''.join(keep) + '</hp:t>')
+        out.append(xml[at:])
+        return ''.join(out), depth
+
+    def boxes_in(self):
+        """이 문단의 양식 체크 상자·라디오 단추: [(글자, 표시됐나)]"""
+        return [(unesc(attr(m.group(2), 'caption', '')), attr(m.group(2), 'value', '') == 'CHECKED') for m in FORM_BOX.finditer(self.own())]
+
+    def shown(self):
+        """읽는 사람에게 보일 글자. text() 에 양식 체크 상자를 "☐ 글자" / "☑ 글자" 로 더한 것이다.
+        고치는 쪽(text, replace_text)의 글자 위치와는 다르니 읽기에만 쓴다."""
+        own = self.own()
+        if '<hp:checkBtn' not in own and '<hp:radioBtn' not in own:
+            return self.text()
+        xml = self._live(own, self.del_in)[0] if (self.del_in or 'hp:delete' in own) else own
+        out = []
+        for m in TEXT_OR_BOX.finditer(xml):
+            if m.group(2) is not None:
+                piece = ('☑ ' if attr(m.group(2), 'value', '') == 'CHECKED' else '☐ ') + unesc(attr(m.group(2), 'caption', ''))
+                if out and out[-1] and not out[-1][-1].isspace():
+                    out.append(' ')
+                out.append(piece)
+            else:
+                t = unesc(m.group(1) or '')
+                if t and out and out[-1] and out[-1][0] in '☑☐' and not t[0].isspace():
+                    out.append(' ')
+                out.append(t)
+        return ''.join(out)
+
+    def set_box(self, caption, on):
+        """caption 인 체크 상자·라디오 단추의 표시를 켜거나 끈다. 바꾼 개수를 돌려준다."""
+        n = 0
+        for pi, part in enumerate(self.parts):
+            if not isinstance(part, str):
+                continue
+            def fix(m):
+                nonlocal n
+                if squash(unesc(attr(m.group(2), 'caption', ''))) != squash(caption):
+                    return m.group(0)
+                n += 1
+                return re.sub(r'\bvalue="[^"]*"', 'value="%s"' % ('CHECKED' if on else 'UNCHECKED'), m.group(0), 1)
+            self.parts[pi] = FORM_BOX.sub(fix, part)
+        if n:
+            self.touched = True
+        return n
+
+    def _final(self, own=None):
+        """(지운 구간을 뺀 글자, 문단이 끝날 때의 겹 수)"""
+        xml, depth = self._live(self.own() if own is None else own, self.del_in)
+        return ''.join(unesc(m.group(1) or '') for m in SLOT_RE.finditer(xml)), depth
+
+    def live_parts(self):
+        """[(조각, 지운 구간 안인가)]. 글자 조각은 지운 글자를 뺀 xml 로 준다. 수정 기록이 없으면 parts 그대로다."""
+        if not self.del_in and 'hp:delete' not in self.own():
+            return [(part, False) for part in self.parts]
+        out, depth = [], self.del_in
+        for part in self.parts:
+            if isinstance(part, str):
+                part, depth = self._live(part, depth)
+                out.append((part, False))
+            else:
+                out.append((part, depth > 0))
+        return out
+
+    def _step(self, depth, kind, attrs):
+        if kind == 'End':
+            return max(0, depth - 1)
+        return depth if attr(attrs, 'Id') in self.del_skip else depth + 1
+
+    def has_deleted(self):
+        """변경 추적으로 지운 글자가 이 문단에 걸쳐 있나."""
+        return bool(self.del_in) or 'hp:delete' in self.own()
 
     def dominant(self):
         """통째로 바꿀 때 글자가 들어갈 칸: 글자가 가장 긴 칸. 글자 있는 칸이 없으면 마지막 칸."""
@@ -273,6 +374,9 @@ class Para(Node):
 
     def set_runs(self, mapping):
         """{칸 번호: 글자}. 나머지 칸은 그대로 둔다."""
+        if self.has_deleted() or '<hp:insertBegin' in self.own():
+            raise EditError('%s: 수정 기록(변경 추적)이 남은 문단이라 고치지 않았습니다. 한글에서 변경 내용을 모두 적용하거나 '
+                            '취소해 수정 기록을 없앤 뒤 저장한 파일을 주세요.' % self.addr)
         self._ensure_slot()
         sl = self._slots()
         for i in mapping:
@@ -335,6 +439,9 @@ class ParaHolder(Node):
 
     def text(self):
         return '\n'.join(p.text() for p in flatten(self.paras))
+
+    def shown(self):
+        return '\n'.join(p.shown() for p in flatten(self.paras))
 
     def set_text(self, text):
         """줄마다 문단 하나. 문단이 모자라면 마지막 문단을 복제하고, 남으면 지운다."""
@@ -483,6 +590,21 @@ def clone_node(node, addr=None):
     return c
 
 
+def mark_deletions(paras, skip=(), depth=0):
+    """변경 추적의 지운 구간은 문단을 넘어 이어질 수 있다. 한 이야기(구역 본문, 칸, 글상자) 안에서 겹 수를 이어 준다."""
+    for p in paras:
+        p.del_in, p.del_skip = depth, skip
+        for part, gone in p.live_parts():
+            if isinstance(part, Table):
+                for r in part.rows:
+                    for c in r.cells:
+                        mark_deletions(c.paras, skip, 99 if gone else 0)       # 지운 구간 안의 표는 칸의 글자도 지운 것이다
+            elif isinstance(part, ParaHolder):
+                mark_deletions(part.paras, skip, 99 if gone else 0)
+        if depth or 'hp:delete' in p.own():
+            depth = p._final()[1]
+
+
 def walk_paras(node):
     """node 아래의 모든 문단 (자신 포함, 최종 순서, 지운 것 제외)."""
     if isinstance(node, Para):
@@ -626,6 +748,8 @@ def bundled(path):
 
 
 class Document:
+    tracked = False      # 수정 기록(변경 추적)의 지운 글자가 남아 있나
+
     def __init__(self, path):
         import os
         path = bundled(path)
@@ -676,6 +800,11 @@ class Document:
                 if '<hs:sec' not in text and ':sec ' not in text[:3000] and ':sec>' not in text[:3000]:
                     raise ValueError
                 self.sections.append(Section(i, n, text))
+                if '<hp:deleteBegin' in text:                      # 변경 추적(수정 기록)이 남은 문서
+                    ends = set(re.findall(r'<hp:deleteEnd\b[^>]*?\bId="([^"]*)"', text))
+                    begins = re.findall(r'<hp:deleteBegin\b[^>]*?\bId="([^"]*)"', text)
+                    mark_deletions(self.sections[-1].paras, tuple(b for b in begins if b not in ends))
+                    self.tracked = True
             except (UnicodeDecodeError, ValueError, AttributeError):
                 raise EditError('%s: 본문(%s)을 읽을 수 없습니다. 한글 문서의 본문 형식이 아니거나 손상·암호화된 파일입니다. '
                                 '한글에서 열리는 문서라면 다시 저장한 뒤 주세요.' % (base, n))
