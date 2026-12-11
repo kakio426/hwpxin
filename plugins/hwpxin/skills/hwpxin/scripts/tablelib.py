@@ -749,7 +749,9 @@ def _text_width(doc, anchor):
             if p is anchor:
                 return max(c.width - 1020, 2000)
     sec_xml = doc.sections[0].raw
-    m = re.search(r'<hp:pagePr\b[^>]*\bwidth="(\d+)"[^>]*>.*?<hp:margin\b[^>]*>', sec_xml, re.S)
+    now = doc.sections[0].paras[0].own() if doc.sections[0].paras else ''      # 쪽 여백을 바꿨으면 바꾼 값으로
+    m = re.search(r'<hp:pagePr\b[^>]*\bwidth="(\d+)"[^>]*>.*?<hp:margin\b[^>]*>', now, re.S) or \
+        re.search(r'<hp:pagePr\b[^>]*\bwidth="(\d+)"[^>]*>.*?<hp:margin\b[^>]*>', sec_xml, re.S)
     if m:
         tag = re.search(r'<hp:margin\b[^>]*>', m.group(0)).group(0)
         w = int(m.group(1)) - int(H.attr(tag, 'left', '0')) - int(H.attr(tag, 'right', '0')) - int(H.attr(tag, 'gutter', '0'))

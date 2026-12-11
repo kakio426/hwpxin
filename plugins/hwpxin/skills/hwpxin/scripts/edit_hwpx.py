@@ -437,18 +437,94 @@ class Editor:
         docmerge.put_image(self.doc, para, path, op.get('width'))
 
     def op_columns(self, op, where):
-        """구역의 단 수를 바꾼다 (2단 시험지 양식으로 1단 정답표를 만들 때 등)."""
+        """구역의 단 수를 바꾼다 (2단 시험지 양식으로 1단 정답표를 만들 때, 1단 양식으로 2단 시험지를 만들 때).
+
+        gap(mm): 단 사이 간격, line(dash·solid·none): 단 사이 선, span: 두 단에 걸쳐 둘 표(머리 표)의 주소 목록,
+        margin(mm): 왼쪽·오른쪽 쪽 여백 (span 표는 새 본문 너비에 맞춘다),
+        fit: 단보다 넓은 표를 단 너비로 줄인다 (단 수를 늘릴 때 기본)."""
         n = int(op.get('count', 1))
         if not 1 <= n <= 8:
             raise H.EditError('%s: count 는 1~8 입니다.' % where)
         sec = self.doc.sections[int(str(op.get('section', 's0')).lstrip('s') or 0)]
         first = sec.paras[0]
+        col_re = re.compile(r'<hp:colPr\b[^>]*?(?:/>|>.*?</hp:colPr>)', re.S)
         for k, part in enumerate(first.parts):
-            if isinstance(part, str) and '<hp:colPr' in part:
-                first.parts[k] = H.set_attr(part, 'hp:colPr', 'colCount', n)
-                first.touched = True
-                return
-        raise H.EditError('%s: 이 구역의 첫 문단에 단 설정이 없습니다.' % where)
+            m = isinstance(part, str) and col_re.search(part)
+            if not m:
+                continue
+            tag = re.match(r'<hp:colPr\b[^>]*?(?=/?>)', m.group(0)).group(0)
+            inner = re.search(r'>(.*)</hp:colPr>', m.group(0), re.S)
+            inner = inner.group(1) if inner else ''
+            tag = H.set_attr(tag + '>', 'hp:colPr', 'colCount', n)[:-1]
+            if 'gap' in op:
+                tag = H.set_attr(tag + '>', 'hp:colPr', 'sameGap', int(float(op['gap']) * 283.465))[:-1]
+            elif n == 1:
+                tag = H.set_attr(tag + '>', 'hp:colPr', 'sameGap', 0)[:-1]
+            if 'line' in op or n == 1:
+                kind = {'dash': 'DASH', 'dot': 'DOT', 'solid': 'SOLID', 'line': 'SOLID'}.get(str(op.get('line', 'none')).lower())
+                inner = re.sub(r'<hp:colLine\b[^>]*/>', '', inner)
+                if kind and n > 1:
+                    inner = '<hp:colLine type="%s" width="0.12 mm" color="#000000"/>' % kind + inner
+            new = tag + ('>%s</hp:colPr>' % inner if inner else '/>')
+            first.parts[k] = part[:m.start()] + new + part[m.end():]
+            first._changed()
+            break
+        else:
+            raise H.EditError('%s: 이 구역의 첫 문단에 단 설정이 없습니다.' % where)
+        spans = op.get('span', [])
+        spans = [spans] if isinstance(spans, str) else list(spans)
+        wide = []
+
+        def scale(t, f):
+            sz = re.search(r'<hp:sz\b[^>]*>', t.prefix)
+            t.prefix = H.set_attr(t.prefix, 'hp:sz', 'width', int(int(H.attr(sz.group(0), 'width', '0') or 0) * f))
+            for r in t.rows:
+                for c in r.cells:
+                    c.put('hp:cellSz', 'width', int(c.width * f))
+            if t.colw:
+                t.colw = [int(x * f) for x in t.colw]
+
+        grow = 1.0
+        if 'margin' in op:
+            mg = int(float(op['margin']) * 283.465)
+            for k, part in enumerate(first.parts):
+                m = isinstance(part, str) and re.search(r'<hp:pagePr\b[^>]*\bwidth="(\d+)"[^>]*>\s*<hp:margin\b[^>]*>', part)
+                if m:
+                    tag = re.search(r'<hp:margin\b[^>]*>', m.group(0)).group(0)
+                    old = int(m.group(1)) - int(H.attr(tag, 'left', '0')) - int(H.attr(tag, 'right', '0'))
+                    new = H.set_attr(H.set_attr(m.group(0), 'hp:margin', 'left', mg), 'hp:margin', 'right', mg)
+                    first.parts[k] = part[:m.start()] + new + part[m.end():]
+                    grow = (int(m.group(1)) - 2 * mg) / float(old)
+                    break
+            else:
+                raise H.EditError('%s: 이 구역의 첫 문단에 쪽 설정이 없습니다.' % where)
+        for ad in spans:                                    # 머리 표: 쪽 너비 그대로 두 단 위에 걸친다
+            t = self.doc.find(ad)
+            if not isinstance(t, H.Table):
+                raise H.EditError('%s: span 은 표 주소입니다 (%s).' % (where, ad))
+            wide.append(t)
+            if grow != 1.0:
+                scale(t, grow)
+            if n > 1:
+                for name, v in (('treatAsChar', 0), ('flowWithText', 1), ('allowOverlap', 0), ('vertRelTo', 'PAGE'), ('horzRelTo', 'PAGE'),
+                                ('vertAlign', 'TOP'), ('horzAlign', 'LEFT'), ('vertOffset', 0), ('horzOffset', 0)):
+                    t.prefix = H.set_attr(t.prefix, 'hp:pos', name, v)
+                t.prefix = H.set_attr(t.prefix, 'hp:tbl', 'textWrap', 'TOP_AND_BOTTOM')
+                t.prefix = H.set_attr(t.prefix, 'hp:outMargin', 'bottom', max(1417, int(H.attr(
+                    re.search(r'<hp:outMargin\b[^>]*>', t.prefix).group(0), 'bottom', '0') or 0)))
+            else:
+                t.prefix = H.set_attr(t.prefix, 'hp:pos', 'treatAsChar', 1)
+        if op.get('fit', n > 1):
+            limit = T.column_width(self.doc)
+            for p in sec.paras:
+                for t in p.tables:
+                    if t in wide or getattr(t, 'deleted', False):
+                        continue
+                    sz = re.search(r'<hp:sz\b[^>]*>', t.prefix)
+                    w = int(H.attr(sz.group(0), 'width', '0') or 0) if sz else 0
+                    if w > limit:
+                        scale(t, (limit - 300) / float(w))
+                        p._changed()
 
     def op_tabstop(self, op, where):
         """문단에 오른쪽 끝 점선 탭을 둔다 (발문 끝의 '······ (      )' 답 칸). 글자 속 \\t 가 이 탭이 된다."""
@@ -740,7 +816,7 @@ class Editor:
                        'sort': {'op', 'from', 'to', 'by', 'desc', 'renumber'},
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
-                       'columns': {'op', 'count', 'section'},
+                       'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
                        'tabstop': {'op', 'at', 'pos', 'inset', 'leader'},
                        'import': {'op', 'source', 'from', 'to', 'after', 'before', 'ops', 'page_break', 'column_break', 'as'},
                        'fill': {'op', 'from', 'to', 'items', 'rows'},

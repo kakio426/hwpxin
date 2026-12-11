@@ -95,9 +95,33 @@ def last_line(text, line):
     return cur
 
 
-def build_ops(spec, line):
+GAP_MM = 8          # 2단으로 바꿀 때 단 사이 간격
+MARGIN_MM = 13      # 공통 양식을 2단으로 바꿀 때 왼쪽·오른쪽 여백 (단이 좁아 보기가 자주 넘어가지 않게)
+
+
+def pick_columns(spec):
+    """단 수. 적혀 있으면 그대로. 공통 양식은 문제 푸는 시험지면 2단, 서술형·논술형만 있으면 1단."""
+    if spec.get('columns'):
+        return int(spec['columns'])
+    if spec.get('base') != '공통':
+        return None                                         # 받은 양식은 그 양식의 단 수를 따른다
+    qs = spec['questions']
+    return 1 if qs and all(q.get('essay') and not q.get('opts') for q in qs) else 2
+
+
+def template_columns(doc):
+    first = doc.sections[0].paras[0].own()
+    m = re.search(r'<hp:colPr\b[^>]*>', first)
+    return (int(H.attr(m.group(0), 'colCount', '1')), int(H.attr(m.group(0), 'sameGap', '0') or 0)) if m else (1, 0)
+
+
+def build_ops(spec, line, cols=None):
     R = spec['roles']
-    ops = list(spec.get('header', []))
+    two = {'op': 'columns', 'count': cols, 'gap': GAP_MM, 'line': 'dash', 'span': spec.get('span', [])}
+    if spec.get('base') == '공통' or spec.get('margin'):
+        two['margin'] = spec.get('margin', MARGIN_MM)
+    ops = ([two] if cols and cols > 1
+           else [{'op': 'columns', 'count': 1, 'span': spec.get('span', [])}] if cols else []) + list(spec.get('header', []))
     anchor = spec.get('after', 'p0')
     answer_w = width(BLANK) + 0.5
 
@@ -140,7 +164,9 @@ def build_ops(spec, line):
         if q.get('opts'):
             sep = '\n\t' if line and last_line(ask, line) + answer_w > line else '\t'
             if 'ask_blank' in R:
-                put('ask_blank', ask + sep + BLANK)
+                put('ask_blank', ask + sep + BLANK, name='발문%d' % n)
+                if cols:                                    # 단 너비가 바뀌었으니 점선 탭을 새 단의 오른쪽 끝으로
+                    ops.append({'op': 'tabstop', 'at': '발문%d' % n})
             else:                                           # 점선 탭이 없는 양식: 발문 문단에 오른쪽 점선 탭을 더한다
                 put('ask', ask + sep + BLANK, name='발문%d' % n)
                 ops.append({'op': 'tabstop', 'at': '발문%d' % n})
@@ -207,7 +233,7 @@ def apply_common(spec):
     with open(os.path.join(ASSET, '평가지_양식.json'), encoding='utf-8') as f:
         common = json.load(f)
     spec['template'] = os.path.join(ASSET, '평가지_양식.hwpx')
-    for k in ('roles', 'body', 'cleanup'):
+    for k in ('roles', 'body', 'cleanup', 'span'):
         spec.setdefault(k, common[k])
     spec.setdefault('gaps', common.get('gaps', 2))
     F = common['fields']
@@ -239,7 +265,19 @@ def main():
         line = measure_line(doc, H.attr(model.open, 'paraPrIDRef')) or estimate_line(doc, model)
     except (H.EditError, KeyError):
         pass
-    jobs = [(build_ops(spec, line), a.out)]
+    cols = pick_columns(spec)
+    have, gap0 = template_columns(doc)
+    if cols == have:
+        cols = None                                         # 양식이 이미 그 단 수다
+    if cols and line:
+        import tablelib as T
+        full = T.column_width(doc) * have + gap0 * (have - 1)
+        if cols > 1 and (spec.get('base') == '공통' or spec.get('margin')):
+            page = re.search(r'<hp:pagePr\b[^>]*\bwidth="(\d+)"', doc.sections[0].paras[0].own())
+            if page:
+                full = int(page.group(1)) - 2 * int(spec.get('margin', MARGIN_MM) * 283.465)
+        line = line * ((full - int(GAP_MM * 283.465) * (cols - 1)) / float(cols)) / T.column_width(doc)
+    jobs = [(build_ops(spec, line, cols), a.out)]
     if a.key:
         jobs.append((key_ops(spec), a.key))
     for ops, out in jobs:
@@ -252,6 +290,7 @@ def main():
             sys.exit((r.stdout + r.stderr).strip()[-800:])
         os.remove(tmp)
         print('만듦:', out)
+    print('단 수:', cols or have, '(양식은 %d단)' % have if cols else '(양식 그대로)')
     print('발문 한 줄 폭(양식에서 잰 값):', round(line, 1) if line else '잴 수 없음 (답 칸 줄바꿈 판정 안 함)')
 
 

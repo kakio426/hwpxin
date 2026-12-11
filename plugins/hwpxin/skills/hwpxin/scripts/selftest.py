@@ -515,6 +515,24 @@ def main():
             body = z.read('Contents/section0.xml').decode('utf-8')
         expect(any(n.startswith('BinData/') and n.endswith('.png') for n in names) and '<hp:pic' in body, '도장 그림을 넣는다')
         H.Document(sealed)
+
+        print('20. 시험지의 단 수')
+        qs = {'선택': [{'kind': '선택형', 'q': '알맞은 것은 무엇입니까?', 'opts': ['가', '나', '다', '라', '마'], 'ans': '①'},
+                       {'kind': '서술형', 'q': '까닭을 쓰시오.', 'essay': True, 'ans': '(예시)'}],
+              '서술': [{'kind': '서술형', 'q': '까닭을 쓰시오.', 'essay': True, 'ans': '(예시)'}]}
+        cols = {}
+        for name, q in qs.items():
+            spec, out = os.path.join(tmp, 'exam_%s.json' % name), os.path.join(tmp, 'exam_%s.hwpx' % name)
+            dump(spec, {'base': '공통', 'subject': '사회', 'unit': '1단원', 'grade': '3', 'questions': q})
+            run(os.path.join(HERE, 'exam.py'), spec, '-o', out, '--key', os.path.join(tmp, 'exam_%s_key.hwpx' % name))
+            first = H.Document(out).sections[0].paras[0]
+            cols[name] = (H.attr(re.search(r'<hp:colPr\b[^>]*>', first.own()).group(0), 'colCount'),
+                          H.attr(re.search(r'<hp:pos\b[^>]*>', first.tables[0].prefix).group(0), 'treatAsChar'),
+                          run(os.path.join(HERE, 'lint.py'), '--hwpx', out, ok=(0, 1)))
+        expect(cols['선택'][0] == '2' and cols['선택'][1] == '0' and '문제 0건' in cols['선택'][2], '선택형이 든 시험지는 2단, 머리 표는 두 단에 걸친다')
+        expect(cols['서술'][0] == '1' and cols['서술'][1] == '1' and '문제 0건' in cols['서술'][2], '서술형만 있는 평가지는 1단')
+        key = H.Document(os.path.join(tmp, 'exam_선택_key.hwpx')).sections[0].paras[0].own()
+        expect('colCount="1"' in key, '정답표는 1단')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n실패 %d건' % len(fails))
