@@ -235,6 +235,19 @@ def weekday_problem(text):
             continue
         if DAYS[d.weekday()] != m.group(4):
             out.append('%s: 이 날은 %s요일입니다.' % (m.group(0), DAYS[d.weekday()]))
+        # 기간의 끝 날짜가 연도(와 월)를 줄여 적혔을 때: "2026. 6. 1.(월) ~ 6. 5.(금)", "2026. 11. 10.(화)∼21.(토)"
+        e = re.match(r'(?:\s*\d{1,2}:\d{2})?\s*[~∼～\-–]\s*(?!\d{4}\s*\.)(?:(\d{1,2})\s*\.\s*)?(\d{1,2})\s*\.?\s*\(([월화수목금토일])\)',
+                     text[m.end():])
+        if e:
+            month = int(e.group(1)) if e.group(1) else d.month
+            year = d.year + 1 if month < d.month else d.year
+            try:
+                d2 = datetime.date(year, month, int(e.group(2)))
+            except ValueError:
+                continue
+            if DAYS[d2.weekday()] != e.group(3):
+                out.append('%s%s: 끝 날짜 %d. %d. %d. 은 %s요일입니다.' % (
+                    m.group(0), e.group(0), year, month, d2.day, DAYS[d2.weekday()]))
     return out
 
 

@@ -193,6 +193,14 @@ def main():
         problems, notes = lint_ops(spec, values, meta)
     if a.hwpx:
         problems += lint_hwpx(a.hwpx)
+        try:                                                   # 글 속 낱말: 맞춤법, 외래어 표기, 차별·비하 표현 (쉬운 말 권고는 공문 본문 검사에서만)
+            import words
+            import hwpxlib as _H
+            from edit_hwpx import all_paras as _paras
+            body = '\n'.join(p.text() for p in _paras(_H.Document(a.hwpx)))
+            notes += [re.sub(r'^\d+줄: ', '', n) for n in words.notes(body, plain=False)]
+        except Exception:
+            pass
     if a.letter:
         import gonmun
         import facts as F
