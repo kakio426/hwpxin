@@ -514,6 +514,24 @@ class Editor:
                     re.search(r'<hp:outMargin\b[^>]*>', t.prefix).group(0), 'bottom', '0') or 0)))
             else:
                 t.prefix = H.set_attr(t.prefix, 'hp:pos', 'treatAsChar', 1)
+        if n > 1 and wide:
+            # 걸친 표가 든 문단은 첫 단에만 빈 줄로 남는다. 그 줄을 1pt 로 줄여 두 단이 같은 높이에서 시작하게 한다.
+            header = self.doc.files['Contents/header.xml'].decode('utf-8')
+            for p in sec.paras:
+                if not any(t in wide for t in p.tables) or p.text().strip():
+                    continue
+                cid = re.search(r'<hp:run charPrIDRef="(\d+)"', p.own())
+                cp = cid and re.search(r'<hh:charPr id="%s"[^>]*>.*?</hh:charPr>' % cid.group(1), header, re.S)
+                pp = re.search(r'<hh:paraPr id="%s"[^>]*>.*?</hh:paraPr>' % re.escape(H.attr(p.open, 'paraPrIDRef', '0')), header, re.S)
+                if not cp or not pp:
+                    continue
+                small = T._header_add(self.doc, 'charPr', 'charProperties', re.sub(r'\bheight="\d+"', 'height="100"', cp.group(0), count=1))
+                tight = re.sub(r'<hh:lineSpacing\b[^>]*/>', '<hh:lineSpacing type="PERCENT" value="100" unit="HWPUNIT"/>', pp.group(0))
+                tight = re.sub(r'(<hc:(?:prev|next) value=")\d+', r'\g<1>0', tight)
+                p.open = H.set_attr(p.open, 'hp:p', 'paraPrIDRef', T._header_add(self.doc, 'paraPr', 'paraProperties', tight))
+                p.parts = [re.sub(r'(<hp:run charPrIDRef=")\d+', r'\g<1>%s' % small, x) if isinstance(x, str) else x for x in p.parts]
+                p._changed()
+                header = self.doc.files['Contents/header.xml'].decode('utf-8')
         if op.get('fit', n > 1):
             limit = T.column_width(self.doc)
             for p in sec.paras:
