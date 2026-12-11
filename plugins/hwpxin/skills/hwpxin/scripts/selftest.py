@@ -246,6 +246,31 @@ def main():
         expect(len(d.paras) == 1 and d.paras[0].plain == words, '자체 해석기가 PDF 의 한글 글자를 읽는다')
         out = run(os.path.join(HERE, 'read_hwpx.py'), pdf_path, '--find', '기한')
         expect('2027. 4. 21.(수)' in out, 'read_hwpx.py 가 PDF 에서 글자를 찾는다')
+        # 선이 그려진 표: 3행 3열, 둘째 행의 둘째·셋째 칸은 병합 (그 사이 세로선이 없다)
+        cells = [(80, 680, '구분'), (220, 680, '금액'), (380, 680, '비고'), (80, 650, '합계'), (220, 650, '300,000원'),
+                 (80, 620, '간식'), (220, 620, '120,000원'), (380, 620, '1회')]
+        chars = sorted(set(''.join(c[2] for c in cells) + '위아래글'))
+        code = {c: i + 1 for i, c in enumerate(chars)}
+        hexs = lambda t: ''.join('%04X' % code[c] for c in t)
+        cmap2 = 'begincodespacerange <0000> <FFFF> endcodespacerange %d beginbfchar %s endbfchar' % (
+            len(chars), ' '.join('<%04X> <%04X>' % (code[c], ord(c)) for c in chars))
+        draw = ['72 %d m 520 %d l S' % (y, y) for y in (700, 670, 640, 610)]
+        draw += ['%d 700 m %d 610 l S' % (x, x) for x in (72, 200, 520)] + ['360 700 m 360 670 l S', '360 640 m 360 610 l S']
+        draw += ['BT /F1 10 Tf %d %d Td <%s> Tj ET' % (x, y, hexs(t)) for x, y, t in cells]
+        draw += ['BT /F1 10 Tf 72 730 Td <%s> Tj ET' % hexs('위글'), 'BT /F1 10 Tf 72 580 Td <%s> Tj ET' % hexs('아래글')]
+        content2 = '\n'.join(draw).encode()
+        objs2 = list(objs)
+        objs2[3] = b'<< /Length %d >>\nstream\n' % len(content2) + content2 + b'\nendstream'
+        objs2[6] = b'<< /Length %d >>\nstream\n' % len(cmap2.encode()) + cmap2.encode() + b'\nendstream'
+        table_pdf = os.path.join(tmp, '표.pdf')
+        with open(table_pdf, 'wb') as f:
+            f.write(b'%PDF-1.5\n' + b''.join(b'%d 0 obj\n' % (i + 1) + o + b'\nendobj\n' for i, o in enumerate(objs2))
+                    + b'trailer\n<< /Root 1 0 R /Size 8 >>\n%%EOF\n')
+        d = P.PdfDoc(table_pdf, engine='own')
+        got = [x.plain for x in d.paras]
+        expect(got == ['위글', '| 구분 | 금액 | 비고 |', '| 합계 | 300,000원 |  |', '| 간식 | 120,000원 | 1회 |', '아래글'],
+               'PDF 의 선이 그려진 표를 칸으로 나눠 읽고, 병합된 칸과 표 앞뒤 글의 차례를 지킨다')
+        expect(d.tables == 1 and any('표 1개' in n for n in d.notes), 'PDF 표를 몇 개 읽었는지 알린다')
         scan = os.path.join(tmp, '스캔.pdf')
         with open(scan, 'wb') as f:
             f.write(body.replace(objs[3], b'<< /Length 0 >>\nstream\n\nendstream'))

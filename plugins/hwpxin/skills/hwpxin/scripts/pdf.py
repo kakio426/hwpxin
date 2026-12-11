@@ -8,7 +8,8 @@
 스캔한 그림으로 된 PDF 는 글자가 없어서 읽지 못한다.
 복사·편집 제한만 걸린 PDF(여는 암호 없음, RC4·AES-128)는 자체 해석기가 풀어서 읽는다.
 열 때 암호를 묻는 PDF 와 최신 방식(AES-256) 보안 PDF 는 자체 해석기로는 읽지 못한다.
-표는 칸 구분 없이 줄 단위 글자로만 나온다.
+선이 그려진 표는 칸으로 나눠 읽는다 (자체 해석기로 읽을 때). 한 행이 한 문단이고 칸은 " | " 로 나뉜다.
+선 없이 빈칸으로만 맞춘 표는 줄 단위 글자로 나온다.
 """
 import hashlib
 import re
@@ -758,8 +759,8 @@ IDENT = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 
 
 def page_chunks(pdf, page, res, stats):
-    """한 쪽의 글자 조각 [(x0, y, x1, 크기, 글자)] 을 낸다."""
-    chunks, fonts = [], {}
+    """한 쪽의 글자 조각 [(x0, y, x1, 크기, 글자)] 을 낸다. 그려진 선은 stats['lines'] 에 쪽별로 쌓는다."""
+    chunks, fonts, segs = [], {}, []
 
     def font_of(res, name):
         key = (id(res), name)
@@ -771,7 +772,30 @@ def page_chunks(pdf, page, res, stats):
     def run(data, res, ctm, depth):
         lx = Lexer(data)
         stack, gs = [], []
+        path, start, cur = [], None, None                          # 그리는 중인 길: ('l', 점, 점) / ('r', 네 꼭짓점)
         tm = tlm = IDENT
+
+        def pt(x, y):
+            return (ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5])
+
+        def paint(stroke, fill):
+            for item in path:
+                if item[0] == 'l':
+                    if stroke:
+                        segs.append(item[1] + item[2])
+                    continue
+                a, b, c, d = item[1]
+                w, h = abs(c[0] - a[0]), abs(c[1] - a[1])
+                if fill and not stroke and min(w, h) <= 3.0:       # 가는 채운 네모 = 선
+                    if w >= h:
+                        y = (a[1] + c[1]) / 2
+                        segs.append((min(a[0], c[0]), y, max(a[0], c[0]), y))
+                    else:
+                        x = (a[0] + c[0]) / 2
+                        segs.append((x, min(a[1], c[1]), x, max(a[1], c[1])))
+                else:
+                    for u, v in ((a, b), (b, c), (c, d), (d, a)):
+                        segs.append(u + v)
         font, size, tc, tw, tz, tl, rise = None, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0
 
         def show(raw):
@@ -854,6 +878,29 @@ def page_chunks(pdf, page, res, stats):
                             tm = _mul((1, 0, 0, 1, -x / 1000.0 * size * tz, 0), tm)
                 elif op == 'cm':
                     ctm = _mul(tuple(float(x) for x in args[-6:]), ctm)
+                elif op == 'm':
+                    start = cur = pt(float(args[-2]), float(args[-1]))
+                elif op == 'l':
+                    nxt = pt(float(args[-2]), float(args[-1]))
+                    if cur is not None:
+                        path.append(('l', cur, nxt))
+                    cur = nxt
+                elif op in ('c', 'v', 'y'):                        # 곡선은 끝점만 따라간다
+                    cur = pt(float(args[-2]), float(args[-1]))
+                elif op == 'h':
+                    if cur is not None and start is not None and cur != start:
+                        path.append(('l', cur, start))
+                    cur = start
+                elif op == 're':
+                    x, y, w, h = (float(v) for v in args[-4:])
+                    path.append(('r', (pt(x, y), pt(x + w, y), pt(x + w, y + h), pt(x, y + h))))
+                    start = cur = pt(x, y)
+                elif op in ('S', 's', 'f', 'F', 'f*', 'B', 'B*', 'b', 'b*', 'n'):
+                    if op in ('s', 'b', 'b*') and cur is not None and start is not None and cur != start:
+                        path.append(('l', cur, start))
+                    if op != 'n' and len(segs) < 60000:
+                        paint(op in ('S', 's', 'B', 'B*', 'b', 'b*'), op in ('f', 'F', 'f*', 'B', 'B*', 'b', 'b*'))
+                    path, start, cur = [], None, None
                 elif op == 'q':
                     gs.append((ctm, font, size, tc, tw, tz, tl, rise))
                 elif op == 'Q':
@@ -880,7 +927,156 @@ def page_chunks(pdf, page, res, stats):
     parts = contents if isinstance(contents, list) else [contents]
     data = b'\n'.join(filter(None, (pdf.decode(s) for s in map(pdf.get, parts) if isinstance(s, Stream))))
     run(data, res if isinstance(res, dict) else {}, IDENT, 0)
+    stats.setdefault('lines', []).append(segs)
     return chunks
+
+
+# ───────────────────────── 선 → 표 ─────────────────────────
+
+TOL = 2.5
+
+
+def _collapse(items):
+    """같은 줄 위에 놓인 선 토막 (자리, 시작, 끝) 을 이어 붙인다."""
+    out = []
+    for pos, lo, hi in sorted(items):
+        for o in reversed(out[-12:]):
+            if abs(o[0] - pos) <= 1.5 and lo <= o[2] + 3.0 and hi >= o[1] - 3.0:
+                o[1], o[2] = min(o[1], lo), max(o[2], hi)
+                break
+        else:
+            out.append([pos, lo, hi])
+    return [tuple(o) for o in out if o[2] - o[1] >= 5.0]
+
+
+def _cluster(vals):
+    out = []
+    for v in sorted(vals):
+        if out and v - out[-1][-1] <= TOL:
+            out[-1].append(v)
+        else:
+            out.append([v])
+    return [sum(g) / len(g) for g in out]
+
+
+def tables_of(segs):
+    """그려진 선에서 표를 찾는다. [{'x0','x1','y0','y1', 'rows', 'cols', 'cells': [(행, 열, 행수, 열수, 네모)]}] 를 낸다.
+
+    가로선과 세로선이 만나 이루는 격자를 표로 본다. 칸 사이 선이 없으면 병합된 칸이다."""
+    hs = _collapse([((s[1] + s[3]) / 2, min(s[0], s[2]), max(s[0], s[2])) for s in segs if abs(s[1] - s[3]) <= 1.0 and abs(s[0] - s[2]) > abs(s[1] - s[3])])
+    vs = _collapse([((s[0] + s[2]) / 2, min(s[1], s[3]), max(s[1], s[3])) for s in segs if abs(s[0] - s[2]) <= 1.0 and abs(s[1] - s[3]) > abs(s[0] - s[2])])
+    if len(hs) < 2 or not vs or len(hs) + len(vs) > 4000:
+        return []
+    n = len(hs)
+    parent = list(range(n + len(vs)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, (y, x0, x1) in enumerate(hs):
+        for j, (x, y0, y1) in enumerate(vs):
+            if x0 - TOL <= x <= x1 + TOL and y0 - TOL <= y <= y1 + TOL:
+                parent[root(i)] = root(n + j)
+    groups = {}
+    for i in range(len(parent)):
+        groups.setdefault(root(i), []).append(i)
+    tables = []
+    for g in groups.values():
+        gh = [hs[i] for i in g if i < n]
+        gv = [vs[i - n] for i in g if i >= n]
+        if len(gh) < 2 or not gv:
+            continue
+        xs = _cluster([v[0] for v in gv] + [min(h[1] for h in gh), max(h[2] for h in gh)])
+        ys = _cluster([h[0] for h in gh] + [min(v[1] for v in gv), max(v[2] for v in gv)])
+        ys.reverse()                                               # 위에서 아래로
+        cols, rows = len(xs) - 1, len(ys) - 1
+        if cols < 1 or rows < 1 or cols * rows < 2 or cols > 60 or rows > 400:
+            continue
+
+        def has_v(ci, r):                                          # 열 경계 ci 에, 행 r 높이만큼의 세로선이 있나
+            mid = (ys[r] + ys[r + 1]) / 2
+            return any(abs(v[0] - xs[ci]) <= TOL and v[1] - TOL <= mid <= v[2] + TOL for v in gv)
+
+        def has_h(ri, c):
+            mid = (xs[c] + xs[c + 1]) / 2
+            return any(abs(h[0] - ys[ri]) <= TOL and h[1] - TOL <= mid <= h[2] + TOL for h in gh)
+        par = list(range(rows * cols))
+
+        def rt(i):
+            while par[i] != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for r in range(rows):
+            for c in range(cols):
+                if c + 1 < cols and not has_v(c + 1, r):
+                    par[rt(r * cols + c)] = rt(r * cols + c + 1)
+                if r + 1 < rows and not has_h(r + 1, c):
+                    par[rt(r * cols + c)] = rt((r + 1) * cols + c)
+        box = {}
+        for i in range(rows * cols):
+            r, c = divmod(i, cols)
+            b = box.setdefault(rt(i), [r, c, r, c])
+            b[0], b[1], b[2], b[3] = min(b[0], r), min(b[1], c), max(b[2], r), max(b[3], c)
+        cells = sorted((b[0], b[1], b[2] - b[0] + 1, b[3] - b[1] + 1, (xs[b[1]], ys[b[2] + 1], xs[b[3] + 1], ys[b[0]]))
+                       for b in box.values())
+        if len(cells) < 2:
+            continue
+        home = {}                                                  # 격자 칸 (행, 열) → 그 칸이 속한 병합 칸의 첫 자리
+        for i in range(rows * cols):
+            b = box[rt(i)]
+            home[divmod(i, cols)] = (b[0], b[1])
+        tables.append(dict(x0=xs[0], x1=xs[-1], y0=ys[-1], y1=ys[0], rows=rows, cols=cols, cells=cells, xs=xs, ys=ys, home=home))
+    tables.sort(key=lambda t: -t['y1'])
+    return tables
+
+
+def page_blocks(chunks, segs):
+    """한 쪽을 문단 글자의 목록으로 낸다. 표는 행마다 "| 칸 | 칸 |" 한 문단이 된다. (문단 목록, 표 개수)"""
+    tables = tables_of(segs) if segs else []
+    inside = [[] for _ in tables]
+    rest = []
+    for c in chunks:
+        px, py = c[0] + min(c[3] * 0.3, max(0.0, c[2] - c[0]) / 2), c[1] + c[3] * 0.3
+        for ti, t in enumerate(tables):
+            if t['x0'] - TOL <= px <= t['x1'] + TOL and t['y0'] - TOL <= py <= t['y1'] + TOL:
+                inside[ti].append((px, py, c))
+                break
+        else:
+            rest.append(c)
+    made = []
+    for t, got in zip(tables, inside):
+        if not got:
+            made.append(None)
+            continue
+        rows = [[''] * t['cols'] for _ in range(t['rows'])]
+        bucket = {}
+        for px, py, ch in got:                                     # 글자 조각마다 격자 칸 하나를 정한다
+            c = max(0, min(t['cols'] - 1, sum(1 for x in t['xs'][1:-1] if px >= x)))
+            r = max(0, min(t['rows'] - 1, sum(1 for y in t['ys'][1:-1] if py <= y)))
+            bucket.setdefault(t['home'][(r, c)], []).append(ch)
+        for (r, c), mine in bucket.items():
+            rows[r][c] = ' '.join(re.sub(r'\s{2,}', ' ', l[4]).replace('|', '¦') for l in lines_of(mine))
+        filled = [[i for i, x in enumerate(row) if x.strip()] for row in rows]
+        if not any(len(f) >= 2 for f in filled) and len({i for f in filled for i in f}) < 2:
+            made.append(None)                                      # 글자가 한 열에만 있으면 꾸밈 상자로 보고 표로 읽지 않는다
+            rest += [ch for _, _, ch in got]
+            continue
+        made.append(['| ' + ' | '.join(row) + ' |' for row in rows if any(x.strip() for x in row)])
+    lines = lines_of(rest)
+    out, count, at = [], 0, 0
+    for t, rows in zip(tables, made):
+        if rows is None:
+            continue
+        above = [l for l in lines[at:] if l[0] > (t['y0'] + t['y1']) / 2]
+        out += paragraphs_of(above)
+        at += len(above)
+        out += rows
+        count += 1
+    out += paragraphs_of(lines[at:])
+    return out, count
 
 
 # ───────────────────────── 조각 → 줄 → 문단 ─────────────────────────
@@ -1004,7 +1200,7 @@ def read_pages(path, engine=None):
 
     자동일 때: 글자 위치까지 주는 pdfminer 가 있으면 그것을, 없으면 자체 해석기를 쓴다.
     자체 해석기가 못 읽거나(보안 PDF 등) 글자를 많이 놓치면 pypdf 가 있을 때 그것으로 다시 읽는다."""
-    stats = {'chars': 0, 'undecoded': 0, 'images': 0}
+    stats = {'chars': 0, 'undecoded': 0, 'images': 0, 'lines': []}
     count = lambda pages: sum(len(''.join(c[4] for c in p).strip()) for p in pages)
     if engine == 'own':
         return _with_own(path, stats), 'own', stats
@@ -1018,6 +1214,14 @@ def read_pages(path, engine=None):
     try:
         pages = _with_pdfminer(path)
         if count(pages):
+            try:                                               # 선이 그려진 표가 있고 자체 해석기도 글자를 다 읽으면 그쪽을 쓴다
+                mine = _with_own(path, stats)
+                if (len(mine) == len(pages) and count(mine) >= count(pages) * 0.98 and not stats['undecoded']
+                        and any(tables_of(s) for s in stats['lines'])):
+                    return mine, 'own', stats
+            except Exception:
+                pass
+            stats.update(chars=0, undecoded=0, images=0, lines=[])
             return pages, 'pdfminer', stats
     except Exception:                                          # 없거나 실패하면 다음 방법으로
         pass
@@ -1053,9 +1257,12 @@ class PdfDoc(OdtDoc):
         except (RecursionError, MemoryError, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
             raise PdfError('PDF 를 읽다가 멈췄습니다 (%s). 파일이 손상되었거나 드문 형식입니다.' % type(e).__name__)
         self.pages = len(pages)
-        self.paras, self.page_of = [], []
+        self.paras, self.page_of, self.tables = [], [], 0
+        segs = stats.get('lines') or []
         for i, chunks in enumerate(pages):
-            for t in paragraphs_of(lines_of(chunks)):
+            texts, n = page_blocks(chunks, segs[i] if self.engine == 'own' and i < len(segs) else [])
+            self.tables += n
+            for t in texts:
                 t = re.sub(r'[ \t]{4,}', '   ', t)
                 if t.strip():
                     self.paras.append(OdtPara('p%d' % len(self.paras), t))
@@ -1070,4 +1277,9 @@ class PdfDoc(OdtDoc):
             self.notes.append('글꼴 정보가 없어 풀지 못한 글자가 %d개쯤 있습니다. 숫자와 이름은 원문과 대조해 주세요.' % bad)
         if stats.get('secured') and self.engine == 'own':
             self.notes.append('복사·편집 제한이 걸린 PDF 를 풀어서 읽었습니다 (읽기만 했고 파일은 그대로입니다).')
-        self.notes.append('PDF 의 표는 칸 구분 없이 줄 단위 글자로만 읽습니다. 표의 숫자는 원문과 대조해 주세요.')
+        if self.tables:
+            self.notes.append('선이 그려진 표 %d개를 칸으로 나눠 읽었습니다 (한 행이 한 문단, 칸은 | 로 나뉨). '
+                              '선이 없는 표는 줄 단위 글자로 나옵니다. 표의 숫자는 원문과 대조해 주세요.' % self.tables)
+        else:
+            self.notes.append('선이 그려진 표를 찾지 못했습니다. 표가 있다면 칸 구분 없이 줄 단위 글자로 나옵니다. '
+                              '표의 숫자는 원문과 대조해 주세요.')
