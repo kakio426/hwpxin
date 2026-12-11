@@ -91,9 +91,11 @@ def build_header(doc, nsec):
         counts.append(len(faces))
         o.append('<hh:fontface lang="%s" fontCnt="%d">' % (lang, len(faces)))
         for i, f in enumerate(faces):
-            o.append('<hh:font id="%d" face="%s" type="TTF" isEmbedded="0">' % (i, esc(f['name'])))
+            o.append('<hh:font id="%d" face="%s" type="%s" isEmbedded="0">' % (
+                i, esc(f['name']), 'HFT' if f.get('hft') else 'TTF'))
             if f['alt']:
-                o.append('<hh:substFont face="%s" type="TTF" isEmbedded="0" binaryItemIDRef=""/>' % esc(f['alt']))
+                o.append('<hh:substFont face="%s" type="%s" isEmbedded="0" binaryItemIDRef=""/>' % (
+                    esc(f['alt']), 'HFT' if f['alt_type'] == 2 else 'TTF'))
             p = f['panose']
             if p:
                 o.append('<hh:typeInfo familyType="%s" weight="%d" proportion="%d" contrast="%d" strokeVariation="%d" '
@@ -402,6 +404,12 @@ class Converter:
             body.append('<hp:run charPrIDRef="%d">%s</hp:run>' % (sid, ''.join(x)))
         if not body:
             body.append('<hp:run charPrIDRef="%d"/>' % shape_at(0))
+        ls = rec.first(hwp5.PARA_LINE_SEG)                            # 원본의 줄 배치 기록. 한글이 열 때 이 줄 나눔을 그대로 쓴다
+        if ls is not None and len(ls.data) >= 36:
+            segs = [struct.unpack_from('<8iI', ls.data, i * 36) for i in range(len(ls.data) // 36)]
+            body.append('<hp:linesegarray>%s</hp:linesegarray>' % ''.join(
+                '<hp:lineseg textpos="%d" vertpos="%d" vertsize="%d" textheight="%d" baseline="%d" spacing="%d" '
+                'horzpos="%d" horzsize="%d" flags="%d"/>' % v for v in segs))
         return ('<hp:p id="0" paraPrIDRef="%d" styleIDRef="%d" pageBreak="%d" columnBreak="%d" merged="0">%s</hp:p>' % (
             p.para_shape if p.para_shape < self.lim['paras'] else 0, p.style if p.style < self.lim['styles'] else 0,
             (p.brk >> 2) & 1, (p.brk >> 3) & 1, ''.join(body)))
@@ -462,7 +470,15 @@ class Converter:
                     '</hp:equation>' % (self.wrap_attrs(c, 'EQUATION'), self.sz_pos(c), esc(script)))
         if cid.startswith('%'):
             return ''
-        if cid in ('bokm', 'pghd', 'nwno', 'pgct', 'idxm', 'tcps', 'tdut', 'form'):
+        if cid == 'nwno':                                             # 새 번호로 시작 (쪽·각주·그림·표·수식)
+            attr, num = rd.take('IH') if rd.left() >= 6 else (0, 1)
+            return '<hp:ctrl><hp:newNum num="%d" numType="%s"/></hp:ctrl>' % (
+                num, pick(['PAGE', 'FOOTNOTE', 'ENDNOTE', 'PICTURE', 'TABLE', 'EQUATION'], attr & 15))
+        if cid == 'pghd':                                             # 감추기 (머리말·꼬리말·바탕쪽·테두리·배경·쪽 번호)
+            a = rd.take('I') if rd.left() >= 4 else 0
+            return ('<hp:ctrl><hp:pageHiding hideHeader="%d" hideFooter="%d" hideMasterPage="%d" hideBorder="%d" '
+                    'hideFill="%d" hidePageNum="%d"/></hp:ctrl>' % tuple((a >> b) & 1 for b in range(6)))
+        if cid in ('bokm', 'pgct', 'idxm', 'tcps', 'tdut', 'form'):
             return ''
         if cid == 'tcmt':
             self.miss('숨은 설명')
@@ -522,25 +538,26 @@ class Converter:
             cbf = lr.take('H')
             if cs < 1 or rs < 1:
                 cs, rs = max(cs, 1), max(rs, 1)
-            cells.append((row, col, cs, rs, w, h, m, cbf, (lattr >> 5) & 3, paras))
+            cells.append((row, col, cs, rs, w, h, m, cbf, (lattr >> 5) & 3, paras, (lattr >> 16) & 1))
         if not cells:
             return ''
         rows = max(rows, max(r + rs for r, _, _, rs, *_ in cells))
         cols = max(cols, max(cl + cs for _, cl, cs, *_ in cells))
+        # 쪽 나눔 값은 공개 문서의 순서와 반대다 (2 → CELL, 1 → TABLE). 실제 문서를 한글에서 열어 쪽수로 확인했다
         o = ['<hp:tbl %s pageBreak="%s" repeatHeader="%d" rowCnt="%d" colCnt="%d" cellSpacing="%d" borderFillIDRef="%d" '
              'noAdjust="0">%s<hp:inMargin left="%d" right="%d" top="%d" bottom="%d"/>' % (
-                 self.wrap_attrs(c, 'TABLE'), pick(['NONE', 'CELL', 'TABLE'], tattr & 3), (tattr >> 2) & 1, rows, cols, spacing,
+                 self.wrap_attrs(c, 'TABLE'), pick(['NONE', 'TABLE', 'CELL'], tattr & 3), (tattr >> 2) & 1, rows, cols, spacing,
                  bf if 1 <= bf <= self.lim['fills'] else 1, self.sz_pos(c), inm[0], inm[1], inm[2], inm[3])]
         by_row = {}
         for cell in cells:
             by_row.setdefault(cell[0], []).append(cell)
         for r in sorted(by_row):
             o.append('<hp:tr>')
-            for row, col, cs, rs, w, h, m, cbf, va, paras in sorted(by_row[r], key=lambda x: x[1]):
-                o.append('<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="%d">%s%s'
+            for row, col, cs, rs, w, h, m, cbf, va, paras, own in sorted(by_row[r], key=lambda x: x[1]):
+                o.append('<hp:tc name="" header="0" hasMargin="%d" protect="0" editable="0" dirty="0" borderFillIDRef="%d">%s%s'
                          '</hp:subList><hp:cellAddr colAddr="%d" rowAddr="%d"/><hp:cellSpan colSpan="%d" rowSpan="%d"/>'
                          '<hp:cellSz width="%d" height="%d"/><hp:cellMargin left="%d" right="%d" top="%d" bottom="%d"/></hp:tc>' % (
-                             cbf if 1 <= cbf <= self.lim['fills'] else 1, SUBLIST % (pick(['TOP', 'CENTER', 'BOTTOM'], va), 0, 0),
+                             own, cbf if 1 <= cbf <= self.lim['fills'] else 1, SUBLIST % (pick(['TOP', 'CENTER', 'BOTTOM'], va), 0, 0),
                              self.paras(paras, depth + 1), col, row, cs, rs, w, h, m[0], m[1], m[2], m[3]))
             o.append('</hp:tr>')
         o.append('</hp:tbl>')

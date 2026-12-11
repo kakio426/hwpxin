@@ -292,7 +292,7 @@ def parse_docinfo(recs, version):
             info['bin_data'].append(item)
         elif r.tag == FACE_NAME:
             attr = rd.take('B')
-            f = dict(name=rd.wstr(), alt=None, alt_type=0, panose=None)
+            f = dict(name=rd.wstr(), alt=None, alt_type=0, panose=None, hft=(attr & 3) == 2)     # 아래 두 비트: 1 TTF, 2 HFT(한글 전용 글꼴)
             if attr & 0x80:
                 f['alt_type'] = rd.take('B')
                 f['alt'] = rd.wstr()
