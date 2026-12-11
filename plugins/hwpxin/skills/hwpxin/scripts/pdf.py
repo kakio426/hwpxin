@@ -9,7 +9,8 @@
 복사·편집 제한만 걸린 PDF(여는 암호 없음, RC4·AES-128)는 자체 해석기가 풀어서 읽는다.
 열 때 암호를 묻는 PDF 와 최신 방식(AES-256) 보안 PDF 는 자체 해석기로는 읽지 못한다.
 선이 그려진 표는 칸으로 나눠 읽는다 (자체 해석기로 읽을 때). 한 행이 한 문단이고 칸은 " | " 로 나뉜다.
-선 없이 빈칸으로만 맞춘 표는 줄 단위 글자로 나온다.
+선이 없는 표는 글자 사이 간격으로 칸을 어림한다 (세 줄 넘게 줄이 맞을 때만). 어림한 것은 알림에 적는다.
+쪽을 넘어 이어진 표의 되풀이된 제목 행은 한 번만 적는다.
 """
 import hashlib
 import re
@@ -1033,8 +1034,10 @@ def tables_of(segs):
     return tables
 
 
-def page_blocks(chunks, segs):
-    """한 쪽을 문단 글자의 목록으로 낸다. 표는 행마다 "| 칸 | 칸 |" 한 문단이 된다. (문단 목록, 표 개수)"""
+def page_blocks(chunks, segs, loose=True):
+    """한 쪽을 문단 글자의 목록으로 낸다. 표는 행마다 "| 칸 | 칸 |" 한 문단이 된다.
+
+    (문단 목록, 문단마다의 종류) 를 낸다. 종류는 글이면 None, 표의 행이면 (쪽 안 표 번호, 'T' 선 있는 표 / 'L' 선 없는 표)"""
     tables = tables_of(segs) if segs else []
     inside = [[] for _ in tables]
     rest = []
@@ -1065,18 +1068,138 @@ def page_blocks(chunks, segs):
             rest += [ch for _, _, ch in got]
             continue
         made.append(['| ' + ' | '.join(row) + ' |' for row in rows if any(x.strip() for x in row)])
+    blocks = [((t['y0'] + t['y1']) / 2, rows, 'T') for t, rows in zip(tables, made) if rows is not None]
+    if loose:
+        found, rest = loose_tables(rest)
+        blocks += [(y, rows, 'L') for y, rows in found]
+    blocks.sort(key=lambda b: -b[0])
     lines = lines_of(rest)
-    out, count, at = [], 0, 0
-    for t, rows in zip(tables, made):
-        if rows is None:
-            continue
-        above = [l for l in lines[at:] if l[0] > (t['y0'] + t['y1']) / 2]
-        out += paragraphs_of(above)
+    out, kinds, at = [], [], 0
+
+    def text(ls):
+        ps = paragraphs_of(ls)
+        out.extend(ps)
+        kinds.extend([None] * len(ps))
+    for n, (mid, rows, kind) in enumerate(blocks):
+        above = [l for l in lines[at:] if l[0] > mid]
+        text(above)
         at += len(above)
-        out += rows
-        count += 1
-    out += paragraphs_of(lines[at:])
-    return out, count
+        out.extend(rows)
+        kinds.extend([(n, kind)] * len(rows))
+    text(lines[at:])
+    return out, kinds
+
+
+def _row_groups(chunks):
+    """글자 조각을 줄로 묶어 위에서 아래로 낸다. 줄마다 (y, 크기, 조각들)"""
+    rows = []
+    for c in sorted(chunks, key=lambda c: (-c[1], c[0])):
+        if not c[4].strip():
+            continue
+        for r in rows[-6:]:
+            if abs(r[0] - c[1]) <= max(r[1], c[3]) * 0.45:
+                r[2].append(c)
+                break
+        else:
+            rows.append([c[1], c[3], [c]])
+    return rows
+
+
+def loose_tables(chunks):
+    """선이 없는 표를 글자 간격으로 찾는다. ([(가운데 y, 행 글자들)], 표에 들지 않은 조각) 을 낸다.
+
+    세 줄 넘게 이어서, 줄마다 글자 덩어리가 둘 이상이고 덩어리 사이 빈 자리가 위아래로 곧게 이어지면 표로 본다.
+    어림이라 틀릴 수 있어, 읽은 쪽에서 "간격으로 어림했다" 고 알린다."""
+    rows = _row_groups(chunks)
+    info = []
+    for y, size, items in rows:
+        items.sort(key=lambda c: c[0])
+        cells = []
+        for c in items:
+            x0, x1 = c[0], max(c[2], c[0])
+            if cells and x0 - cells[-1][1] <= max(size * 1.0, 5.0):
+                cells[-1][1] = max(cells[-1][1], x1)
+                cells[-1][2].append(c)
+            else:
+                cells.append([x0, x1, [c]])
+        info.append((y, size, cells))
+
+    def rivers(cover, size):
+        cover = sorted(cover)
+        merged = [list(cover[0])]
+        for a, b in cover[1:]:
+            if a <= merged[-1][1] + max(size * 0.8, 4.0):
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        return [(merged[k][1] + merged[k + 1][0]) / 2 for k in range(len(merged) - 1)]
+    found, used, i = [], set(), 0
+    while i < len(info):
+        if len(info[i][2]) < 2:
+            i += 1
+            continue
+        block, cover, j = [i], [(c[0], c[1]) for c in info[i][2]], i + 1
+        while j < len(info):
+            y, size, cells = info[j]
+            py, psize = info[j - 1][0], info[j - 1][1]
+            step = py - y
+            if step > max(size, psize) * 3.2 or (len(cells) < 2 and step > max(size, psize) * 1.7):
+                break
+            more = cover + [(c[0], c[1]) for c in cells]
+            if not rivers(more, size):
+                break
+            cover = more
+            block.append(j)
+            j += 1
+        while block and len(info[block[-1]][2]) < 2:
+            block.pop()
+        multi = [k for k in block if len(info[k][2]) >= 2]
+        if len(multi) < 3:
+            i += 1
+            continue
+        size = info[block[0]][1]
+        cuts = rivers([(c[0], c[1]) for k in block for c in info[k][2]], size)
+        table, edges = [], [[] for _ in range(len(cuts) + 1)]
+        for k in block:
+            cells = info[k][2]
+            row = [[] for _ in range(len(cuts) + 1)]
+            for c in cells:
+                ci = sum(1 for x in cuts if (c[0] + c[1]) / 2 > x)
+                row[ci] += c[2]
+                if len(cells) >= 2:
+                    edges[ci].append((c[0], c[1]))
+            if len(cells) < 2 and table:                           # 칸 안에서 줄이 넘어간 글자는 윗 행에 잇는다
+                for ci, part in enumerate(row):
+                    table[-1][ci] += part
+            else:
+                table.append(row)
+        texts = [[' '.join(re.sub(r'\s{2,}', ' ', l[4]).replace('|', '¦') for l in lines_of(part)) for part in row] for row in table]
+        ncol = len(cuts) + 1
+        cols = [[r[ci] for r in texts if r[ci].strip()] for ci in range(ncol)]
+        longs = [sum(len(x) for x in col) / max(1, len(col)) for col in cols]
+
+        def lined(ci):                                             # 그 열의 칸들이 왼쪽·오른쪽·가운데 가운데 하나로 줄이 맞나
+            es = edges[ci]
+            if len(es) < 2:
+                return True
+            for pick in (lambda e: e[0], lambda e: e[1], lambda e: (e[0] + e[1]) / 2):
+                vals = sorted(pick(e) for e in es)
+                mid = vals[len(vals) // 2]
+                if sum(1 for v in vals if abs(v - mid) <= max(size * 0.7, 4.0)) >= len(vals) * 0.6:
+                    return True
+            return False
+        marks = any(col and sum(1 for x in col if len(x.strip()) <= 1 or BULLET.fullmatch(x.strip())) >= len(col) * 0.7 for col in cols)
+        full = sum(len(col) for col in cols) / float(max(1, ncol * len(texts)))
+        if (marks or full < 0.6 or min(longs) > 10 or not all(len(col) >= max(1, len(texts) * 0.4) for col in cols)
+                or not all(lined(ci) for ci in range(ncol))):
+            i += 1                                                 # 글머리표, 듬성듬성한 줄, 두 단 본문, 줄이 안 맞는 글은 표가 아니다
+            continue
+        for k in block:
+            for c in info[k][2]:
+                used.update(id(x) for x in c[2])
+        found.append(((info[block[0]][0] + info[block[-1]][0]) / 2, ['| ' + ' | '.join(r) + ' |' for r in texts]))
+        i = block[-1] + 1
+    return found, [c for c in chunks if id(c) not in used]
 
 
 # ───────────────────────── 조각 → 줄 → 문단 ─────────────────────────
@@ -1214,10 +1337,12 @@ def read_pages(path, engine=None):
     try:
         pages = _with_pdfminer(path)
         if count(pages):
-            try:                                               # 선이 그려진 표가 있고 자체 해석기도 글자를 다 읽으면 그쪽을 쓴다
+            try:                                               # 표가 있고 자체 해석기도 글자를 다 읽으면 그쪽을 쓴다
                 mine = _with_own(path, stats)
-                if (len(mine) == len(pages) and count(mine) >= count(pages) * 0.98 and not stats['undecoded']
-                        and any(tables_of(s) for s in stats['lines'])):
+                solid = lambda ps: sum(len(re.sub(r'\s', '', c[4])) for pg in ps for c in pg)
+                if (len(mine) == len(pages) and solid(mine) >= solid(pages) * 0.98
+                        and stats['undecoded'] <= solid(mine) * 0.005
+                        and (any(tables_of(s) for s in stats['lines']) or any(loose_tables(pg)[0] for pg in mine))):
                     return mine, 'own', stats
             except Exception:
                 pass
@@ -1257,12 +1382,37 @@ class PdfDoc(OdtDoc):
         except (RecursionError, MemoryError, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
             raise PdfError('PDF 를 읽다가 멈췄습니다 (%s). 파일이 손상되었거나 드문 형식입니다.' % type(e).__name__)
         self.pages = len(pages)
-        self.paras, self.page_of, self.tables = [], [], 0
+        self.paras, self.page_of, self.tables, self.loose = [], [], 0, 0
         segs = stats.get('lines') or []
+        own = self.engine == 'own'
+        last = None                                            # 앞 쪽 마지막 표의 (첫 행, 칸 수)
         for i, chunks in enumerate(pages):
-            texts, n = page_blocks(chunks, segs[i] if self.engine == 'own' and i < len(segs) else [])
-            self.tables += n
-            for t in texts:
+            texts, kinds = page_blocks(chunks, segs[i] if own and i < len(segs) else [], loose=own)
+            ids = []
+            for k in kinds:
+                if k is not None and k not in ids:
+                    ids.append(k)
+            tail = 0
+            if ids:
+                end = max(n for n, k in enumerate(kinds) if k == ids[-1])
+                tail = sum(1 for n in range(end + 1, len(texts)) if len(texts[n].strip()) > 12 or n > end + 1)
+            self.tables += sum(1 for k in ids if k[1] == 'T')
+            self.loose += sum(1 for k in ids if k[1] == 'L')
+            first = next((n for n, k in enumerate(kinds) if k is not None), None)
+            skip = None
+            if (last and first is not None and first <= 2 and kinds[first][1] == 'T'
+                    and texts[first] == last[0] and texts[first].count('|') == last[1]):
+                nxt = kinds[first + 1] if first + 1 < len(kinds) else None
+                if nxt == kinds[first]:                        # 쪽을 넘어 이어진 표의 되풀이된 제목 행은 한 번만 적는다
+                    skip = first
+                    self.joined = getattr(self, 'joined', 0) + 1
+            last = None
+            if ids and ids[-1][1] == 'T' and not tail:         # 쪽 끝에 놓인 선 있는 표만 다음 쪽으로 이어질 수 있다
+                n0 = kinds.index(ids[-1])
+                last = (texts[n0], texts[n0].count('|'))
+            for n, t in enumerate(texts):
+                if n == skip:
+                    continue
                 t = re.sub(r'[ \t]{4,}', '   ', t)
                 if t.strip():
                     self.paras.append(OdtPara('p%d' % len(self.paras), t))
@@ -1279,7 +1429,12 @@ class PdfDoc(OdtDoc):
             self.notes.append('복사·편집 제한이 걸린 PDF 를 풀어서 읽었습니다 (읽기만 했고 파일은 그대로입니다).')
         if self.tables:
             self.notes.append('선이 그려진 표 %d개를 칸으로 나눠 읽었습니다 (한 행이 한 문단, 칸은 | 로 나뉨). '
-                              '선이 없는 표는 줄 단위 글자로 나옵니다. 표의 숫자는 원문과 대조해 주세요.' % self.tables)
-        else:
-            self.notes.append('선이 그려진 표를 찾지 못했습니다. 표가 있다면 칸 구분 없이 줄 단위 글자로 나옵니다. '
+                              '표의 숫자는 원문과 대조해 주세요.' % self.tables)
+        if self.loose:
+            self.notes.append('선이 없는 표로 보이는 곳 %d개는 글자 사이 간격으로 칸을 어림했습니다. '
+                              '칸이 밀리거나 합쳐졌을 수 있으니 원문과 꼭 대조해 주세요.' % self.loose)
+        if getattr(self, 'joined', 0):
+            self.notes.append('쪽을 넘어 이어진 표 %d곳에서 되풀이된 제목 행을 한 번만 적었습니다.' % self.joined)
+        if not self.tables and not self.loose:
+            self.notes.append('표를 찾지 못했습니다. 표가 있다면 칸 구분 없이 줄 단위 글자로 나옵니다. '
                               '표의 숫자는 원문과 대조해 주세요.')

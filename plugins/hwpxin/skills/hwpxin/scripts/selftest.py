@@ -271,6 +271,50 @@ def main():
         expect(got == ['위글', '| 구분 | 금액 | 비고 |', '| 합계 | 300,000원 |  |', '| 간식 | 120,000원 | 1회 |', '아래글'],
                'PDF 의 선이 그려진 표를 칸으로 나눠 읽고, 병합된 칸과 표 앞뒤 글의 차례를 지킨다')
         expect(d.tables == 1 and any('표 1개' in n for n in d.notes), 'PDF 표를 몇 개 읽었는지 알린다')
+        # 선이 없는 표(글자 간격으로 어림)와 쪽을 넘어 이어진 표(제목 행이 되풀이됨)
+        def make_pdf(path, pages_text):
+            chars = sorted(set(''.join(t for pg in pages_text for _, _, t in pg[1])))
+            code = {c: i + 1 for i, c in enumerate(chars)}
+            cm = 'begincodespacerange <0000> <FFFF> endcodespacerange %d beginbfchar %s endbfchar' % (
+                len(chars), ' '.join('<%04X> <%04X>' % (code[c], ord(c)) for c in chars))
+            n = len(pages_text)
+            o = [b'<< /Type /Catalog /Pages 2 0 R >>',
+                 ('<< /Type /Pages /Kids [%s] /Count %d >>' % (' '.join('%d 0 R' % (6 + 2 * i) for i in range(n)), n)).encode(),
+                 b'<< /Type /Font /Subtype /Type0 /BaseFont /X /Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 5 0 R >>',
+                 b'<< /Type /Font /Subtype /CIDFontType2 /BaseFont /X /DW 1000 >>',
+                 b'<< /Length %d >>\nstream\n' % len(cm.encode()) + cm.encode() + b'\nendstream']
+            for i, (lines, words) in enumerate(pages_text):
+                body = '\n'.join(lines + ['BT /F1 10 Tf %d %d Td <%s> Tj ET' % (x, y, ''.join('%04X' % code[c] for c in t))
+                                          for x, y, t in words]).encode()
+                o.append(('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents %d 0 R '
+                          '/Resources << /Font << /F1 3 0 R >> >> >>' % (7 + 2 * i)).encode())
+                o.append(b'<< /Length %d >>\nstream\n' % len(body) + body + b'\nendstream')
+            with open(path, 'wb') as f:
+                f.write(b'%PDF-1.5\n' + b''.join(b'%d 0 obj\n' % (i + 1) + x + b'\nendobj\n' for i, x in enumerate(o))
+                        + ('trailer\n<< /Root 1 0 R /Size %d >>\n%%%%EOF\n' % (len(o) + 1)).encode())
+        loose_pdf = os.path.join(tmp, '선없는표.pdf')
+        make_pdf(loose_pdf, [([], [(72, 740, '안내하는글한줄이여기에길게적혀있습니다'), (72, 700, '구분'), (200, 700, '인원'), (330, 700, '금액'),
+                                   (72, 680, '1반'), (200, 680, '24명'), (330, 680, '120,000원'),
+                                   (72, 660, '2반'), (200, 660, '26명'), (330, 660, '130,000원'),
+                                   (72, 620, '•'), (90, 620, '글머리표가붙은보통문장은표가아닙니다'),
+                                   (72, 604, '•'), (90, 604, '둘째문장도표가아닙니다그대로나옵니다'),
+                                   (72, 588, '•'), (90, 588, '셋째문장도표가아닙니다그대로나옵니다')])])
+        d = P.PdfDoc(loose_pdf, engine='own')
+        got = [x.plain for x in d.paras]
+        expect(got[1:4] == ['| 구분 | 인원 | 금액 |', '| 1반 | 24명 | 120,000원 |', '| 2반 | 26명 | 130,000원 |'] and d.loose == 1,
+               'PDF 의 선 없는 표를 글자 간격으로 칸을 나눠 읽는다')
+        expect(not any(t.startswith('|') for t in got[4:]) and len(got) == 7, '글머리표가 붙은 문장은 표로 읽지 않는다')
+        expect(any('어림' in n for n in d.notes), '선 없는 표는 어림이라고 알린다')
+        grid = lambda top, rows: (['72 %d m 400 %d l S' % (top - 30 * k, top - 30 * k) for k in range(rows + 1)]
+                                  + ['%d %d m %d %d l S' % (x, top, x, top - 30 * rows) for x in (72, 220, 400)])
+        cont_pdf = os.path.join(tmp, '이어진표.pdf')
+        make_pdf(cont_pdf, [(grid(200, 3), [(80, 780, '첫쪽글'), (80, 180, '이름'), (230, 180, '역할'), (80, 150, '가람'), (230, 150, '진행'),
+                                            (80, 120, '나래'), (230, 120, '기록'), (290, 40, '1')]),
+                            (grid(800, 2), [(80, 780, '이름'), (230, 780, '역할'), (80, 750, '다온'), (230, 750, '안내'), (80, 600, '끝글')])])
+        d = P.PdfDoc(cont_pdf, engine='own')
+        got = [x.plain for x in d.paras]
+        expect(got.count('| 이름 | 역할 |') == 1 and '| 다온 | 안내 |' in got and got[-1] == '끝글',
+               '쪽을 넘어 이어진 표의 되풀이된 제목 행을 한 번만 적는다')
         scan = os.path.join(tmp, '스캔.pdf')
         with open(scan, 'wb') as f:
             f.write(body.replace(objs[3], b'<< /Length 0 >>\nstream\n\nendstream'))
