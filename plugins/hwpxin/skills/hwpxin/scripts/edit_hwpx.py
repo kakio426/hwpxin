@@ -39,7 +39,7 @@ class Editor:
         self.doc, self.facts = doc, facts
         self.kept_seal, self.restyled = [], []
         self.made_tables = []
-        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
+        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
 
     def val(self, v):
         return self.facts.resolve(v)
@@ -719,6 +719,42 @@ class Editor:
         shown = ' / '.join(p.text() for p in paras)
         raise H.EditError('%s: "%s" 을 찾지 못했습니다. 그 자리의 글자: "%s"' % (where, find, shown[:120]))
 
+    # ---------------------------------------------------------------- mark
+    MARK_COLORS = {'yellow': '#FFFF00', '노랑': '#FFFF00', 'green': '#B5E61D', '초록': '#B5E61D',
+                   'blue': '#99D9EA', '파랑': '#99D9EA', 'pink': '#FFAEC9', '분홍': '#FFAEC9'}
+
+    def op_mark(self, op, where):
+        """형광펜: 문단·칸·행·표의 글자에 배경색을 칠한다 (find 만 주면 그 글자가 든 문단을 문서 전체에서 찾는다).
+        off 면 칠한 것을 지운다. 글자는 바꾸지 않는다."""
+        color = 'none' if op.get('off') else op.get('color', 'yellow')
+        color = self.MARK_COLORS.get(str(color).lower(), color)
+        if color != 'none' and not re.fullmatch(r'#[0-9A-Fa-f]{6}', str(color)):
+            raise H.EditError('%s: color 는 yellow, green, blue, pink 또는 #RRGGBB 입니다.' % where)
+        find = op.get('find')
+        if 'at' in op or 'near' in op:
+            node = self.target(op)
+            self.check_alive(node, where)
+            if isinstance(node, H.Para):
+                paras = H.walk_paras(node)
+            elif isinstance(node, H.ParaHolder):
+                paras = [q for p in H.flatten(node.paras) for q in H.walk_paras(p)]
+            elif isinstance(node, H.Row):
+                paras = [q for c in H.flatten(node.cells) for p in H.flatten(c.paras) for q in H.walk_paras(p)]
+            elif isinstance(node, H.Table):
+                paras = [q for r in H.flatten(node.rows) for c in H.flatten(r.cells) for p in H.flatten(c.paras) for q in H.walk_paras(p)]
+            else:
+                raise H.EditError('%s: mark 는 문단, 칸, 행, 표에 씁니다.' % where)
+        elif find:
+            paras = all_paras(self.doc)
+        else:
+            raise H.EditError('%s: mark 에는 at, near, find 가운데 하나가 있어야 합니다.' % where)
+        if find:
+            key = re.sub(r'\s+', '', find)
+            paras = [p for p in paras if key in re.sub(r'\s+', '', p.text())]
+            if not paras:
+                raise H.EditError('%s: "%s" 이 든 문단을 찾지 못했습니다.' % (where, find))
+        T.shade_paras(self.doc, paras, color)
+
     # ---------------------------------------------------------------- check
     def op_check(self, op, where):
         """□ 남 □ 여 같은 선택지에서 choose 에 적은 것에 표시한다 (□→■, ☐→☑). 다른 글자는 그대로 둔다."""
@@ -839,7 +875,7 @@ class Editor:
             where = 'ops[%d]' % i
             kind = op.get('op')
             if kind not in self.count:
-                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, import, image, columns, tabstop 중 하나입니다 (받은 값: %r).' % (where, kind))
+                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
             allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
                        'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow'},
                        'merge': {'op', 'from', 'to'},
@@ -848,6 +884,7 @@ class Editor:
                        'pick': {'op', 'at', 'near', 'side', 'choose'},
                        'sort': {'op', 'from', 'to', 'by', 'desc', 'renumber'},
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
+                       'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
                        'tabstop': {'op', 'at', 'pos', 'inset', 'leader'},

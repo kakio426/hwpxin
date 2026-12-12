@@ -1124,6 +1124,55 @@ def align_paras(doc, paras, horizontal):
     return n
 
 
+def char_with_shade(doc, cp_id, color):
+    """cp_id 글자 모양에서 글자 배경색(형광펜)만 color 인 글자 모양 번호. color 가 'none' 이면 배경을 없앤다."""
+    name = 'Contents/header.xml'
+    header = doc.files[name].decode('utf-8')
+    m = re.search(r'<hh:charPr id="%s"[^>]*>.*?</hh:charPr>' % re.escape(str(cp_id)), header, re.S)
+    if not m:
+        raise H.EditError('글자 모양 %s 을 찾지 못했습니다.' % cp_id)
+    src = m.group(0)
+    head = re.match(r'<hh:charPr\b[^>]*>', src).group(0)
+    if 'shadeColor=' in head:
+        new_head = re.sub(r'\bshadeColor="[^"]*"', 'shadeColor="%s"' % color, head)
+    else:
+        new_head = head[:-1] + ' shadeColor="%s">' % color
+    if new_head == head:
+        return str(cp_id)
+    want = new_head + src[len(head):]
+    body = lambda x: re.sub(r'^<hh:charPr id="\d+"', '<hh:charPr id=""', x)
+    key = body(want)
+    for other in re.finditer(r'<hh:charPr id="(\d+)"[^>]*>.*?</hh:charPr>', header, re.S):
+        if body(other.group(0)) == key:
+            return other.group(1)
+    new_id = max(int(x) for x in re.findall(r'<hh:charPr id="(\d+)"', header)) + 1
+    new = re.sub(r'^<hh:charPr id="\d+"', '<hh:charPr id="%d"' % new_id, want)
+    cnt = re.search(r'<hh:charProperties itemCnt="(\d+)">', header)
+    if not cnt or '</hh:charProperties>' not in header:
+        raise H.EditError('문서의 글자 모양 목록을 찾지 못해 표시할 수 없습니다.')
+    header = header.replace('</hh:charProperties>', new + '</hh:charProperties>', 1)
+    header = header.replace(cnt.group(0), '<hh:charProperties itemCnt="%d">' % (int(cnt.group(1)) + 1), 1)
+    doc.files[name] = header.encode('utf-8')
+    return str(new_id)
+
+
+def shade_paras(doc, paras, color):
+    """문단들의 글자(표·글상자 속 글자는 빼고 그 문단 자신의 글자) 배경색을 바꾼다. 바꾼 문단 수."""
+    cache, n = {}, 0
+    def swap(m):
+        old = m.group(1)
+        if old not in cache:
+            cache[old] = char_with_shade(doc, old, color)
+        return m.group(0).replace('charPrIDRef="%s"' % old, 'charPrIDRef="%s"' % cache[old])
+    for p in paras:
+        before = list(p.parts)
+        p.parts = [re.sub(r'<hp:run\b[^>]*\bcharPrIDRef="(\d+)"', swap, x) if isinstance(x, str) else x for x in p.parts]
+        if p.parts != before:
+            p.touched = True
+            n += 1
+    return n
+
+
 def align_cells(doc, cells, horizontal=None, vertical=None):
     n = 0
     for c in cells:

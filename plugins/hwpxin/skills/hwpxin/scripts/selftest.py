@@ -5,6 +5,9 @@
 """
 import json
 import re
+import struct
+import zlib
+import collections
 import os
 import shutil
 import subprocess
@@ -695,6 +698,109 @@ def main():
         expect(cols['서술'][0] == '1' and cols['서술'][1] == '1' and '문제 0건' in cols['서술'][2], '서술형만 있는 평가지는 1단')
         key = H.Document(os.path.join(tmp, 'exam_선택_key.hwpx')).sections[0].paras[0].own()
         expect('colCount="1"' in key, '정답표는 1단')
+        print('21. 서식 복사')
+        import restyle as RS
+        styled = os.path.join(tmp, 'restyled.hwpx')
+        say = run(os.path.join(HERE, 'restyle.py'), SAMPLE, made['계획서'], '-o', styled)
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', styled, ok=(0, 1)), '서식을 입힌 문서가 구조 검사를 통과한다')
+        got = re.sub(r'\s+', '', ''.join(texts(styled)))
+        lost = [t for t in texts(made['계획서']) if re.sub(r'\s+', '', RS.LEAD_MARK.sub('', t)) not in got]
+        expect(not lost, '대상의 글이 하나도 빠지지 않는다 %r' % lost[:3])
+        expect('꾸민 제목' in say, '견본의 꾸민 제목(번호 칸이 따로 있는 표)을 대상의 제목에 찍는다')
+        out_doc = H.Document(styled)
+        sw = RS.text_width(out_doc)
+        widths = [int(H.attr(re.search(r'<hp:sz\b[^>]*>', t.prefix).group(0), 'width')) for p_ in out_doc.sections[0].paras for t in p_.tables]
+        expect(widths and max(widths) <= sw + 150, '표가 견본의 여백 밖으로 나가지 않는다')
+        expect(re.search(r'<hp:pagePr\b[^>]*>', out_doc.sections[0].raw).group(0) == re.search(r'<hp:pagePr\b[^>]*>', H.Document(SAMPLE).sections[0].raw).group(0),
+               '용지 설정은 견본의 것을 쓴다')
+        print('22. 형광펜')
+        mk = os.path.join(tmp, 'mark.json')
+        dump(mk, {'source': SAMPLE, 'ops': [{'op': 'mark', 'find': '목적'}, {'op': 'mark', 'at': 'p16.t0.r1', 'color': 'green'}]})
+        marked = os.path.join(tmp, 'marked.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), mk, '-o', marked)
+        md = H.Document(marked)
+        hd = md.files['Contents/header.xml'].decode('utf-8')
+        shade = lambda p_: {re.search(r'shadeColor="([^"]*)"', re.search(r'<hh:charPr id="%s"[^>]*>' % c, hd).group(0)).group(1)
+                            for c in re.findall(r'charPrIDRef="(\d+)"', p_.own())}
+        tops = [q_ for p_ in md.sections[0].paras for q_ in H.walk_paras(p_) if '목적' in q_.text() and re.search(r'<hp:t>[^<]*목', q_.own())]
+        expect(tops and all(shade(p_) == {'#FFFF00'} for p_ in tops), '찾은 글자가 든 문단을 노랗게 칠한다')
+        expect(texts(marked) == texts(SAMPLE), '칠해도 글자는 그대로다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', marked, ok=(0, 1)), '칠한 문서가 구조 검사를 통과한다')
+        print('23. 서식 바로잡기')
+        bd = H.Document(styled)
+        hd_ = bd.files['Contents/header.xml'].decode('utf-8')
+        dfs = RS.Defs(bd)
+        odd = next(i for i in re.findall(r'<hh:charPr id="(\d+)"', hd_) if dfs.char(i)['font'] not in ('', dfs.char(RS.dom_char(bd.sections[0].paras[-1]) or 0)['font']))
+        rl = RS.plan_roles(bd)[0]
+        grp = collections.defaultdict(list)
+        for p_ in bd.sections[0].paras:
+            if p_.text().strip() and not p_.tables:
+                grp[rl.get(p_.addr)].append(p_)
+        victim_role, group = max(grp.items(), key=lambda kv: len(kv[1]))
+        victim = group[len(group) // 2]
+        victim.parts = [re.sub(r'charPrIDRef="\d+"', 'charPrIDRef="%s"' % odd, x) if isinstance(x, str) else x for x in victim.parts]
+        victim.touched = True
+        broken = os.path.join(tmp, 'broken.hwpx'); bd.save(broken)
+        fixed = os.path.join(tmp, 'fixed.hwpx')
+        say = run(os.path.join(HERE, 'restyle.py'), broken, '--fix', '-o', fixed)
+        expect(victim.addr in say, '혼자 다른 글꼴의 문단을 찾는다 %s' % victim.addr)
+        again = run(os.path.join(HERE, 'restyle.py'), fixed, '--fix')
+        expect(victim.addr not in again, '고친 뒤에는 다시 나오지 않는다')
+        expect(texts(fixed) == texts(broken), '바로잡아도 글자는 그대로다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', fixed, ok=(0, 1)), '바로잡은 문서가 구조 검사를 통과한다')
+        print('24. 여백 밖 그림 줄이기')
+        png = os.path.join(tmp, 'pic.png')
+        raw = b''.join(b'\x00' + b''.join(bytes([x * 255 // 300, y, 150]) for x in range(300)) for y in range(120))
+        chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+        with open(png, 'wb') as f:
+            f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 300, 120, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+        sealed = os.path.join(tmp, 'sealed.hwpx')
+        run(os.path.join(HERE, 'seal.py'), SAMPLE, '--image', png, '--anchor', '목적', '--size', '120', '-o', sealed)
+        sd = H.Document(sealed)
+        for p_ in sd.sections[0].paras:
+            for q_ in H.walk_paras(p_):
+                for i, x in enumerate(q_.parts):
+                    if isinstance(x, str) and '<hp:pic' in x and '<hp:sz' in x:
+                        q_.parts[i] = RS.PIC_RE.sub(lambda m: RS.scale_pic(m.group(0), 1.8) if '<hp:sz' in m.group(0) else m.group(0), x)
+                        q_.touched = True
+        wide = os.path.join(tmp, 'widepic.hwpx'); sd.save(wide)
+        fitted = os.path.join(tmp, 'fitpic.hwpx')
+        say = run(os.path.join(HERE, 'restyle.py'), wide, '--fix', '-o', fitted)
+        expect('넓은 그림 1개' in say, '여백 밖으로 나간 그림을 찾는다')
+        fd = H.Document(fitted)
+        expect(not RS.fit_pictures(fd, apply=False), '줄인 그림은 글 너비 안에 든다')
+        pic = RS.PIC_RE.search(''.join(q_.xml() for p_ in fd.sections[0].paras for q_ in [p_] if '<hp:pic' in p_.xml())).group(0)
+        sz = re.search(r'<hp:sz\b[^>]*>', pic).group(0)
+        expect(abs(int(H.attr(sz, 'width')) / float(H.attr(sz, 'height')) - 300 / 120.0) < 0.05, '그림의 가로세로 비율은 그대로다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', fitted, ok=(0, 1)), '그림을 줄인 문서가 구조 검사를 통과한다')
+        print('25. □ 로 묶은 보고서에 서식 복사')
+        gj = os.path.join(tmp, 'gj.hwpx')
+        run(os.path.join(HERE, 'newdoc.py'), os.path.join(HERE, '..', 'examples', 'newdoc', '개조식.json'), '-o', gj)
+        gjo = os.path.join(tmp, 'gj_out.hwpx')
+        say = run(os.path.join(HERE, 'restyle.py'), SAMPLE, gj, '-o', gjo)
+        expect('꾸민 제목' in say, '아래에 ○ 가 딸린 짧은 □ 줄을 큰 제목으로 보고 견본의 꾸민 제목을 찍는다')
+        got = re.sub(r'\s+', '', ''.join(texts(gjo)))
+        lost = [t for t in texts(gj) if re.sub(r'\s+|^[□■]', '', RS.LEAD_MARK.sub('', t).strip()) not in got]   # □ 는 꾸민 제목의 번호가 된다
+        expect(not lost, '□ 보고서의 글이 하나도 빠지지 않는다 %r' % lost[:3])
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', gjo, ok=(0, 1)), '□ 보고서에 입힌 문서가 구조 검사를 통과한다')
+        print('26. 가로 쪽이 섞인 문서에 서식 복사')
+        ld = H.Document(made['계획서'])
+        s0 = ld.sections[0]
+        s1 = H.Section(1, 'Contents/section1.xml', re.sub(r'(<hp:pagePr\b[^>]*\blandscape=")\w+', r'\1NARROWLY', s0.xml(), count=1))
+        ld.sections.append(s1)
+        land = os.path.join(tmp, 'land.hwpx'); ld.save(land)
+        lo = os.path.join(tmp, 'land_out.hwpx')
+        run(os.path.join(HERE, 'restyle.py'), SAMPLE, land, '-o', lo)
+        lod = H.Document(lo)
+        ors = [RS.orientation(x.xml()) for x in lod.sections]
+        expect(ors == ['WIDELY', 'NARROWLY'], '대상의 가로 구역은 가로 구역으로 남는다 %r' % ors)
+        lw = RS.section_width(lod.sections[1].xml())
+        tw = [int(H.attr(re.search(r'<hp:sz\b[^>]*>', t.prefix).group(0), 'width')) for p_ in lod.sections[1].paras for t in p_.tables]
+        sw1 = RS.section_width(H.Document(land).sections[1].xml())
+        ow = [int(H.attr(re.search(r'<hp:sz\b[^>]*>', t.prefix).group(0), 'width')) for p_ in H.Document(land).sections[1].paras for t in p_.tables]
+        expect(tw and max(tw) <= lw + 150 and abs(max(tw) / float(lw) - min(max(ow) / float(sw1), 1.0)) < 0.02,
+               '가로 구역의 표는 가로 쪽의 글 너비에 대한 비율대로 맞춘다')
+        expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', lo, ok=(0, 1)), '가로 구역이 든 문서가 구조 검사를 통과한다')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n실패 %d건' % len(fails))

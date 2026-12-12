@@ -50,6 +50,7 @@ description: 한글(HWPX) 문서를 읽고, 채우고, 고치고, 서로 맞춘�
 | 아무 문서나 검산 (요일, 금액 한글 표기, 구조, 낱말) | `task.py check`, `lint.py --hwpx 문서.hwpx` | |
 | 공문 본문 글이 작성 규칙에 맞는지 보기 | `lint.py --letter 글.txt` (업무 폴더의 회신 글은 `build` 가 검사) | `references/texts.md` |
 | 두 한글 문서에서 글자가 달라진 곳 보기 | `read_hwpx.py 앞.hwpx --diff 뒤.hwpx` | |
+| 사람이 확인할 곳을 문서 안에 형광펜으로 칠하기 | `edit_hwpx.py` 의 `mark` 명령 | `references/ops.md` |
 | 명단으로 사람마다 문서 만들기 (상장, 개인 통지문) | `merge.py 서식.hwpx 명단.xlsx -o 폴더` | `references/tools.md` |
 | 규정·계획서의 신구대조표 만들기 | `compare.py 현행.hwpx 개정.hwpx -o 신구대조표.hwpx` | `references/tools.md` |
 | 밖으로 내보내기 전에 개인정보 가리기 | `redact.py 문서.hwpx --check` → `-o 가린문서.hwpx` | `references/tools.md` |
@@ -57,6 +58,8 @@ description: 한글(HWPX) 문서를 읽고, 채우고, 고치고, 서로 맞춘�
 | 시험지·평가지 만들기 (성취기준에 맞춘 문항, 정답표) | `exam.py` | `references/exam.md` |
 | 견본 없이 새 문서 만들기 (보고서, 계획서, 회의록, 개조식, 가정통신문, 신청서, 공문 본문) | `newdoc.py 원고.json -o 결과.hwpx`. 견본이 있으면 견본을 고치는 쪽이 먼저다 | `references/newdoc.md` |
 | 학교 문서의 서식(여백·글꼴)을 새 문서에 입히기 | `stylepack.py 견본… -o 우리학교.서식.json` → `newdoc.py --style` | `references/newdoc.md` |
+| 잘 만든 문서의 서식(제목 꾸밈, 표 모양, 글자·문단 모양, 용지)을 다른 문서에 그대로 입히기 | `restyle.py 견본.hwpx 대상.hwpx --show` 로 역할을 본 뒤 `-o 결과.hwpx` | `references/restyle.md` |
+| 문서 안에서 혼자 다른 서식(섞인 글꼴, 다른 줄 간격, 표 칸에 붙여 넣은 다른 글꼴, 여백 밖으로 나간 표·그림) 찾아 바로잡기 | `restyle.py 문서.hwpx --fix` 로 보고 `-o 결과.hwpx` | `references/restyle.md` |
 | 한글 없이 문서 내용을 보거나 글로 옮기기 | `export.py 문서.hwpx -o 문서.html` (또는 `.md`) | |
 | PDF·.hwp·워드를 받았을 때, 안 되는 일을 설명할 때 | | `references/limits.md` |
 
