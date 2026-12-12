@@ -76,6 +76,36 @@ GROUPS = [
 _COMPILED = [(name, [(re.compile(rx), fix) for rx, fix in pairs], fmt) for name, pairs, fmt in GROUPS]
 
 
+BASIS = {
+    'SPELLING_ERROR': '국립국어원 한글 맞춤법·표준어 규정',
+    'LOANWORD_ERROR': '국립국어원 외래어 표기법과 표기 용례',
+    'DISCRIMINATORY_TERM': '장애인복지법의 용어, 국립국어원 다듬은 말',
+    'PLAIN_LANGUAGE': '국립국어원 다듬은 말 (권고)',
+}
+_SPECIAL = [
+    (re.compile(r'께(요?)$'), lambda m, got: got[:m.start()] + '게' + m.group(1)),
+    (re.compile(r'^않\s?'), lambda m, got: '안 ' + got[m.end():]),
+    (re.compile(r'^년'), lambda m, got: '연' + got[1:]),
+    (re.compile(r'^몇\s?일'), lambda m, got: '며칠' + got[m.end():]),
+    (re.compile(r'^삼가[하해]$'), lambda m, got: '삼가'),
+    (re.compile(r'^잠궈$'), lambda m, got: '잠가'), (re.compile(r'^잠궜$'), lambda m, got: '잠갔'),
+    (re.compile(r'^담궈$'), lambda m, got: '담가'), (re.compile(r'^담궜$'), lambda m, got: '담갔'),
+    (re.compile(r'^치뤄$'), lambda m, got: '치러'), (re.compile(r'^치뤘$'), lambda m, got: '치렀'),
+    (re.compile(r'^금새$'), lambda m, got: '금세'), (re.compile(r'^왠만$'), lambda m, got: '웬만'),
+]
+
+
+def replacement(got, fix):
+    """찾은 글자를 무엇으로 바꾸면 되는지. 한마디로 정할 수 없으면 None (여러 낱말 가운데 고르거나 문맥을 봐야 할 때)."""
+    if re.fullmatch(r'[가-힣A-Za-z0-9 ]+', fix):
+        return fix
+    for rx, make in _SPECIAL:
+        m = rx.search(got)
+        if m:
+            return make(m, got)
+    return None
+
+
 def find(text, plain=True):
     """[(종류, 찾은 글자, 바른 꼴, 줄 번호)]. plain=False 면 쉬운 말 권고는 빼고 본다."""
     out = []

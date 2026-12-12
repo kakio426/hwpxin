@@ -557,6 +557,21 @@ def main():
         expect(any('금요일' in x for x in F_.verify_text('기간: 2026. 6. 1.(월) ~ 6. 5.(목)')) and not F_.verify_text('2026. 12. 29.(화)∼1. 2.(토)'),
                '연도를 줄여 적은 기간 끝 날짜의 요일도 검산한다')
 
+        import notation as NT
+        text_ = '2026년 4월 5일 14시까지 1만5천원, 2021. 01. 08. 컨텐츠 할께요 MOU(업무협약) 금300,000원(금삼십만오천원)'
+        found = NT.findings(text_)
+        pairs = {(f['match'], f['replacement']) for f in found}
+        expect({('2026년 4월 5일', '2026. 4. 5.'), ('14시', '14:00'), ('1만5천원', '15,000원'), ('2021. 01. 08.', '2021. 1. 8.'), ('컨텐츠', '콘텐츠'),
+                ('할께요', '할게요'), ('MOU(업무협약)', '업무협약(MOU)'), ('금300,000원(금삼십만오천원)', '금300,000원(금삼십만원)')} <= pairs,
+               '표기 자료: 고칠 자리마다 바꿀 말을 돌려준다')
+        expect(all(text_[f['start']:f['end']] == f['match'] for f in found), '표기 자료: 글자 위치가 맞다')
+        expect(NT.apply(text_, found).startswith('2026. 4. 5. 14:00까지 15,000원, 2021. 1. 8. 콘텐츠 할게요 업무협약(MOU)'), '표기 자료: 바꿀 말을 모두 넣은 글을 만든다')
+        expect(not NT.findings('1. 관련: 가람초-12(2027. 4. 1.) 3시간 1교시 교장님 청소부터 8,000천원 09:00~15:30 업무 협약(MOU)'), '표기 자료: 맞는 글은 지적하지 않는다')
+        dump(os.path.join(tmp, 'lint.json'), {'items': [{'id': 'a', 'text': '2026-07-18 학부형 총회'}, {'id': 'b', 'text': '문제없는 문장입니다.'}]})
+        got_ = json.loads(run(os.path.join(HERE, 'api.py'), 'lint_notation', os.path.join(tmp, 'lint.json')))
+        expect(got_['success'] and [r['id'] for r in got_['results']] == ['a'] and
+               {f['replacement'] for f in got_['results'][0]['findings']} == {'2026. 7. 18.', '학부모'}, 'api.py 가 표기 확인 결과를 JSON 으로 낸다')
+
         print('18-2. 수정 기록(변경 추적)이 남은 문서')
         d = H.Document(SAMPLE)
         tops = [x for x in all_paras(d) if re.fullmatch(r'p\d+', x.addr) and len(x.text()) > 6]

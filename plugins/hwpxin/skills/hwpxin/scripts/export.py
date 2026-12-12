@@ -162,8 +162,13 @@ def _lines(bl):
 
 # ───────────────────────── 마크다운 ─────────────────────────
 
-def md_esc(s, cell=False):
-    """마크다운에서 글자가 꾸밈 기호로 읽히지 않게 한다."""
+def md_esc(s, cell=False, plain=False):
+    """마크다운에서 글자가 꾸밈 기호로 읽히지 않게 한다. plain 이면 글자를 그대로 두고 표 칸의 | 만 막는다."""
+    if plain:
+        s = s.replace('\t', ' ')
+        if cell:
+            return s.replace('|', '\\|')
+        return '\n'.join(l.strip() for l in s.split('\n') if l.strip())
     s = s.replace('\t', '    ').replace('\\', '\\\\').replace('&', '&amp;').replace('<', '&lt;')
     s = re.sub(r'([`*_\[\]~])', r'\\\1', s)
     if cell:
@@ -177,7 +182,7 @@ def md_esc(s, cell=False):
     return '  \n'.join(l for l in lines if l) if any(lines) else ''
 
 
-def _md_table(table, styles):
+def _md_table(table, styles, plain=False):
     """단순한 표면 | 표를, 아니면 None."""
     rows = _rows(table)
     if not rows or table.merged() or len({len(r) for r in rows}) != 1:
@@ -189,25 +194,29 @@ def _md_table(table, styles):
             ls = _lines(_cell_blocks(c, styles))
             if ls is None:
                 return None
-            line.append('<br>'.join(md_esc(t, cell=True).replace('\n', '<br>').strip() for t in ls))
+            line.append('<br>'.join(md_esc(t, cell=True, plain=plain).replace('\n', '<br>').strip() for t in ls))
         grid.append(line)
     out = ['| ' + ' | '.join(x or ' ' for x in grid[0]) + ' |', '|' + ' --- |' * len(grid[0])]
     out += ['| ' + ' | '.join(x or ' ' for x in r) + ' |' for r in grid[1:]]
     return '\n'.join(out)
 
 
-def _md(bl, styles):
+def _md(bl, styles, plain=False):
     out = []
     for b in bl:
         if b[0] == 'p':
-            t = md_esc(b[1])
+            t = md_esc(b[1], plain=plain)
             if t:
-                out.append('#' * b[2]['level'] + ' ' + t if b[2]['level'] else t)
+                out.append('#' * b[2]['level'] + ' ' + t if b[2]['level'] and not plain else t)
         elif b[0] == 'table':
-            out.append(_md_table(b[1], styles) or _html_table(b[1], styles, compact=True))
+            out.append(_md_table(b[1], styles, plain) or _html_table(b[1], styles, compact=True))
         elif b[0] == 'box':
-            inner = _md(b[2], styles)
-            if inner:
+            if plain and b[1] in ('머리말', '꼬리말', '숨은 설명', '메모'):
+                continue
+            inner = _md(b[2], styles, plain)
+            if inner and plain:
+                out.append(inner)
+            elif inner:
                 if b[1]:
                     inner = '**(%s)**\n\n%s' % (b[1], inner) if '\n' in inner or inner.startswith(('|', '<', '#')) else '**(%s)** %s' % (b[1], inner)
                 out.append('\n'.join(('> ' + l).rstrip() for l in inner.split('\n')))
@@ -220,6 +229,13 @@ def to_markdown(doc):
     """문서 전체를 마크다운 글자로."""
     styles = Styles(doc)
     return _md(document_blocks(doc, styles), styles).strip() + '\n'
+
+
+def to_text(doc):
+    """다른 프로그램이 읽을 글: 문단은 글자 그대로(꾸밈 기호를 막지 않는다), 단순한 표는 | 표, 병합이 있으면 <table>.
+    머리말·꼬리말·메모는 뺀다. 글상자와 각주는 제자리에 그냥 글로 둔다."""
+    styles = Styles(doc)
+    return _md(document_blocks(doc, styles), styles, plain=True).strip() + '\n'
 
 
 # ───────────────────────── HTML ─────────────────────────
@@ -308,9 +324,9 @@ def to_html(doc, title=''):
 # ───────────────────────── 실행 ─────────────────────────
 
 def export(path, fmt='md'):
-    """HWPX 파일을 읽어 마크다운('md')이나 웹 문서('html') 글자로 돌려준다."""
-    if fmt not in ('md', 'html'):
-        raise ExportError('형식은 md 또는 html 입니다.')
+    """HWPX 파일을 읽어 마크다운('md'), 웹 문서('html'), 프로그램이 읽을 글('text', to_text) 로 돌려준다."""
+    if fmt not in ('md', 'html', 'text'):
+        raise ExportError('형식은 md, html, text 가운데 하나입니다.')
     try:
         doc = H.Document(path)
     except H.EditError as e:
@@ -318,7 +334,7 @@ def export(path, fmt='md'):
     try:
         if fmt == 'html':
             return to_html(doc, os.path.splitext(os.path.basename(path))[0])
-        return to_markdown(doc)
+        return to_text(doc) if fmt == 'text' else to_markdown(doc)
     except (H.EditError, RecursionError, ValueError, IndexError, KeyError, AttributeError) as e:
         raise ExportError('%s: 문서를 옮기다가 멈췄습니다 (%s). 한글에서 다시 저장한 뒤 주세요.'
                           % (os.path.basename(path), e if isinstance(e, H.EditError) else type(e).__name__))
