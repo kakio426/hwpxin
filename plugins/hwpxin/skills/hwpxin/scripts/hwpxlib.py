@@ -55,6 +55,60 @@ def setup_io():
             pass
 
 
+# ---------------------------------------------------------------- 주민등록번호 막기
+
+ID_NUM = re.compile(r'(?<![\d-])\d{6}\s*-\s*[1-8]\d{6}(?![\d-])')
+ID_FILL = '(직접 입력)'
+ID_WARN = ('주의  주민등록번호(외국인등록번호)로 보이는 숫자 %d곳을 문서에 넣지 않고 "(직접 입력)" 으로 바꿨습니다%s. '
+           '주민등록번호는 사실 파일이나 명령에 적지 않고 "kind": "sensitive" 로만 둡니다. '
+           '사용자에게 그 칸은 한글에서 직접 채우라고 알리고, 대화에도 번호를 다시 적지 마세요.')
+
+
+def scrub_ids(obj):
+    """주민등록번호·외국인등록번호 꼴의 숫자를 '(직접 입력)' 으로 바꾼 사본과 바꾼 개수를 돌려준다."""
+    if isinstance(obj, str):
+        new, n = ID_NUM.subn(ID_FILL, obj)
+        return new, n
+    if isinstance(obj, list):
+        out, total = [], 0
+        for v in obj:
+            v, n = scrub_ids(v)
+            out.append(v)
+            total += n
+        return out, total
+    if isinstance(obj, dict):
+        out, total = {}, 0
+        for k, v in obj.items():
+            v, n = scrub_ids(v)
+            out[k] = v
+            total += n
+        return out, total
+    return obj, 0
+
+
+def scrub_file(path):
+    """JSON·글 파일에 적힌 주민등록번호를 지운다. 지운 개수."""
+    import json as _json
+    try:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError):
+        return 0
+    if not ID_NUM.search(text):
+        return 0
+    if path.lower().endswith('.json'):
+        try:
+            data, n = scrub_ids(_json.loads(text))
+            new = _json.dumps(data, ensure_ascii=False, indent=1) + '\n'
+        except ValueError:
+            new, n = ID_NUM.subn(ID_FILL, text)
+    else:
+        new, n = ID_NUM.subn(ID_FILL, text)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(new)
+    return n
+
+
 # ---------------------------------------------------------------- 문자열 도구
 
 def children(xml, start, end):

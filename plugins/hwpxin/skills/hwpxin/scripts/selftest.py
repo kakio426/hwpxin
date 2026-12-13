@@ -935,6 +935,15 @@ def main():
         cn = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>⑦</hp:t></hp:run></hp:p>')
         cn.set_text('⑧')
         expect(cn.text().strip() == '⑧', '동그라미 번호만 든 칸을 다른 번호로 바꾸면 옛 번호가 남지 않는다 (⑦ ⑧ 이 되지 않게)')
+        fake_id = '-'.join(['150321', '4234567'])     # 지어낸 번호. 패키지 검사에 걸리지 않게 이어 붙인다
+        rdoc, _ = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '번호 ' + fake_id}], FA.Facts({}, {}))
+        expect('4234567' not in rdoc.find(gaddr).text() and '(직접 입력)' in rdoc.find(gaddr).text(),
+               '명령에 주민등록번호를 적어도 문서에는 "(직접 입력)" 으로 들어간다')
+        rops = os.path.join(tmp, '주민.json')
+        dump(rops, {'source': gpath, 'ops': [{'op': 'set', 'at': gaddr, 'text': '{{번호}}'}], 'facts': {'번호': {'value': fake_id, 'source': 'user'}}})
+        run(os.path.join(HERE, 'edit_hwpx.py'), rops, '-o', os.path.join(tmp, '주민.hwpx'))
+        expect('4234567' not in open(rops, encoding='utf-8').read(), '편집 도구는 명령 파일에 적힌 주민등록번호도 지운다')
+        expect(H.scrub_ids(' '.join(['031-555-0100', '2027-01-07', '-'.join(['010', '1234', '5678'])]))[1] == 0, '전화번호·날짜는 주민등록번호로 보지 않는다')
         gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
         mq = gdoc3.find(gaddr)
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())

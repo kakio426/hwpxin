@@ -1015,6 +1015,9 @@ def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
     doc = H.Document(source)
     for sec in doc.sections:
         sec.carry = keep_header
+    ops, _ = H.scrub_ids(ops or [])        # 주민등록번호는 어떤 길로 와도 문서에 넣지 않는다
+    if facts is not None and isinstance(getattr(facts, 'values', None), dict):
+        facts.values, _ = H.scrub_ids(facts.values)
     ed = Editor(doc, facts)
     ed.base_dir = base_dir or os.path.dirname(os.path.abspath(source))
     ed.run(ops or [])
@@ -1046,6 +1049,9 @@ def main():
     ap.add_argument('--keep-meta', action='store_true', help='원본의 제목·작성자·날짜 정보를 지우지 않는다')
     ap.add_argument('--max-untouched', type=int, default=200)
     a = ap.parse_args()
+    scrubbed = H.scrub_file(a.ops) + (H.scrub_file(a.facts) if a.facts else 0)
+    if scrubbed:
+        print(H.ID_WARN % (scrubbed, ' (명령·사실 파일에서도 지움)'), file=sys.stderr)
     with open(a.ops, encoding='utf-8') as f:
         spec = json.load(f)
     if isinstance(spec, list):          # 명령 목록만 적은 파일도 받는다
@@ -1054,7 +1060,13 @@ def main():
     if not source:
         raise SystemExit('견본을 정하지 않았습니다. 명령 파일에 "source" 를 넣거나 --source 를 주세요.')
     if not os.path.isabs(source) and not a.source:
-        source = os.path.join(os.path.dirname(os.path.abspath(a.ops)), source)
+        near_ops = os.path.join(os.path.dirname(os.path.abspath(a.ops)), source)
+        # 명령 파일이 있는 폴더 기준이 먼저다. 거기 없고 지금 폴더 기준으로는 있으면 그것을 쓴다 (흔한 착각)
+        def there(x):
+            return os.path.exists(H.bundled(x))   # 묶음 안의 양식은 글자 형태로 들어 있다
+        source = near_ops if there(near_ops) or not there(source) else os.path.abspath(source)
+    if not os.path.exists(H.bundled(source)):
+        raise SystemExit('견본 파일을 찾지 못했습니다: %s\n명령 파일의 "source" 는 명령 파일이 있는 폴더 기준 경로이거나 절대 경로여야 합니다.' % source)
     if os.path.abspath(source) == os.path.abspath(a.out):
         raise SystemExit('견본과 결과가 같은 파일입니다. 견본은 덮어쓰지 않습니다.')
     shared = {}
