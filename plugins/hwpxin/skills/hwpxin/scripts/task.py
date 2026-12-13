@@ -217,19 +217,55 @@ class Task:
 
 # ------------------------------------------------------------------ init
 
+READABLE = ('.hwpx', '.odt', '.xlsx', '.xls', '.pdf', '.docx', '.pptx')
+
+
+def zip_name(info):
+    """압축 파일 안 이름. 한국 윈도에서 묶은 압축은 이름이 cp949 라 그대로 읽으면 깨진다."""
+    n = info.filename
+    if not info.flag_bits & 0x800:
+        try:
+            n = n.encode('cp437').decode('cp949')
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
+    return NFC(n)
+
+
+def unzip_inbound(path, into):
+    """받은 압축 파일을 into 아래에 풀고, 읽을 수 있는 파일(.hwp 포함) 경로를 낸다."""
+    import zipfile
+    got = []
+    dest = os.path.join(into, re.sub(r'[\\/:*?"<>|]', ' ', NFC(os.path.splitext(os.path.basename(path))[0])).strip())
+    try:
+        z = zipfile.ZipFile(path)
+    except zipfile.BadZipFile:
+        die('%s: 압축 파일을 풀지 못했습니다. 깨졌거나 zip 이 아닌 압축(알집 등)입니다. 풀어서 안의 파일을 주세요.' % os.path.basename(path))
+    with z:
+        for info in z.infolist():
+            if info.is_dir():
+                continue
+            parts = [q for q in re.split(r'[\\/]', zip_name(info)) if q not in ('', '.', '..')]
+            if not parts or parts[-1].startswith(('.', '~$')) or '__MACOSX' in parts:
+                continue
+            out = os.path.join(dest, *[re.sub(r'[:*?"<>|]', ' ', q) for q in parts])
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with z.open(info) as src, open(out, 'wb') as dst:
+                shutil.copyfileobj(src, dst)
+            if out.lower().endswith(READABLE + ('.hwp',)):
+                got.append(out)
+            else:
+                print('  압축 안에 있지만 읽지 못하는 파일:', os.path.relpath(out, into))
+    print('압축 파일을 풀었습니다: %s (읽을 파일 %d개)' % (os.path.basename(path), len(got)))
+    return sorted(got)
+
+
 def cmd_init(a):
     inbound = [os.path.abspath(p) for p in a.inbound]
-    for i, p in enumerate(inbound):
+    for p in inbound:
         if not os.path.exists(p):
             die('받은 공문을 찾지 못했습니다: %s' % p)
-        if p.lower().endswith('.hwp'):
-            import hwp2hwpx, hwp5
-            try:
-                inbound[i] = p = hwp2hwpx.ensure_hwpx(p)
-            except hwp5.HwpError as e:
-                die('%s: %s' % (os.path.basename(p), e))
-        if not p.lower().endswith(('.hwpx', '.odt', '.xlsx', '.xls', '.pdf', '.docx', '.pptx')):
-            die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀), PDF·워드·파워포인트(읽기만) 파일만 읽을 수 있습니다. 예전 한글 파일(.hwp)은 주면 .hwpx 로 바꿔 씁니다.' % os.path.basename(p))
+        if not p.lower().endswith(READABLE + ('.hwp', '.zip')):
+            die('%s: HWPX(붙임), ODT(본문), XLSX(엑셀), PDF·워드·파워포인트(읽기만) 파일만 읽을 수 있습니다. 예전 한글 파일(.hwp)과 zip 압축은 주면 바꾸거나 풀어서 씁니다.' % os.path.basename(p))
     d = a.dir
     if not d:
         stem = NFC(os.path.splitext(os.path.basename(inbound[0]))[0])
@@ -238,6 +274,25 @@ def cmd_init(a):
     d = os.path.abspath(d)
     if os.path.exists(os.path.join(d, 'task.json')):
         die('이미 업무 폴더입니다: %s' % d)
+    first = inbound[0]                       # 업무 이름은 처음 받은 파일(압축이면 압축 파일) 이름에서
+    got = os.path.join(d, '받은공문')        # 바꾸거나 푼 파일은 업무 폴더 안에 둔다 (받은 파일 옆을 어지르지 않게)
+    flat = []
+    for p in inbound:
+        flat.extend(unzip_inbound(p, got) if p.lower().endswith('.zip') else [p])
+    inbound = []
+    for p in flat:
+        if p.lower().endswith('.hwp'):
+            import hwp2hwpx, hwp5
+            try:
+                p = hwp2hwpx.ensure_hwpx(p, into=os.path.dirname(p) if p.startswith(got) else got)
+            except hwp5.HwpError as e:
+                if p.startswith(got):        # 압축 안의 파일 하나를 못 바꾸면 알리고 넘어간다
+                    print('  %s: %s' % (os.path.basename(p), e))
+                    continue
+                die('%s: %s' % (os.path.basename(p), e))
+        inbound.append(p)
+    if not inbound:
+        die('읽을 수 있는 파일이 없습니다.')
     school = a.school
     if not school:
         cur = os.path.dirname(inbound[0])
@@ -254,7 +309,7 @@ def cmd_init(a):
         os.makedirs(os.path.join(d, sub), exist_ok=True)
     title = a.title
     if not title:                   # 공문 파일 이름에서 문서번호 머리를 뗀 것
-        title = NFC(os.path.splitext(os.path.basename(inbound[0]))[0])
+        title = NFC(os.path.splitext(os.path.basename(first))[0])
         title = re.sub(r'^\([^)]*\([^)]*\)[^)]*\)\s*', '', title)
         title = re.sub(r'^\[[^\]]*\]\s*|^(?:붙임|본문)\s*\d*\s*', '', title)[:40].strip() or NFC(os.path.basename(d))
     write_json(os.path.join(d, 'task.json'), {
@@ -285,6 +340,15 @@ def node_text(node):
     return ''
 
 
+def quote_times(quote):
+    """인용문에 적힌 시각들 (시, 분). 16:00, 16시, 16시 30분, 오후 4시 를 모두 읽는다."""
+    got = {(int(h), int(m)) for h, m in F.TIME_RE.findall(quote)}
+    for pm, h, m in re.findall(r'(오후\s*)?(?<!\d)(\d{1,2})\s*시(?!간|수|기|각)(?:\s*(\d{1,2})\s*분)?', quote):
+        h = int(h) + (12 if pm and int(h) < 12 else 0)
+        got.add((h, int(m or 0)))
+    return got
+
+
 def value_in_quote(value, quote):
     """인용한 원문에 값이 실제로 들어 있는지. 판단할 수 없으면 None."""
     if isinstance(value, (list, tuple)):
@@ -307,16 +371,17 @@ def value_in_quote(value, quote):
     if m:
         y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
         full = any((int(a), int(b), int(c)) == (y, mo, d) for a, b, c in F.DATE_RE.findall(quote))
-        short = any((int(a), int(b)) == (mo, d) for a, b in F.MD_RE.findall(quote))
+        short = any((int(a), int(b)) == (mo, d) for a, b in F.MD_RE.findall(quote)) \
+            or re.search(r'(?<![\d/])%d\s*/\s*%d(?![\d/])' % (mo, d), quote) is not None     # 4/19(월)
         korean = re.search(r'%d\s*월\s*%d\s*일' % (mo, d), quote) is not None
         yy = any((2000 + int(a), int(b), int(c)) == (y, mo, d)        # '26.11.20. 처럼 연도를 두 자리로 적은 경우
                  for a, b, c in re.findall(r"(?<!\d)['’‘`]?(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})(?!\d)", quote))
         ok = full or short or korean or yy
         if ok and m.group(4):
-            ok = any(int(hh) == int(m.group(4)) and mm == m.group(5) for hh, mm in F.TIME_RE.findall(quote))
+            ok = (int(m.group(4)), int(m.group(5))) in quote_times(quote)
         return ok
     if re.fullmatch(r'\d{1,2}:\d{2}', s):
-        return any('%02d:%s' % (int(hh), mm) == '%02d:%s' % tuple([int(s.split(':')[0]), s.split(':')[1]]) for hh, mm in F.TIME_RE.findall(quote))
+        return (int(s.split(':')[0]), int(s.split(':')[1])) in quote_times(quote)
     return True if H.squash(s) in H.squash(quote) else None      # 풀어 쓴 글은 자동으로 판단하지 않는다
 
 
@@ -559,7 +624,14 @@ def build_xlsx(task, name, spec, source, values, meta, report):
             if op.get('op') != 'set' or 'at' not in op or 'text' not in op:
                 die('ops/%s.json ops[%d]: 엑셀에는 {"op": "set", "at": "B3", "text": "..."} 와 {"op": "clear", "from": "A5", "to": "K24"} 만 쓸 수 있습니다.' % (name, i))
             v = op['text']
-            x.set(op['at'], fx.resolve(v) if isinstance(v, str) else v)
+            got = fx.resolve(v) if isinstance(v, str) else v
+            # 칸에 숫자 사실 하나만 들어가면 글자가 아니라 숫자로 쓴다 (그래야 양식의 SUM 이 센다)
+            m = re.fullmatch(r'\s*\{\{\s*([^|{}]+?)\s*(?:\|\s*(?:plain|num)\s*)?\}\}\s*', v) if isinstance(v, str) else None
+            if m:
+                num = values.get(m.group(1).strip())
+                if isinstance(num, (int, float)) and not isinstance(num, bool):
+                    got = num
+            x.set(op['at'], got)
         x.save(out)
     except (XlsxError, F.FactError, KeyError) as e:
         die('ops/%s.json: %s' % (name, e))
@@ -669,7 +741,13 @@ def cmd_build(a):
         report['used'] |= fx.used
         report['problems'] += ['out/%s.hwpx: %s' % (name, p) for p in lint_hwpx(out)]
         found = form.scan(out_doc)
-        left = ['%s(%s)' % (b['at'], (b['left'] or b['up'])[:14]) for b in found['blanks']]
+        left = ['%s(%s)' % (b['at'], (b['left'] or b['up'])[:14]) for b in found['blanks']
+                if b['kind'] != '예시 값' and not re.fullmatch(r'[○\s]*○○[○\s]*원?', b['text'])]   # ○○ 는 위의 "값을 모름"에 이미 나온다
+        samples = ['%s(%s: %s)' % (b['at'], (b['left'] or b['up'])[:14], b['text'][:20]) for b in found['blanks']
+                   if b['kind'] == '예시 값' and '○○' not in b['text']]
+        if samples:
+            report['notes'].append('out/%s.hwpx: 양식의 예시 값이 그대로 남은 칸 %d개 (채우거나 지울 것): %s'
+                                   % (name, len(samples), ', '.join(samples[:8]) + (' …' if len(samples) > 8 else '')))
         if left:
             shown = left if getattr(a, 'all', False) else left[:8]
             report['notes'].append('out/%s.hwpx: 아직 비어 있는 칸 %d개 (채울 칸인지 확인): %s%s'

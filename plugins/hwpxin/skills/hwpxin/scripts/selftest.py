@@ -883,6 +883,58 @@ def main():
         bo = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t> ○ </hp:t></hp:run></hp:p>')
         bo.set_text('기대효과 문장')
         expect(bo.text().strip().startswith('○'), '글머리표만 든 문단에 글을 넣어도 표가 남는다')
+        import form as FM
+        expect([FM.blank_kind(t) for t in ('OO 학교', '2026. 00. 00.(  ) 00:00', '약 00명', 'ZOOM 회의', '100명')]
+               == ['예시 값', '예시 값', '예시 값', None, None], '서식의 예시 값(OO 학교, 00:00, 약 00명)을 채울 칸으로 본다')
+        TQ = __import__('task')
+        expect(TQ.value_in_quote('2026-12-18T16:00', '12. 18.(금) 16시까지') and TQ.value_in_quote('14:30', '오후 2시 30분')
+               and TQ.value_in_quote('2027-04-19', '4/19(월)') and not TQ.value_in_quote('16:00', '16시간'),
+               '출처 대조가 16시, 오후 2시 30분, 4/19 를 읽는다')
+        import zipfile as ZF
+        zp = os.path.join(tmp, '붙임.zip')
+        with ZF.ZipFile(zp, 'w') as z:
+            class Cp949(ZF.ZipInfo):                     # 한국 윈도에서 묶은 압축처럼 이름을 cp949 로 적는다
+                def _encodeFilenameFlags(self):
+                    return self.filename.encode('cp949'), self.flag_bits
+            zi = Cp949('서식/신청서.hwpx')
+            z.writestr(zi, open(SAMPLE, 'rb').read())
+        zsrc = os.path.join(tmp, 'zsrc')
+        os.makedirs(zsrc)
+        shutil.copy(zp, zsrc)
+        run(os.path.join(HERE, 'task.py'), 'init', '--inbound', os.path.join(zsrc, '붙임.zip'), '--dir', os.path.join(tmp, 'zjob'))
+        zin = json.load(open(os.path.join(tmp, 'zjob', 'task.json'), encoding='utf-8'))['inbound']
+        expect(len(zin) == 1 and zin[0].endswith(os.path.join('받은공문', '붙임', '서식', '신청서.hwpx')) and os.listdir(zsrc) == ['붙임.zip'],
+               '받은 압축 파일은 업무 폴더 안에 풀고 (한글 이름 그대로), 받은 파일 옆에는 아무것도 만들지 않는다')
+        xp = os.path.join(tmp, '서식.xlsx')            # 가장 작은 엑셀 서식: 이름표, 빈 칸 둘, 합계 수식
+        with ZF.ZipFile(xp, 'w') as z:
+            z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+                       '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
+            z.writestr('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+            z.writestr('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="제출" sheetId="1" r:id="rId1"/></sheets></workbook>')
+            z.writestr('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+            z.writestr('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+                       '<row r="1"><c r="A1" t="inlineStr"><is><t>학교명</t></is></c><c r="B1"/><c r="C1"/><c r="D1"><f>SUM(B2:C2)</f><v>0</v></c></row>'
+                       '<row r="2"><c r="A2" t="inlineStr"><is><t>인원</t></is></c><c r="B2"/><c r="C2"/></row></sheetData></worksheet>')
+        xj = os.path.join(tmp, 'xjob')
+        run(os.path.join(HERE, 'task.py'), 'init', '--inbound', xp, '--dir', xj)
+        dump(os.path.join(xj, 'facts.json'), {'facts': {'남': {'value': 52, 'source': 'user'}, '여': {'value': 58, 'source': 'user'},
+                                                        '이름': {'value': '가람초등학교', 'source': 'user'}}})
+        dump(os.path.join(xj, 'ops', '제출.json'), {'source': 'inbound:0', 'ops': [
+            {'op': 'set', 'at': 'B1', 'text': '{{이름}}'}, {'op': 'set', 'at': 'B2', 'text': '{{남}}'}, {'op': 'set', 'at': 'C2', 'text': '{{여|num}}'}]})
+        run(os.path.join(HERE, 'task.py'), 'build', xj)
+        with ZF.ZipFile(os.path.join(xj, 'out', '제출.xlsx')) as z:
+            sx, wx = z.read('xl/worksheets/sheet1.xml').decode('utf-8'), z.read('xl/workbook.xml').decode('utf-8')
+        expect(re.search(r'r="B2"[^>]*>\s*<v>52</v>', sx) and re.search(r'r="C2"[^>]*>\s*<v>58</v>', sx) and 'inlineStr"><is><t>가람초등학교' in sx,
+               '엑셀 칸에 숫자 사실 하나만 넣으면 글자가 아니라 숫자로 쓴다 (양식의 SUM 이 세도록)')
+        expect('fullCalcOnLoad="1"' in wx and wx.index('</sheets>') < wx.index('calcPr'), '엑셀을 열 때 수식을 다시 계산하게 한다')
+        cn = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>⑦</hp:t></hp:run></hp:p>')
+        cn.set_text('⑧')
+        expect(cn.text().strip() == '⑧', '동그라미 번호만 든 칸을 다른 번호로 바꾸면 옛 번호가 남지 않는다 (⑦ ⑧ 이 되지 않게)')
         gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
         mq = gdoc3.find(gaddr)
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())

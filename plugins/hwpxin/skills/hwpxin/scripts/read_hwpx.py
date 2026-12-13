@@ -223,12 +223,17 @@ def main():
         a.hwpx = paths[a.doc] if os.path.isabs(paths[a.doc]) else os.path.join(a.task, paths[a.doc])
     if not a.hwpx:
         ap.error('읽을 파일을 주거나 --task 업무폴더 를 주세요.')
+    if a.full and a.width == 60:
+        a.width = 0                        # 전부 보라고 했으면 긴 문단도 자르지 않는다
     if a.hwpx.lower().endswith('.hwp') or (a.diff or '').lower().endswith('.hwp'):
         import hwp2hwpx, hwp5
         try:
-            a.hwpx = hwp2hwpx.ensure_hwpx(a.hwpx)
+            import tempfile
+            tmp = tempfile.mkdtemp(prefix='hwpxin-read-')       # 읽기만 하므로 받은 파일 옆에 아무것도 남기지 않는다
+            quiet = lambda *_: None
+            a.hwpx = hwp2hwpx.ensure_hwpx(a.hwpx, say=quiet, into=tmp)
             if a.diff:
-                a.diff = hwp2hwpx.ensure_hwpx(a.diff)
+                a.diff = hwp2hwpx.ensure_hwpx(a.diff, say=quiet, into=tmp)
         except hwp5.HwpError as e:
             raise SystemExit('%s' % e)
     if a.hwpx.lower().endswith(('.odt', '.xlsx', '.xls', '.pdf', '.docx', '.pptx')):

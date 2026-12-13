@@ -163,6 +163,17 @@ class Xlsx:
         self.files['[Content_Types].xml'] = re.sub(r'<Override[^>]*calcChain[^>]*/>', '', ct).encode('utf-8')
         rels = self.files['xl/_rels/workbook.xml.rels'].decode('utf-8')
         self.files['xl/_rels/workbook.xml.rels'] = re.sub(r'<Relationship[^>]*calcChain[^>]*/>', '', rels).encode('utf-8')
+        # 저장된 수식 결과(예: SUM 의 0)를 믿지 말고 열 때 다시 계산하라고 적는다
+        wb = self.files['xl/workbook.xml'].decode('utf-8')
+        m = re.search(r'<(\w+:)?calcPr\b([^>]*?)(/?)>', wb)
+        if m and 'fullCalcOnLoad' not in m.group(2):
+            wb = wb[:m.start()] + '<%scalcPr%s fullCalcOnLoad="1"%s>' % (m.group(1) or '', m.group(2), m.group(3)) + wb[m.end():]
+        elif not m:
+            # 순서를 지켜 definedNames(없으면 sheets) 바로 뒤에 넣는다
+            pm = re.search(r'</(\w+:)?definedNames>', wb) or re.search(r'</(\w+:)?sheets>', wb)
+            if pm:
+                wb = wb[:pm.end()] + '<%scalcPr fullCalcOnLoad="1"/>' % (pm.group(1) or '') + wb[pm.end():]
+        self.files['xl/workbook.xml'] = wb.encode('utf-8')
         with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
             for n in self.order:
                 if n in self.files:

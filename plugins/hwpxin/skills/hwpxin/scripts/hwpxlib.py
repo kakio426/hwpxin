@@ -28,6 +28,13 @@ TEXT_OR_BOX = re.compile(r'<hp:t>(.*?)</hp:t>|<hp:(?:checkBtn|radioBtn)\b([^>]*)
 LINESEG_RE = re.compile(r'<hp:linesegarray>.*?</hp:linesegarray>', re.S)
 CONTAINER_RE = re.compile(r'<hp:(tbl|subList)[\s>]')
 WORD = re.compile(r'[0-9A-Za-z가-힣]')
+ENCLOSED = re.compile('[\u2460-\u24ff\u2776-\u2793\u3251-\u325f\u3280-\u32bf]')
+
+
+def _numbered(t):
+    """글자가 동그라미·괄호 번호(①, ⑴, ㉑)로 시작하는지."""
+    t = str(t).lstrip()
+    return bool(t) and bool(ENCLOSED.match(t[0]))
 SECTION_NAME = re.compile(r'Contents/section(\d+)\.xml$')
 
 
@@ -413,7 +420,9 @@ class Para(Node):
         if mark and str(text).lstrip().startswith(mark):
             text = str(text).lstrip()[len(mark):].lstrip()
         own = sl[d][1] if 0 <= d < len(sl) else ''
-        if own.strip() and not WORD.search(own) and str(text).strip() and not str(text).lstrip().startswith(own.strip()):
+        if own.strip() and not WORD.search(own) and str(text).strip() and not str(text).lstrip().startswith(own.strip()) \
+                and not (_numbered(own) and _numbered(str(text))):
+            # 동그라미 번호(⑦)만 든 칸을 다른 번호(⑧)로 바꾸면 옛 번호를 남기지 않는다
             # 글머리표(" ○ ")만 든 문단이면 표를 남기고 그 뒤에 글을 잇는다 (표가 사라지지 않게)
             text = own.rstrip() + ' ' + str(text).lstrip()
         mapping[d] = text

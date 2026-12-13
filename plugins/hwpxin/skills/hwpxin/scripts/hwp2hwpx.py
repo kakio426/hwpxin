@@ -869,12 +869,15 @@ def is_hwp(path):
         return False
 
 
-def ensure_hwpx(path, say=print):
-    """.hwp 면 옆에 같은 이름의 .hwpx 로 바꿔 두고 그 경로를 낸다. 같은 이름의 .hwpx 가 이미 있으면 그것을 쓴다.
-    .hwp 가 아니면 받은 경로를 그대로 낸다."""
+def ensure_hwpx(path, say=print, into=None):
+    """.hwp 면 같은 이름의 .hwpx 로 바꿔 두고 그 경로를 낸다 (into 폴더를 주면 그 안에, 없으면 원본 옆에).
+    같은 이름의 .hwpx 가 이미 있으면 그것을 쓴다. .hwp 가 아니면 받은 경로를 그대로 낸다."""
     if not is_hwp(path):
         return path
     dst = os.path.splitext(path)[0] + '.hwpx'
+    if into:
+        os.makedirs(into, exist_ok=True)
+        dst = os.path.join(into, os.path.basename(dst))
     if os.path.exists(dst):
         say('같은 이름의 .hwpx 가 이미 있어 그 파일을 씁니다: %s' % dst)
         return dst

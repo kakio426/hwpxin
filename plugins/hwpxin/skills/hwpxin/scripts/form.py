@@ -19,6 +19,7 @@ BOXES = '□☐▢'
 CHECKED = '■☑▣☒'
 FRAME = re.compile(r'[○◯〇0\.\-~()（）\[\]년월일시분초:/인서명원명개회교건점%·,_＿]*')
 TOTAL = re.compile(r'^(?:합계|총계|총합계|소계|계|누계|총액|합)$')
+SAMPLE = re.compile(r'(?<![A-Za-z])[OＯ○◯〇]{2,}(?![A-Za-z])|(?<![\d.,])00(?![\d.,]*\d[1-9])(?=\D|$)|홍길동|김철수|이영희')
 NUM = re.compile(r'^[\(\[△▲\-−+]?\s*\d[\d,]*(?:\.\d+)?\s*[\)\]]?\s*(?:원|천원|만원|명|개|회|건|점|교|시간|학급|%)?$')
 
 
@@ -43,6 +44,8 @@ def blank_kind(text):
         return None
     if FRAME.fullmatch(s) and not re.fullmatch(r'[\d,.]+', s):
         return '틀만 있음'
+    if len(s) <= 40 and SAMPLE.search(' '.join(str(text).split())):
+        return '예시 값'                   # "OOO", "OO 학교", "2026. 00. 00.(  ) 00:00", "약 00명", "홍길동"
     return None
 
 
