@@ -847,6 +847,11 @@ def main():
         import zipfile
         expect(b'<hp:ctrl/>' not in zipfile.ZipFile(bpath).read('Contents/section0.xml'),
                '속이 빈 <hp:ctrl/> 는 저장할 때 뺀다 (한글이 열다가 꺼지지 않게)')
+        pt_ = RS.Painter.__new__(RS.Painter); pt_.profile = type('P', (), {'width': 48000})()
+        wide = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>(장소 및 시간)</hp:t><hp:tbl><hp:sz width="44780"/><hp:pos treatAsChar="1"/><hp:tr><hp:tc><hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>a</hp:t></hp:run></hp:p></hp:subList></hp:tc></hp:tr></hp:tbl></hp:run></hp:p>')
+        narrow = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>표</hp:t><hp:tbl><hp:sz width="9000"/><hp:pos treatAsChar="1"/><hp:tr><hp:tc><hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>a</hp:t></hp:run></hp:p></hp:subList></hp:tc></hp:tr></hp:tbl></hp:run></hp:p>')
+        expect(pt_.wide_inline(wide) and not pt_.wide_inline(narrow),
+               '글 뒤에 글자처럼 놓인 넓은 표를 알아본다 (양쪽 맞춤으로 글자 사이가 벌어지지 않게 왼쪽 맞춤)')
         prof = RS.Profile(H.Document(SAMPLE))
         key = lambda c: (c['border'], c['para'], c['style'], c['char'])
         fc, cc = prof.cells.get('first'), prof.cells.get('cell')

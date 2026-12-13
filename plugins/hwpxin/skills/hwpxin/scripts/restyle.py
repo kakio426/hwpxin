@@ -776,6 +776,7 @@ class Painter:
         self.notes = []
         self.blanked = []
         self.count = collections.Counter()
+        self.sizes = collections.Counter()      # (대상 본문 글자 크기, 입힌 크기) → 글자 수
 
     def text_spec(self, role):
         """글 문단에 쓸 견본 모양. 맞춘 단계가 꾸민 제목으로만 있으면 같은 무리의 가까운 글 모양으로."""
@@ -889,6 +890,10 @@ class Painter:
                                   and mine['align'] != base['align']) else None
         if cell is not None and mine['align'] != base['align']:
             align = mine['align']                     # 표 칸은 대상의 정렬을 그대로 둔다 (숫자 오른쪽 맞춤 등)
+        if q.text().strip() and (align or base['align']) in ('JUSTIFY', 'DISTRIBUTE') and self.wide_inline(q):
+            # 글 뒤에 글자처럼 놓인 넓은 표·그림이 오면 한글은 그 앞에서 줄을 넘기고, 양쪽 맞춤이면
+            # 넘긴 줄의 글자 사이를 크게 벌린다 ("(장소     및     시간)"). 이런 문단만 왼쪽 맞춤으로 둔다.
+            align = 'LEFT'
         # 자동 번호: 대상에서 번호가 보이던 문단만 번호를 둔다. 서식을 입히면서 번호가 새로 생기거나
         # 두 번 찍히면 글이 바뀐 것과 같다.
         NONE = '<hh:heading type="NONE" idRef="0" level="0"/>'
@@ -906,10 +911,22 @@ class Painter:
                                  keep_next=cell is None and role in HEAD_ROLES and bool(q.text().strip()))
         q.open = H.set_attr(q.open, 'hp:p', 'paraPrIDRef', para)
         q.open = H.set_attr(q.open, 'hp:p', 'styleIDRef', spec['style'])
+        if role == 'body' and cell is None and dom_char(q):
+            self.sizes[(self.defs.char(dom_char(q))['size'], self.defs.char(spec['char'])['size'])] += len(q.text().strip())
         self.paint_runs(q, spec['char'])
         if lead is not None and q.text().strip():
             self.set_lead(q, lead)
         self.count[role if cell is None else 'cell'] += 1
+
+    def wide_inline(self, q):
+        """문단 안에 글 너비의 40% 가 넘는, 글자처럼 놓인 표·그림이 있는가."""
+        sw = getattr(self, 'cur_width', None) or self.profile.width
+        if not sw:
+            return False
+        for m in re.finditer(r'<hp:(?:tbl|pic|container)\b.*?<hp:sz\b[^>]*\bwidth="(\d+)".*?<hp:pos\b[^>]*treatAsChar="1"', q.own() + ''.join(t.prefix for t in q.tables), re.S):
+            if int(m.group(1)) > 0.4 * sw:
+                return True
+        return False
 
     def scale_table(self, t, tgt_width):
         """대상에서 글 너비에 대해 차지하던 비율대로, 견본의 글 너비에 맞춘다."""
@@ -1210,6 +1227,12 @@ class Painter:
             out.append('- 표 %d개의 너비를 견본의 글 너비에 맞춰 줄이거나 늘였습니다.' % c['scaled'])
         if c['shortened']:
             out.append('- 견본 쪽보다 높아 다음 쪽으로 밀릴 한 줄짜리 표(표지 같은 것) %d개의 높이를 쪽에 맞게 줄였습니다.' % c['shortened'])
+        if self.sizes:
+            (old, new), _ = self.sizes.most_common(1)[0]
+            if old and new and new >= old * 1.15:
+                out.append('- 본문 글자가 대상보다 큽니다 (%gpt → %gpt). 견본 서식대로라 쪽 수가 늘 수 있고, 글자처럼 놓인 큰 표 앞에는 빈 곳이 생길 수 있습니다.' % (old, new))
+            elif old and new and new <= old * 0.87:
+                out.append('- 본문 글자가 대상보다 작습니다 (%gpt → %gpt). 쪽 수가 줄 수 있습니다.' % (old, new))
         if c['kept_table']:
             out.append('- 손대지 않은 표: %d개' % c['kept_table'])
         if c['header']:
