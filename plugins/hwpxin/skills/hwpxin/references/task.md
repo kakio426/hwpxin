@@ -47,7 +47,7 @@ _대응_이름/
 | 키 | 뜻 |
 |---|---|
 | `value` | 값. 모르면 `null` |
-| `source` | `{"doc", "at", "quote"}` 또는 `"user"` |
+| `source` | `{"doc", "at", "quote"}`, `"user"`, 또는 계산 `{"calc": "sum"·"diff"·"product", "of": [사실 이름…]}` (값을 비우면 계산해 넣고, 적으면 대조한다) |
 | `kind` | `deadline`(기한. 남은 날수를 알려 줌) |
 | `note` | 메모. `sync` 가 되받은 값에는 어디서 고쳐졌는지 적힌다 |
 

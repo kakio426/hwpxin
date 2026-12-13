@@ -910,6 +910,14 @@ def main():
         TK = __import__('task')
         expect(TK.PAGE_LIMIT.search('ㅇ 보고서 분량은 2쪽(표지 제외) 이내로 작성') and TK.PAGE_LIMIT.search('※ 본문 3쪽 초과 금지')
                and not TK.PAGE_LIMIT.search('2쪽 참고'), '양식의 분량 제한 글귀를 알아본다')
+        cv = {'가': 1920000, '나': 640000, '배정': 3000000, '집행': None, '합': None, '잔액': None}
+        cm = {'합': {'source': {'calc': 'sum', 'of': ['가', '나']}}, '잔액': {'source': {'calc': 'diff', 'of': ['배정', '합']}},
+              '집행': {'source': {'calc': 'sum', 'of': ['가', '없는값']}}}
+        TK.fill_calcs(cv, cm)
+        expect(cv['합'] == 2560000 and cv['잔액'] == 440000, '계산 출처: 비워 둔 합계와 잔액을 차례로 계산해 넣는다')
+        expect(TK.check_calc('합', 2500000, cm['합']['source'], cv, cm) and not TK.check_calc('합', 2560000, cm['합']['source'], cv, cm),
+               '계산 출처: 적힌 값이 계산과 다르면 알린다')
+        expect('없습니다' in (TK.check_calc('집행', None, cm['집행']['source'], cv, cm) or ''), '계산 출처: 없는 사실을 쓰면 알린다')
         prof = RS.Profile(H.Document(SAMPLE))
         key = lambda c: (c['border'], c['para'], c['style'], c['char'])
         fc, cc = prof.cells.get('first'), prof.cells.get('cell')

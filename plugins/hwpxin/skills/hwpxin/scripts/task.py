@@ -193,6 +193,7 @@ class Task:
         school = read_json(sp, {}) if sp else {}
         own = read_json(self.facts_path, {'facts': {}})
         values, meta = F.load_facts(school, own)
+        fill_calcs(values, meta)
         school_keys = set((school.get('facts', school) or {}).keys()) - set((own.get('facts', own) or {}).keys())
         return values, meta, school_keys
 
@@ -319,6 +320,60 @@ def value_in_quote(value, quote):
     return True if H.squash(s) in H.squash(quote) else None      # 풀어 쓴 글은 자동으로 판단하지 않는다
 
 
+CALCS = {'sum': '더하면', 'diff': '첫째에서 나머지를 빼면', 'product': '곱하면'}
+
+
+def check_calc(k, v, src, values, meta):
+    """계산한 값의 출처 {"calc": "sum"|"diff"|"product", "of": [사실 이름…]} 를 대조한다. 문제가 있으면 그 글을 돌려준다."""
+    how, names = src.get('calc'), src.get('of') or []
+    if how not in CALCS or not isinstance(names, list) or len(names) < 2:
+        return '사실 "%s": 계산 출처는 {"calc": "sum", "of": ["사실1", "사실2"]} 꼴입니다 (calc 는 sum, diff, product 중 하나, of 는 두 개 이상).' % k
+    missing = [n for n in names if n not in values]
+    if missing:
+        return '사실 "%s": 계산에 쓴 사실 %s 이 사실 파일에 없습니다.' % (k, ', '.join(missing))
+    if any(n == k for n in names):
+        return '사실 "%s": 자기 자신으로 계산할 수 없습니다.' % k
+    nums = [values[n] for n in names]
+    if any(x in (None, '') for x in nums):
+        if v not in (None, ''):
+            return '사실 "%s": 계산에 쓴 사실 가운데 값이 없는 것이 있는데 값이 적혀 있습니다 (%s).' % (
+                k, ', '.join(n for n in names if values[n] in (None, '')))
+        return None
+    try:
+        nums = [int(str(x).replace(',', '')) for x in nums]
+    except ValueError:
+        return '사실 "%s": 계산에 쓴 사실의 값이 수가 아닙니다.' % k
+    want = sum(nums) if how == 'sum' else (nums[0] - sum(nums[1:]) if how == 'diff' else __import__('functools').reduce(lambda a, b: a * b, nums))
+    try:
+        got = int(str(v).replace(',', '')) if v not in (None, '') else None
+    except ValueError:
+        got = None
+    if got != want:
+        return '사실 "%s": %s 을(를) %s %s 인데 값이 %s 입니다 (값을 비워 두면 계산해 넣습니다).' % (
+            k, ', '.join(names), CALCS[how], format(want, ','), format(got, ',') if got is not None else show(v))
+    return None
+
+
+def fill_calcs(values, meta):
+    """값을 비워 둔 계산 사실을 채운다 (사실끼리 이어진 계산도 차례로)."""
+    for _ in range(5):
+        changed = False
+        for k, m in meta.items():
+            src = (m or {}).get('source')
+            if isinstance(src, dict) and 'calc' in src and values.get(k) in (None, ''):
+                names = src.get('of') or []
+                try:
+                    nums = [int(str(values[n]).replace(',', '')) for n in names]
+                except (KeyError, ValueError, TypeError):
+                    continue
+                how = src.get('calc')
+                values[k] = sum(nums) if how == 'sum' else (nums[0] - sum(nums[1:]) if how == 'diff' else __import__('functools').reduce(lambda a, b: a * b, nums))
+                changed = True
+        if not changed:
+            break
+    return values
+
+
 def check(task):
     problems, notes = [], []
     values, meta, school_keys = task.load_facts()
@@ -337,9 +392,16 @@ def check(task):
             if isinstance(orig, dict) and orig.get('value') not in (None, '', v):
                 notes.append('사실 "%s": 공문에는 %s 인데 사용자가 한글에서 %s 로 고쳤습니다 (의도한 것인지 확인).' % (k, show(orig.get('value')), show(v)))
             continue                    # "user" 등: 문서에서 온 값이 아님
+        if 'calc' in src:
+            msg = check_calc(k, v, src, values, meta)
+            if msg:
+                problems.append(msg)
+            else:
+                cited += 1
+            continue
         quote, at = src.get('quote', ''), src.get('at')
         if not at or not quote:
-            problems.append('사실 "%s": source 에 at 과 quote 가 모두 있어야 합니다.' % k)
+            problems.append('사실 "%s": source 에 at 과 quote 가 모두 있어야 합니다 (여러 사실을 더하거나 뺀 값이면 {"calc": "sum", "of": [사실 이름…]}).' % k)
             continue
         try:
             node = task.inbound(int(src.get('doc', 0))).find(at)
