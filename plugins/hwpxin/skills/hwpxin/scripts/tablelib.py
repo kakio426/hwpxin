@@ -1173,6 +1173,39 @@ def shade_paras(doc, paras, color):
     return n
 
 
+def shade_text(doc, paras, find, color):
+    """문단에서 find 글자에만 배경색을 칠한다. 글자 칸을 그 글자 앞·뒤로 나눈다.
+    글자가 여러 칸에 걸치거나 칸 안에 다른 표시가 섞여 나눌 수 없으면 그 칸 전체를 칠한다. 칠한 곳 수."""
+    cache, n = {}, 0
+    def shaded(old):
+        if old not in cache:
+            cache[old] = char_with_shade(doc, old, color)
+        return cache[old]
+    key = H.esc(find)
+    run = re.compile(r'(<hp:run\b[^>]*\bcharPrIDRef=")(\d+)("[^>]*>)<hp:t>([^<]*)</hp:t></hp:run>')
+    def split(m):
+        nonlocal n
+        head, cp, tail, text = m.groups()
+        if key not in text:
+            return m.group(0)
+        out = []
+        for i, piece in enumerate(text.split(key)):
+            if i:
+                out.append('%s%s%s<hp:t>%s</hp:t></hp:run>' % (head, shaded(cp), tail, key))
+                n += 1
+            if piece:
+                out.append('%s%s%s<hp:t>%s</hp:t></hp:run>' % (head, cp, tail, piece))
+        return ''.join(out)
+    for p in paras:
+        before = list(p.parts)
+        p.parts = [run.sub(split, x) if isinstance(x, str) else x for x in p.parts]
+        if p.parts != before:
+            p.touched = True
+        elif re.sub(r'\s+', '', find) in re.sub(r'\s+', '', p.text()):
+            n += shade_paras(doc, [p], color)          # 나눌 수 없는 모양이면 문단째
+    return n
+
+
 def align_cells(doc, cells, horizontal=None, vertical=None):
     n = 0
     for c in cells:

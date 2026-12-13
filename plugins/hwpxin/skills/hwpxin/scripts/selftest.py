@@ -723,7 +723,9 @@ def main():
         shade = lambda p_: {re.search(r'shadeColor="([^"]*)"', re.search(r'<hh:charPr id="%s"[^>]*>' % c, hd).group(0)).group(1)
                             for c in re.findall(r'charPrIDRef="(\d+)"', p_.own())}
         tops = [q_ for p_ in md.sections[0].paras for q_ in H.walk_paras(p_) if '목적' in q_.text() and re.search(r'<hp:t>[^<]*목', q_.own())]
-        expect(tops and all(shade(p_) == {'#FFFF00'} for p_ in tops), '찾은 글자가 든 문단을 노랗게 칠한다')
+        hit = lambda p_: {re.search(r'shadeColor="([^"]*)"', re.search(r'<hh:charPr id="%s"[^>]*>' % c, hd).group(0)).group(1)
+                          for c, t in re.findall(r'charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', p_.own()) if t == '목적'}
+        expect(tops and all(hit(p_) == {'#FFFF00'} for p_ in tops), '찾은 글자를 노랗게 칠한다')
         expect(texts(marked) == texts(SAMPLE), '칠해도 글자는 그대로다')
         expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', marked, ok=(0, 1)), '칠한 문서가 구조 검사를 통과한다')
         print('23. 서식 바로잡기')
@@ -852,6 +854,40 @@ def main():
         narrow = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>표</hp:t><hp:tbl><hp:sz width="9000"/><hp:pos treatAsChar="1"/><hp:tr><hp:tc><hp:subList><hp:p paraPrIDRef="0"><hp:run charPrIDRef="0"><hp:t>a</hp:t></hp:run></hp:p></hp:subList></hp:tc></hp:tr></hp:tbl></hp:run></hp:p>')
         expect(pt_.wide_inline(wide) and not pt_.wide_inline(narrow),
                '글 뒤에 글자처럼 놓인 넓은 표를 알아본다 (양쪽 맞춤으로 글자 사이가 벌어지지 않게 왼쪽 맞춤)')
+        bp_ = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>- </hp:t></hp:run><hp:run charPrIDRef="2"><hp:t>00구입 0000원</hp:t></hp:run></hp:p>')
+        bp_.set_text('- 코딩 교구 구입')
+        expect(bp_.text().count('-') == 1, '양식에 남긴 글머리표와 같은 표로 시작하는 글은 표를 한 번만 찍는다 ("- - 구입" 이 되지 않게)')
+        import edit_hwpx as EH, facts as FA
+        gd = H.Document(SAMPLE)
+        ghd = gd.files['Contents/header.xml'].decode('utf-8')
+        gp = next(p_ for p_ in gd.sections[0].paras if len(p_.text().strip()) > 10 and not p_.tables)
+        gid = re.search(r'charPrIDRef="(\d+)"', gp.own()).group(1)
+        src_cp = re.search(r'<hh:charPr\b[^>]*?\sid="%s"[^>]*>.*?</hh:charPr>' % gid, ghd, re.S).group(0)
+        nid = str(max(int(x) for x in re.findall(r'<hh:charPr\b[^>]*?\sid="(\d+)"', ghd)) + 1)
+        blue = re.sub(r'\sid="\d+"', ' id="%s"' % nid, src_cp, 1)
+        blue = re.sub(r'textColor="[^"]*"', 'textColor="#0000FF"', blue) if 'textColor=' in blue else blue.replace('<hh:charPr ', '<hh:charPr textColor="#0000FF" ', 1)
+        ghd = ghd.replace(src_cp, src_cp + blue, 1)
+        ghd = re.sub(r'(<hh:charProperties\b[^>]*itemCnt=")(\d+)', lambda m: m.group(1) + str(int(m.group(2)) + 1), ghd)
+        gd.files['Contents/header.xml'] = ghd.encode('utf-8')
+        gi = gd.sections[0].paras.index(gp)
+        gd.sections[0].paras.insert(gi + 1, H.Para('<hp:p paraPrIDRef="%s" styleIDRef="0"><hp:run charPrIDRef="%s"><hp:t>※ 이곳에 성과를 작성</hp:t></hp:run></hp:p>' % (H.attr(gp.open, 'paraPrIDRef'), nid)))
+        gd.sections[0].touched = True
+        gpath = os.path.join(tmp, 'guide.hwpx'); gd.save(gpath)
+        gaddr = 'p%d' % (gi + 1)
+        gdoc, _ = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '○ 소양교육 6차시 운영'}], FA.Facts({}, {}))
+        gq = gdoc.find(gaddr)
+        expect(nid not in gq.own() and '소양교육' in gq.text(), '본문의 청색 안내 문구 줄에 쓴 글은 보통 글자 모양으로 넣는다 (채운 글이 파랗게 나오지 않게)')
+        gdoc2, _ = EH.apply_ops(gpath, [{'op': 'clone', 'at': gaddr, 'runs': {'0': '○ 우수사항 한 줄'}}], FA.Facts({}, {}))
+        expect(not any(nid in q.own() for q in gdoc2.sections[0].paras if '우수사항' in q.text()),
+               '복제하며 runs 로 넣은 글도 청색 안내 문구 모양을 물려받지 않는다')
+        bo = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t> ○ </hp:t></hp:run></hp:p>')
+        bo.set_text('기대효과 문장')
+        expect(bo.text().strip().startswith('○'), '글머리표만 든 문단에 글을 넣어도 표가 남는다')
+        gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
+        mq = gdoc3.find(gaddr)
+        runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())
+        expect(any(t == '○○' for _, t in runs3) and len(set(c for c, _ in runs3)) >= 2,
+               '형광펜(find)은 찾은 글자에만 칠한다 (줄 전체가 노랗게 되지 않게)')
         prof = RS.Profile(H.Document(SAMPLE))
         key = lambda c: (c['border'], c['para'], c['style'], c['char'])
         fc, cc = prof.cells.get('first'), prof.cells.get('cell')

@@ -398,7 +398,18 @@ class Para(Node):
         self._ensure_slot()
         sl = self.slots()
         d = self.dominant()
+        if text == '' or text is None:
+            self.set_runs({i: '' for i in range(len(sl))})    # 통째로 비우면 글머리표도 지운다 (빈 칸에 "- " 만 남지 않게)
+            return
         mapping = {i: '' for i, (_, t) in enumerate(sl) if WORD.search(t)}
+        # 남겨 두는 글머리표("- ", "○ ")와 같은 표를 새 글자도 앞에 달고 있으면 한 번만 찍히게 뗀다 ("- - 구입" 이 되지 않게)
+        mark = ''.join(t for i, (_, t) in enumerate(sl) if i < d and i not in mapping).strip()
+        if mark and str(text).lstrip().startswith(mark):
+            text = str(text).lstrip()[len(mark):].lstrip()
+        own = sl[d][1] if 0 <= d < len(sl) else ''
+        if own.strip() and not WORD.search(own) and str(text).strip() and not str(text).lstrip().startswith(own.strip()):
+            # 글머리표(" ○ ")만 든 문단이면 표를 남기고 그 뒤에 글을 잇는다 (표가 사라지지 않게)
+            text = own.rstrip() + ' ' + str(text).lstrip()
         mapping[d] = text
         self.set_runs(mapping)
 

@@ -54,10 +54,14 @@ class Editor:
                 raise H.EditError('%s: cells 는 표의 행에 씁니다. 문단에는 text 나 runs 를 씁니다.' % where)
             if 'runs' in op:
                 node.set_runs({int(k): self.val(v) for k, v in op['runs'].items()})
+                if not op.get('keep_style') and any(str(self.val(v) or '').strip() for v in op['runs'].values()):
+                    self.unguide_para(node)
             if 'text' in op:
                 if 'runs' in op:
                     raise H.EditError('%s: text 와 runs 는 함께 쓸 수 없습니다.' % where)
                 node.set_text(self.val(op['text']))
+                if not op.get('keep_style') and str(self.val(op['text']) or '').strip():
+                    self.unguide_para(node)
         elif isinstance(node, H.ParaHolder):
             if 'text' not in op:
                 raise H.EditError('%s: 칸에는 text 를 씁니다. 칸 안의 특정 문단은 주소 끝에 .p0 을 붙여 가리킵니다.' % where)
@@ -116,6 +120,34 @@ class Editor:
             p.parts = [re.sub(r'(<hp:run charPrIDRef=")(\d+)(")', lambda m: m.group(1) + plain + m.group(3), part)
                        if isinstance(part, str) else part for part in p.parts]
         self.restyled.append(cell.addr)
+
+    def unguide_para(self, para):
+        """본문 문단이 안내 문구(청색·기울임) 모양뿐이었으면, 문서 본문에서 크기가 가장 가까운 보통 글자 모양으로 바꾼다.
+        양식의 빈 줄은 안내 문구 모양으로 남아 있는 일이 많아, 그대로 쓰면 채운 글이 파랗게 나온다."""
+        guide = self.guide_styles()
+        parts = [x for x in para.parts if isinstance(x, str)]
+        ids = set(i for x in parts for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', x))
+        if not guide or not ids or not ids <= guide:
+            return
+        header = self.doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
+        height = {m.group(1): int(m.group(2)) for m in re.finditer(r'<hh:charPr\b[^>]*?\sid="(\d+)"[^>]*?\sheight="(\d+)"', header)}
+        if not height:
+            height = {m.group(2): int(m.group(1)) for m in re.finditer(r'<hh:charPr\b[^>]*?\sheight="(\d+)"[^>]*?\sid="(\d+)"', header)}
+        used = collections.Counter()
+        for sec in self.doc.sections:
+            for p in sec.paras:
+                if p.text().strip():
+                    for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', p.own()):
+                        if i not in guide:
+                            used[i] += len(p.text())
+        if not used:
+            return
+        # 안내 문구의 크기는 안내용이라(작게 쓰거나 빈 줄에 아무렇게나 남는다) 본문에서 가장 많이 쓴 크기를 따른다
+        want = height.get(used.most_common(1)[0][0], 1000)
+        plain = min(used, key=lambda i: (abs(height.get(i, 1000) - want), -used[i]))
+        para.parts = [re.sub(r'(<hp:run charPrIDRef=")(\d+)(")', lambda m: m.group(1) + plain + m.group(3), x)
+                      if isinstance(x, str) else x for x in para.parts]
+        self.restyled.append(para.addr or '문단')
 
     def plain_style(self, cell, guide):
         """같은 표에서 값이 들어갈 칸이 쓰는 보통 글자 모양: 빈 칸들의 것을 먼저 보고, 없으면 표에서 가장 흔한 것."""
@@ -752,7 +784,12 @@ class Editor:
             key = re.sub(r'\s+', '', find)
             paras = [p for p in paras if key in re.sub(r'\s+', '', p.text())]
             if not paras:
+                if getattr(self.facts, 'mark', False):
+                    return          # 기록용으로 값 자리를 ⟦이름⟧ 으로 둔 판에서는 ○○ 가 없다 (task.py build 가 한 번 더 돈다)
                 raise H.EditError('%s: "%s" 이 든 문단을 찾지 못했습니다.' % (where, find))
+            if not op.get('whole') and color != 'none':
+                T.shade_text(self.doc, paras, find, color)    # 찾은 글자에만 (문단이 통째로 칠해져 눈에 띄지 않게 되지 않도록)
+                return
         T.shade_paras(self.doc, paras, color)
 
     # ---------------------------------------------------------------- check
@@ -983,7 +1020,7 @@ def main():
     if ed.kept_seal:
         print('\n서명 표시를 남기고 그 앞에 글자를 넣은 칸: ' + ', '.join(ed.kept_seal))
     if ed.restyled:
-        print('\n안내 문구의 색·기울임 대신 같은 표의 보통 글자 모양으로 넣은 칸 (모양을 그대로 두려면 명령에 "keep_style": true): ' + ', '.join(ed.restyled))
+        print('\n안내 문구의 색·기울임 대신 보통 글자 모양으로 넣은 곳 (모양을 그대로 두려면 명령에 "keep_style": true): ' + ', '.join(ed.restyled))
     if left:
         print('\n손대지 않아 원본 글자가 그대로 남은 곳 (! 는 숫자가 들어 있어 이전 문서의 날짜·인원·연락처일 수 있는 곳):')
         order = stale + [x for x in left if x not in stale]
