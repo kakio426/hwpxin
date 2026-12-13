@@ -242,6 +242,12 @@ var TASKS = [
    ask: '한글에서 내가 고친 파일이야. 무엇이 바뀌었는지 먼저 보여 주고, 내가 확인하면 같은 값을 쓰는 다른 문서에도 맞춰 줘.'},
   {id: 'merge', name: '명단별 문서',
    ask: '채울 양식을 명단에 있는 사람마다 한 부씩 한글 파일로 만들어 줘.'},
+  {id: 'restyle', name: '잘 만든 서식 입히기',
+   boxes: {ref: ['잘 만든 견본', '모양을 따라 할 문서 (작년 교육과정, 잘 꾸민 보고서)'], form: ['서식을 입힐 내 문서', '글은 그대로 두고 모양만 바뀔 문서']},
+   ask: '잘 만든 견본의 서식(제목 꾸밈, 표 모양, 글자·문단 모양, 여백)을 내 문서에 입혀서 새 한글 파일(.hwpx)로 만들어 줘. 내 문서의 글은 바꾸지 말고, 바뀐 점과 한글에서 확인할 곳을 쉽게 알려 줘.'},
+  {id: 'tidy', name: '서식 바로잡기',
+   boxes: {form: ['바로잡을 문서', '글꼴이 섞이거나 여백 밖으로 나간 문서']},
+   ask: '바로잡을 문서에서 혼자 모양이 다른 곳(섞인 글꼴, 다른 줄 간격·들여쓰기, 여백 밖으로 나간 표·그림)을 찾아 먼저 보여 줘. 내가 확인하면 고친 새 한글 파일(.hwpx)로 만들어 줘.'},
   {id: 'exam', name: '시험지',
    ask: '시험지와 정답표를 한글 파일로 만들어 줘. 참고할 문서가 있으면 그 양식과 내용을 바탕으로 해. 학년·과목·단원·문항 수는 나에게 먼저 물어봐.'}
 ];
@@ -265,6 +271,8 @@ function docIcon() {
   t.innerHTML = '<svg class="doc" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2.8h8l4 4V21H6z"/><path d="M14 2.8V7h4M9 12h6M9 15.5h6"/></svg>';
   return t.content.firstChild;
 }
+function boxTitle(b) { var o = (task().boxes || {})[b.id]; return o ? o[0] : b.title; }
+function boxHint(b) { var o = (task().boxes || {})[b.id]; return o ? o[1] : b.hint; }
 function ai() { return AIS.filter(function (a) { return a.id === state.ai; })[0]; }
 function task() { return TASKS.filter(function (t) { return t.id === state.task; })[0]; }
 
@@ -316,7 +324,7 @@ function renderBoxes() {
     var input = el('input', {type: 'file', multiple: '', class: 'sr', id: 'f-' + b.id, tabindex: '-1', 'aria-hidden': 'true',
       onchange: function (e) { addFiles(b.id, e.target.files); e.target.value = ''; }});
     var drop = el('div', {class: 'drop' + (names.length ? ' more' : ''), role: 'button', tabindex: '0', id: 'd-' + b.id,
-      'aria-label': b.title + ' 칸에 파일 넣기',
+      'aria-label': boxTitle(b) + ' 칸에 파일 넣기',
       onclick: function () { input.click(); },
       onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } },
       ondragover: function (e) { e.preventDefault(); drop.classList.add('over'); },
@@ -333,7 +341,7 @@ function renderBoxes() {
         el('button', {type: 'button', class: 'x', 'aria-label': n + ' 빼기', text: '✕',
           onclick: function () { names.splice(i, 1); update(); }}), warn]));
     });
-    var kids = [el('h3', {text: b.title}), el('p', {class: 'hint', text: b.hint}), names.length ? ul : null, drop, input];
+    var kids = [el('h3', {text: boxTitle(b)}), el('p', {class: 'hint', text: boxHint(b)}), names.length ? ul : null, drop, input];
     if (b.text) {
       var ta = el('textarea', {id: 'reftext', 'aria-label': '참고할 글 붙여 넣기', placeholder: '글을 붙여 넣어도 돼요',
         oninput: function (e) { state.refText = e.target.value; renderMsg(); }});
@@ -354,7 +362,7 @@ function message() {
   if (listed.length) {
     lines.push('');
     lines.push(a.web ? '올린 파일:' : '파일은 내 컴퓨터의 ' + document.getElementById('folder').value + '에 있어:');
-    listed.forEach(function (b) { lines.push('- ' + b.title + ': ' + usable(b.id).join(', ')); });
+    listed.forEach(function (b) { lines.push('- ' + boxTitle(b) + ': ' + usable(b.id).join(', ')); });
   }
   if (state.refText.trim()) {
     lines.push('');

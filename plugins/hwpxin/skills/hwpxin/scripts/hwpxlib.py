@@ -568,6 +568,7 @@ def label(node, addr):
             label(p, '%s.p%d' % (addr, i))
 
 
+EMPTY_CTRL = re.compile(r'<hp:ctrl\s*/>|<hp:ctrl>\s*</hp:ctrl>')
 SETUP_RE = re.compile(r'<hp:secPr\b.*?</hp:secPr>|<hp:ctrl><hp:colPr\b[^>]*/></hp:ctrl>', re.S)
 CARRY_RE = re.compile(r'<hp:ctrl><hp:pageNum\b[^>]*/></hp:ctrl>|<hp:ctrl><hp:(header|footer)\b.*?</hp:\1></hp:ctrl>', re.S)
 
@@ -946,7 +947,9 @@ class Document:
         texts, new_names = [], []
         for i, s in enumerate(live):
             name = 'Contents/section%d.xml' % i
-            xml = s.xml()
+            # 속이 빈 <hp:ctrl/> 는 규격에 없는 것이다. 한글은 이것이 든 원본은 "손상된 문서"로 막지만,
+            # 줄 배치 기록(linesegarray)을 뺀 결과 파일에서는 막지 못하고 꺼진다.
+            xml = EMPTY_CTRL.sub('', s.xml())
             files[name] = xml.encode('utf-8')
             new_names.append(name)
             texts.append(xml)

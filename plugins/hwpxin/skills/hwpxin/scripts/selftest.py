@@ -801,6 +801,57 @@ def main():
         expect(tw and max(tw) <= lw + 150 and abs(max(tw) / float(lw) - min(max(ow) / float(sw1), 1.0)) < 0.02,
                '가로 구역의 표는 가로 쪽의 글 너비에 대한 비율대로 맞춘다')
         expect('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', lo, ok=(0, 1)), '가로 구역이 든 문서가 구조 검사를 통과한다')
+        print('27. 쪽을 채운 표지 표에 서식 복사')
+        cv = H.Document(made['계획서'])
+        box = next(t for p_ in cv.sections[0].paras for t in p_.tables if len(t.rows) == 1) if any(
+            len(t.rows) == 1 for p_ in cv.sections[0].paras for t in p_.tables) else None
+        host = next(p_ for p_ in cv.sections[0].paras if p_.tables and len(p_.tables[0].rows) == 1) if box else None
+        if host is None:
+            host = next(p_ for p_ in cv.sections[0].paras if p_.tables)
+        tall = RS.section_height(H.Document(SAMPLE).sections[0].xml()) + 3000      # 견본 쪽보다 높게
+        t0 = host.tables[0]
+        t0.prefix = re.sub(r'(<hp:sz\b[^>]*\bheight=")\d+', lambda m: m.group(1) + str(tall), t0.prefix, count=1)
+        for c_ in t0.rows[0].cells:
+            c_.suffix = re.sub(r'(<hp:cellSz\b[^>]*\bheight=")\d+', lambda m: m.group(1) + str(tall // len(t0.rows)), c_.suffix)
+        host.touched = True
+        cvp = os.path.join(tmp, 'cover.hwpx'); cv.save(cvp)
+        cvo = os.path.join(tmp, 'cover_out.hwpx')
+        run(os.path.join(HERE, 'restyle.py'), SAMPLE, cvp, '-o', cvo)
+        od_ = H.Document(cvo)
+        sh = RS.section_height(od_.sections[0].xml())
+        hs = [int(H.attr(re.search(r'<hp:sz\b[^>]*>', t.prefix).group(0), 'height')) for p_ in od_.sections[0].paras for t in p_.tables if len(t.rows) == 1]
+        expect(hs and max(hs) < sh, '쪽보다 높은 한 줄짜리 표는 견본 쪽의 글 높이에 맞춰 줄인다')
+        objp = [p_ for p_ in od_.sections[0].paras if p_.tables and not p_.text().strip()]
+        srcp = {p_.addr: p_ for p_ in H.Document(cvp).sections[0].paras}
+        dfo, dfs_ = RS.Defs(od_), RS.Defs(H.Document(cvp))
+        same = all(dfo.para(H.attr(p_.open, 'paraPrIDRef'))['line'] == dfs_.para(H.attr(srcp[p_.addr].open, 'paraPrIDRef'))['line']
+                   for p_ in objp if p_.addr in srcp)
+        expect(objp and same, '글 없이 표만 든 문단의 줄 간격은 대상 것을 둔다 (표가 다음 쪽으로 밀리지 않게)')
+
+        print('28. 서식 복사에서 번호·표 글꼴·망가진 표시 다루기')
+        import docmerge as DM
+        hd0 = H.Document(SAMPLE).files['Contents/header.xml'].decode('utf-8')
+        one = re.search(r'<hh:paraPr id="(\d+)"([^>]*)>', hd0)
+        moved = hd0.replace(one.group(0), '<hh:paraPr%s id="%s">' % (one.group(2), one.group(1)), 1)
+        expect(DM.item(moved, 'paraPr', one.group(1)) is not None and DM.set_id(DM.item(moved, 'paraPr', one.group(1)), '7').startswith('<hh:paraPr id="7"'),
+               'id 가 첫 속성이 아닌 모양 정의도 찾는다 (한글 밖 프로그램이 만든 문서)')
+        expect(all(RS.OWN_NUMBER.match(t) for t in ('5. 개발 환경', 'Ⅲ. 소프트웨어', '가. 목적', '붙임 1. 명단', '(1) 일정'))
+               and not any(RS.OWN_NUMBER.match(t) for t in ('2026년 계획', '차례', '연구 요약')),
+               '글에 번호를 적은 제목을 알아본다 (자동 번호와 겹치지 않게)')
+        expect(RS.outline_levels(H.Document(SAMPLE)) is not None, '개요 번호가 실제로 찍히는 단계를 읽는다')
+        bad = H.Document(SAMPLE)
+        bp = next(p_ for p_ in bad.sections[0].paras if p_.text().strip())
+        bad.sections[0].paras[bad.sections[0].paras.index(bp)] = H.Para(bp.xml().replace('</hp:run>', '<hp:ctrl/></hp:run>', 1))
+        bad.sections[0].touched = True
+        bpath = os.path.join(tmp, 'emptyctrl.hwpx'); bad.save(bpath)
+        import zipfile
+        expect(b'<hp:ctrl/>' not in zipfile.ZipFile(bpath).read('Contents/section0.xml'),
+               '속이 빈 <hp:ctrl/> 는 저장할 때 뺀다 (한글이 열다가 꺼지지 않게)')
+        prof = RS.Profile(H.Document(SAMPLE))
+        key = lambda c: (c['border'], c['para'], c['style'], c['char'])
+        fc, cc = prof.cells.get('first'), prof.cells.get('cell')
+        expect(not (fc and cc) or any(key(cc) in mt.get('cell', {}) and key(fc) in mt.get('first', {}) for mt in prof._pertable),
+               '표의 첫 열 모양은 본문 칸 모양과 함께 쓰인 표에서 고른다 (한 표 안에 글꼴이 섞이지 않게)')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n실패 %d건' % len(fails))

@@ -39,6 +39,8 @@ MARKS = [('h1', r'[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]\s*\.'), ('h2', r'\d{1,2}\.(?!
          ('b3', r'[-–]'), ('b4', r'[·ㆍ•∙]'), ('sym', r'[‣▶▷◆◇◈▪▫◎☞✔√\ue000-\uf8ff]'), ('note', r'※')]
 MARK_RE = [(k, re.compile(r'\s*' + rx)) for k, rx in MARKS]
 HEADS = ['h%d' % i for i in range(1, 9)]
+HEAD_ROLES = set(HEADS[:2]) | {'title'}      # 다음 문단과 같은 쪽에 붙일 제목. '가.' 아래 단계는 목록처럼 이어 쓰일 때가 많아,
+#                                              붙이면 줄 묶음 전체가 다음 쪽으로 밀린다
 BULLETS = ['b1', 'b2', 'b3', 'b4']
 ROLE_NAMES = {'keep': '대상 모양 그대로', 'title': '문서 제목', 'h1': 'Ⅰ.', 'h2': '1.', 'h3': '가.', 'h4': '1)', 'h5': '가)', 'h6': '(1)', 'h7': '(가)',
               'h8': '①', 'b1': '□', 'b2': '○', 'b3': '-', 'b4': '·', 'sym': '그 밖의 기호', 'note': '※', 'body': '본문'}
@@ -119,6 +121,26 @@ class Defs:
                 'line': '%s%s' % (ls.group(2), '%' if ls.group(1) == 'PERCENT' else '') if ls else ''}
 
 
+OWN_NUMBER = re.compile(r'(붙임\s*\d+\.?|\d{1,2}[.)]|\(\d{1,2}\)|[가-하][.)]|\([가-하]\)|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]{1,4}\.|[A-Z]\.|[①-⑳])\s*\S')
+
+
+def outline_levels(doc):
+    """대상 문서에서 개요 번호가 실제로 글자를 찍는 단계(0부터). 구역에 개요 모양이 없거나, 있어도 그 단계의
+    번호 모양이 비어 있으면 한글은 번호를 찍지 않는다."""
+    hd = doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
+    out = set()
+    for x in doc.sections:
+        m = re.search(r'outlineShapeIDRef="(\d+)"', x.xml()[:20000])
+        if not m:
+            continue
+        num = M.item(hd, 'numbering', m.group(1)) or ''
+        for h in re.finditer(r'<hh:paraHead\b[^>]*>([^<]*)<', num):
+            lv = H.attr(h.group(0), 'level')
+            if lv and h.group(1).strip() and H.attr(h.group(0), 'numFormat') != 'NONE':
+                out.add(int(lv) - 1)
+    return out
+
+
 def run_chars(para):
     """문단에 직접 속한 글자 칸들의 글자모양 번호 (표·글상자 안은 빼고)."""
     return [cp for cp, t in para.slots() if t]
@@ -157,6 +179,18 @@ def section_width(xml):
     width = h if H.attr(page.group(0), 'landscape') == 'NARROWLY' else w
     m = mar.group(0)
     return width - int(H.attr(m, 'left', '0')) - int(H.attr(m, 'right', '0')) - int(H.attr(m, 'gutter', '0'))
+
+
+def section_height(xml):
+    """구역의 글이 놓이는 높이 (머리말·꼬리말 자리를 뺀 것, HWPUNIT)."""
+    page = re.search(r'<hp:pagePr\b[^>]*>', xml)
+    mar = re.search(r'<hp:margin\b[^>]*>', xml[page.end():]) if page else None
+    if not page or not mar:
+        return None
+    w, h = int(H.attr(page.group(0), 'width', '59528')), int(H.attr(page.group(0), 'height', '84188'))
+    height = w if H.attr(page.group(0), 'landscape') == 'NARROWLY' else h
+    m = mar.group(0)
+    return height - sum(int(H.attr(m, k, '0')) for k in ('top', 'bottom', 'header', 'footer'))
 
 
 def is_box(table):
@@ -347,6 +381,7 @@ class Profile:
         tbls, boxes = collections.Counter(), collections.Counter()
         titles = []
         self.width = text_width(doc)
+        self.height = section_height(doc.sections[0].xml()) if doc.sections else None
         self.counts = collections.Counter()
         self.total = sum(len(s.paras) for s in doc.sections)
 
@@ -388,7 +423,17 @@ class Profile:
                 raise RestyleError('견본에서 글이 든 문단을 찾지 못했습니다. 글과 표가 든 견본을 주세요.')
             self.roles['body'] = dict(any_role)
         self.cells = {}
+        main = cells['cell'].most_common(1)[0][0] if cells.get('cell') else None
         for r, c in cells.items():
+            if r in ('first', 'total', 'head') and main is not None:
+                # 첫 열·합계 행의 모양은 본문 칸 모양을 쓴 표에서만 고른다. 다른 표에서 따로 고르면
+                # 한 표 안에 글꼴과 크기가 섞인다 (첫 열만 명조 10pt, 나머지는 고딕 12pt 처럼).
+                c = collections.Counter()
+                for mt in getattr(self, '_pertable', []):
+                    if main in mt.get('cell', {}):
+                        c.update(mt.get(r, {}))
+                if not c:
+                    continue
             key = c.most_common(1)[0][0]
             self.cells[r] = {'border': key[0], 'para': key[1], 'style': key[2], 'char': key[3]}
         self.table = self._pick_table(tbls)
@@ -415,6 +460,10 @@ class Profile:
         if len(t.rows) < 2 or t.ncols < 2:
             return                            # 한 줄짜리 표는 대개 꾸밈이라 표 모양표에 넣지 않는다
         cm = None
+        mine = collections.defaultdict(collections.Counter)
+        if not hasattr(self, '_pertable'):
+            self._pertable = []
+        self._pertable.append(mine)
         for ri, row in enumerate(t.rows):
             for c in row.cells:
                 cm = cm or re.search(r'<hp:cellMargin\b[^>]*/>', c.suffix)
@@ -424,8 +473,9 @@ class Profile:
                 char = dom_char(p) if p is not None else None
                 if p is not None and char is not None:
                     # 칸 수가 아니라 글의 양으로 센다: 칸이 많고 글이 짧은 시간표 같은 표가 모양을 정하지 않게
-                    cells[role][(H.attr(c.prefix, 'borderFillIDRef'), H.attr(p.open, 'paraPrIDRef'),
-                                 H.attr(p.open, 'styleIDRef', '0'), char)] += len(c.text().strip()) + 1
+                    key = (H.attr(c.prefix, 'borderFillIDRef'), H.attr(p.open, 'paraPrIDRef'), H.attr(p.open, 'styleIDRef', '0'), char)
+                    cells[role][key] += len(c.text().strip()) + 1
+                    mine[role][key] += len(c.text().strip()) + 1
                 for q in c.paras:
                     for t2 in q.tables:
                         self._table(t2, prose, cells, tbls, boxes)
@@ -704,8 +754,8 @@ class FastMerger(M.Merger):
         known = self._known.get(tag)
         if known is None:
             known = self._known[tag] = {}
-            for m in re.finditer(r'<hh:%s id="(\d+)"[^>]*?/>|<hh:%s id="(\d+)"[^>]*>.*?</hh:%s>' % (tag, tag, tag), self.hd, re.S):
-                known.setdefault(M.strip_id(m.group(0)), m.group(1) or m.group(2))
+            for k, x in M.items(self.hd, tag):
+                known.setdefault(M.strip_id(x), k)
         key = M.strip_id(xml)
         if key not in known:
             # 받는 header 에 같은 것이 없다는 것을 이미 알므로, 원래 add 의 중복 찾기는 바로 끝나게 하고 덧붙이기만 한다
@@ -717,6 +767,9 @@ class Painter:
     def __init__(self, src_path, tgt_path):
         self.out = H.Document(src_path)
         self.target = H.Document(tgt_path)
+        # 대상 구역에 개요 번호 모양이 없으면 한글은 개요 문단에 번호를 찍지 않는다. 견본의 구역 설정을 쓰면
+        # 견본의 개요 번호가 찍히므로, 이때 대상의 개요 문단은 번호 없는 문단으로 옮긴다.
+        self.tgt_outline = outline_levels(self.target)
         self.profile = Profile(H.Document(src_path))
         self.defs = Defs(self.out)
         self.mg = FastMerger(self.out, self.target)
@@ -756,11 +809,19 @@ class Painter:
             return base
         return self.mg.add('charPr', x)
 
-    def para_variant(self, base, align=None, heading=None):
+    def para_variant(self, base, align=None, heading=None, margin_of=None, keep_next=False):
         x = self.defs.get('paraPr', base)
         if not x:
             return base
         y = x
+        if keep_next:                                 # 제목이 쪽 끝에 홀로 남지 않게 다음 문단과 붙인다
+            y = re.sub(r'(<hh:breakSetting\b[^>]*\bkeepWithNext=")0"', r'\g<1>1"', y)
+        if margin_of:                                 # 들여쓰기·여백은 다른 문단 모양(margin_of) 것으로
+            mine = re.findall(r'<hh:margin\b.*?</hh:margin>', self.defs.get('paraPr', margin_of) or '', re.S)
+            theirs = re.findall(r'<hh:margin\b.*?</hh:margin>', y, re.S)
+            if mine and len(mine) == len(theirs):
+                it = iter(mine)
+                y = re.sub(r'<hh:margin\b.*?</hh:margin>', lambda m: next(it), y, flags=re.S)
         if align:
             y = re.sub(r'(<hh:align horizontal=")\w+', r'\g<1>%s' % align, y, count=1)
         if heading:
@@ -818,16 +879,31 @@ class Painter:
                 return
             spec = self.text_spec(role)
             lead = spec['lead'] if role not in ('body', 'title') else None   # 본문은 대상의 띄어쓰기를 그대로 둔다
+        if not q.text().strip() and (q.tables or '<hp:pic' in q.own() or '<hp:container' in q.own()):
+            # 글 없이 표·그림만 든 문단은 대상의 문단 모양을 둔다. 견본 본문의 줄 간격(예: 160%)을 입히면
+            # 한글이 글자처럼 놓인 표 높이의 160% 를 한 줄로 잡아, 쪽에 안 들어간 표가 다음 쪽으로 밀린다.
+            return
         mine = self.defs.para(H.attr(q.open, 'paraPrIDRef'))
         base = self.defs.para(spec['para'])
         align = mine['align'] if (role != 'title' and mine['align'] in ('CENTER', 'RIGHT', 'DISTRIBUTE')
                                   and mine['align'] != base['align']) else None
         if cell is not None and mine['align'] != base['align']:
             align = mine['align']                     # 표 칸은 대상의 정렬을 그대로 둔다 (숫자 오른쪽 맞춤 등)
-        heading = mine['heading'] if mine['auto'] else None
-        if base['auto'] and not mine['auto']:
-            heading = '<hh:heading type="NONE" idRef="0" level="0"/>'
-        para = self.para_variant(spec['para'], align, heading)
+        # 자동 번호: 대상에서 번호가 보이던 문단만 번호를 둔다. 서식을 입히면서 번호가 새로 생기거나
+        # 두 번 찍히면 글이 바뀐 것과 같다.
+        NONE = '<hh:heading type="NONE" idRef="0" level="0"/>'
+        lv = re.search(r'level="(\d+)"', mine['heading'] or '')
+        shown = mine['auto'] and ('type="OUTLINE"' not in mine['heading'] or (lv and int(lv.group(1)) in self.tgt_outline))
+        if not shown or not q.text().strip() or OWN_NUMBER.match(q.text().strip()):
+            # 번호가 안 보이던 문단, 빈 줄, 글에 "5. " "Ⅲ. " 같은 번호를 이미 적은 문단 ("E. 5. 개발 환경" 처럼 겹치지 않게)
+            heading = NONE if (mine['auto'] or base['auto']) else None
+        else:
+            heading = mine['heading']
+        # 견본의 모양이 크게 내어 쓴 것(예: "일 시 : " 뒤에 줄을 맞춘 -37mm)이면 그 글에만 맞는 들여쓰기다.
+        # 긴 글에 입히면 둘째 줄부터 크게 밀리므로, 이때는 대상 문단의 들여쓰기를 둔다.
+        keep_margin = base['indent'] < -3400 and abs(mine['indent'] - base['indent']) > 850
+        para = self.para_variant(spec['para'], align, heading, H.attr(q.open, 'paraPrIDRef') if keep_margin else None,
+                                 keep_next=cell is None and role in HEAD_ROLES and bool(q.text().strip()))
         q.open = H.set_attr(q.open, 'hp:p', 'paraPrIDRef', para)
         q.open = H.set_attr(q.open, 'hp:p', 'styleIDRef', spec['style'])
         self.paint_runs(q, spec['char'])
@@ -837,6 +913,7 @@ class Painter:
 
     def scale_table(self, t, tgt_width):
         """대상에서 글 너비에 대해 차지하던 비율대로, 견본의 글 너비에 맞춘다."""
+        self.fit_height(t)
         sw = getattr(self, 'cur_width', None) or self.profile.width     # 가로로 돌린 구역이면 그 구역의 글 너비
         sz = re.search(r'<hp:sz\b[^>]*\bwidth="(\d+)"', t.prefix)
         if not sw or not tgt_width or not sz:
@@ -847,6 +924,25 @@ class Painter:
             return
         self.apply_scale(t, want / w)
         self.count['scaled'] += 1
+
+    def fit_height(self, t):
+        """한 줄짜리 표(표지·글상자 같은 것)가 견본 쪽의 글 높이보다 높으면 쪽에 들어가게 높이를 줄인다.
+        줄이 여럿인 표는 한글이 쪽마다 나눠 싣으므로 두지만, 한 줄은 나눌 수 없어 통째로 다음 쪽으로 밀린다."""
+        room = getattr(self, 'cur_height', None) or self.profile.height
+        sz = re.search(r'<hp:sz\b[^>]*\bheight="(\d+)"', t.prefix)
+        if not room or not sz or len(t.rows) != 1:
+            return
+        h = int(sz.group(1))
+        limit = room - 1700                      # 문단 위아래 간격과 줄 하나 몫(약 6mm)을 남긴다
+        if h <= limit:
+            return
+        f = limit / float(h)
+        sc = lambda m: '%s%d' % (m.group(1), round(int(m.group(2)) * f))
+        t.prefix = re.sub(r'(<hp:sz\b[^>]*\bheight=")(\d+)', sc, t.prefix, count=1)
+        for c in t.rows[0].cells:
+            c.suffix = re.sub(r'(<hp:cellSz\b[^>]*\bheight=")(\d+)', sc, c.suffix)
+            c.prefix = re.sub(r'(<hp:cellSz\b[^>]*\bheight=")(\d+)', sc, c.prefix)
+        self.count['shortened'] += 1
 
     def apply_scale(self, t, f):
         """표와 그 안의 표의 너비를 f 배로."""
@@ -955,6 +1051,10 @@ class Painter:
             if t.strip() not in self.blanked:
                 self.blanked.append(t.strip())
         q = H.Para(H.fresh_ids(fill_slots(x, fills)))
+        cur = H.attr(q.open, 'paraPrIDRef')
+        # 번호 없는 제목(차례, 참고문헌 등)에 견본의 자동 번호가 붙지 않게
+        nohead = '<hh:heading type="NONE" idRef="0" level="0"/>' if not value and self.defs.para(cur)['auto'] else None
+        q.open = H.set_attr(q.open, 'hp:p', 'paraPrIDRef', self.para_variant(cur, heading=nohead, keep_next=True))
         self.count['stamp'] += 1
         self.used_stamps = getattr(self, 'used_stamps', set()) | {st['addr']}
         return q
@@ -980,8 +1080,11 @@ class Painter:
             sx = s.xml()
             t_or = orientation(sx) or src_or
             want = t_or if t_or != src_or else src_or
-            tgt_width = section_width(sx) or text_width(tgt)
+            # 용지 설정이 없는 구역(앞 구역의 설정을 이어 쓰는 것)은 대상에서 처음 나오는 용지 설정의 너비로 본다
+            tgt_width = section_width(sx) or text_width(tgt) or next(
+                (w for w in (section_width(x.xml()) for x in tgt.sections) if w), None)
             self.cur_width = section_width(turn_setup(setup, want)) if want != src_or else None
+            self.cur_height = section_height(turn_setup(setup, want)) if want != src_or else None
             if not runs or runs[-1][0] != want:
                 runs.append((want, len(new)))
                 if want != src_or:
@@ -1015,6 +1118,12 @@ class Painter:
                     q.open = H.set_attr(q.open, 'hp:p', 'pageBreak', 1)
                 if p.addr in heads and not heads[p.addr].get('promoted'):
                     self.count['kept_head'] += 1          # 견본에 이 단계의 꾸밈이 없으면 대상의 꾸밈을 그대로 둔다
+                    cur = H.attr(q.open, 'paraPrIDRef')
+                    hd_ = self.defs.para(cur)['heading']
+                    lv_ = re.search(r'level="(\d+)"', hd_)
+                    if 'type="OUTLINE"' in hd_ and not (lv_ and int(lv_.group(1)) in self.tgt_outline):
+                        q.open = H.set_attr(q.open, 'hp:p', 'paraPrIDRef',
+                                            self.para_variant(cur, heading='<hh:heading type="NONE" idRef="0" level="0"/>'))
                     for t in q.tables:
                         self.scale_table(t, tgt_width)
                     new.append(q)
@@ -1023,7 +1132,7 @@ class Painter:
                 for t in q.tables:
                     self.paint_table(t, self.tables.get(t.addr, 'head'), tgt_width, roles)
                 new.append(q)
-        self.cur_width = None
+        self.cur_width = self.cur_height = None
         if not new:
             raise RestyleError('대상에 문단이 없습니다.')
         extra = ''.join(self.src_pagenum)
@@ -1099,6 +1208,8 @@ class Painter:
                 '. 제목 하나에 딸린 글의 양이 비슷한 단계로 맞췄습니다. 다르게 하려면 역할.json 으로 고칩니다.')
         if c['scaled']:
             out.append('- 표 %d개의 너비를 견본의 글 너비에 맞춰 줄이거나 늘였습니다.' % c['scaled'])
+        if c['shortened']:
+            out.append('- 견본 쪽보다 높아 다음 쪽으로 밀릴 한 줄짜리 표(표지 같은 것) %d개의 높이를 쪽에 맞게 줄였습니다.' % c['shortened'])
         if c['kept_table']:
             out.append('- 손대지 않은 표: %d개' % c['kept_table'])
         if c['header']:

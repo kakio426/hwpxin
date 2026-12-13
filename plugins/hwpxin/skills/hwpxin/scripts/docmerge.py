@@ -16,14 +16,28 @@ CONTAINER = {'borderFill': 'borderFills', 'charPr': 'charProperties', 'tabPr': '
              'numbering': 'numberings', 'bullet': 'bullets', 'paraPr': 'paraProperties', 'style': 'styles'}
 
 
+def items(header, tag, i=r'\d+'):
+    """정의(<hh:paraPr id=…> 등)를 차례로. id 가 첫 속성이 아닌 문서(한글 밖의 프로그램이 쓴 것)도 읽는다."""
+    rx = r'<hh:%s\b[^>]*?\sid="(%s)"[^>]*?/>|<hh:%s\b[^>]*?\sid="(%s)"[^>]*>.*?</hh:%s>' % (tag, i, tag, i, tag)
+    for m in re.finditer(rx, header, re.S):
+        yield m.group(1) or m.group(2), m.group(0)
+
+
 def item(header, tag, i):
-    m = re.search(r'<hh:%s id="%s"[^>]*?/>|<hh:%s id="%s"[^>]*>.*?</hh:%s>' % (tag, re.escape(str(i)), tag, re.escape(str(i)), tag),
-                  header, re.S)
-    return m.group(0) if m else None
+    for _, x in items(header, tag, re.escape(str(i))):
+        return x
+    return None
+
+
+def set_id(xml, new):
+    """여는 태그의 id 를 바꾼다 (어디에 있든). 맨 앞으로 옮겨 적는다."""
+    m = re.match(r'(<hh:\w+)([^>]*)', xml)
+    rest = re.sub(r'\sid="[^"]*"', '', m.group(2), count=1)
+    return '%s id="%s"%s%s' % (m.group(1), new, rest, xml[m.end():])
 
 
 def strip_id(xml):
-    return re.sub(r'^(<hh:\w+) id="[^"]*"', r'\1 id=""', xml)
+    return set_id(xml, '')
 
 
 class Merger:
@@ -46,9 +60,9 @@ class Merger:
         """받는 문서에 정의를 더한다. 같은 것이 있으면 그 번호."""
         hd = self.hd
         key = strip_id(xml)
-        for m in re.finditer(r'<hh:%s id="(\d+)"[^>]*?/>|<hh:%s id="(\d+)"[^>]*>.*?</hh:%s>' % (tag, tag, tag), hd, re.S):
-            if strip_id(m.group(0)) == key:
-                return m.group(1) or m.group(2)
+        for k, x in items(hd, tag):
+            if strip_id(x) == key:
+                return k
         cont = CONTAINER[tag]
         if '<hh:%s ' % cont not in hd and '<hh:%s>' % cont not in hd:
             hd = self.make_container(hd, cont)
@@ -58,9 +72,9 @@ class Merger:
         cnt = re.search(r'<hh:%s itemCnt="(\d+)">' % cont, hd)
         if not cnt or '</hh:%s>' % cont not in hd:
             raise H.EditError('받는 문서에 %s 목록이 없어 가져올 수 없습니다.' % cont)
-        ids = [int(x) for x in re.findall(r'<hh:%s id="(\d+)"' % tag, hd)]
+        ids = [int(k) for k, _ in items(hd, tag)]
         new = str(max(ids) + 1 if ids else 0)
-        xml = re.sub(r'^(<hh:\w+) id="[^"]*"', r'\1 id="%s"' % new, xml)
+        xml = set_id(xml, new)
         hd = hd.replace('</hh:%s>' % cont, xml + '</hh:%s>' % cont, 1)
         hd = hd.replace(cnt.group(0), '<hh:%s itemCnt="%d">' % (cont, int(cnt.group(1)) + 1), 1)
         self.put_hd(hd)
@@ -172,7 +186,7 @@ class Merger:
             if src is None:
                 return '0'
             # 같은 이름의 스타일이 있으면 받는 문서의 것을 쓴다 (바탕글, 본문 등)
-            for m in re.finditer(r'<hh:style id="(\d+)"[^>]*>', self.hd):
+            for m in re.finditer(r'<hh:style\b[^>]*?\sid="(\d+)"[^>]*>', self.hd):
                 if H.attr(m.group(0), 'name') == H.attr(src, 'name') and H.attr(m.group(0), 'type') == H.attr(src, 'type'):
                     return m.group(1)
             self.maps[('style', i)] = '0'       # 다음 스타일이 자기 자신을 가리킬 때 끝없이 돌지 않게

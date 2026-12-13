@@ -140,13 +140,16 @@ def lint_hwpx(path):
         if n not in items.values():
             problems.append('%s 가 content.hpf 목록에 없습니다.' % n)
     defined = {
-        'charPrIDRef': set(re.findall(r'<hh:charPr id="(\d+)"', header)),
-        'paraPrIDRef': set(re.findall(r'<hh:paraPr id="(\d+)"', header)),
-        'borderFillIDRef': set(re.findall(r'<hh:borderFill id="(\d+)"', header)),
-        'styleIDRef': set(re.findall(r'<hh:style id="(\d+)"', header)),
+        'charPrIDRef': set(re.findall(r'<hh:charPr\b[^>]*?\sid="(\d+)"', header)),
+        'paraPrIDRef': set(re.findall(r'<hh:paraPr\b[^>]*?\sid="(\d+)"', header)),
+        'borderFillIDRef': set(re.findall(r'<hh:borderFill\b[^>]*?\sid="(\d+)"', header)),
+        'styleIDRef': set(re.findall(r'<hh:style\b[^>]*?\sid="(\d+)"', header)),
     }
     for n in secs:
         sec = files[n].decode('utf-8', 'replace')
+        if H.EMPTY_CTRL.search(sec):
+            problems.append('%s: 속이 빈 조종 표시(<hp:ctrl/>)가 %d개 있습니다. 한글이 손상된 문서로 보거나 열다가 꺼질 수 있습니다.'
+                            % (n, len(H.EMPTY_CTRL.findall(sec))))
         for ref, ids in defined.items():
             missing = set(re.findall(r'\b%s="(\d+)"' % ref, sec)) - ids
             if missing:

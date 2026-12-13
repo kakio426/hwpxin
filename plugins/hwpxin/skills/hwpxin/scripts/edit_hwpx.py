@@ -521,8 +521,8 @@ class Editor:
                 if not any(t in wide for t in p.tables) or p.text().strip():
                     continue
                 cid = re.search(r'<hp:run charPrIDRef="(\d+)"', p.own())
-                cp = cid and re.search(r'<hh:charPr id="%s"[^>]*>.*?</hh:charPr>' % cid.group(1), header, re.S)
-                pp = re.search(r'<hh:paraPr id="%s"[^>]*>.*?</hh:paraPr>' % re.escape(H.attr(p.open, 'paraPrIDRef', '0')), header, re.S)
+                cp = cid and re.search(r'<hh:charPr\b[^>]*?\sid="%s"[^>]*>.*?</hh:charPr>' % cid.group(1), header, re.S)
+                pp = re.search(r'<hh:paraPr\b[^>]*?\sid="%s"[^>]*>.*?</hh:paraPr>' % re.escape(H.attr(p.open, 'paraPrIDRef', '0')), header, re.S)
                 if not cp or not pp:
                     continue
                 small = T._header_add(self.doc, 'charPr', 'charProperties', re.sub(r'\bheight="\d+"', 'height="100"', cp.group(0), count=1))

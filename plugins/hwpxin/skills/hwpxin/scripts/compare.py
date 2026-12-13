@@ -393,7 +393,7 @@ def rows_of(lines, show_all):
 # ---------------------------------------------------------------- 모양 정의 (header.xml)
 
 def _item(header, tag, i):
-    m = re.search(r'<hh:%s id="%s"[^>]*>.*?</hh:%s>' % (tag, re.escape(str(i)), tag), header, re.S)
+    m = re.search(r'<hh:%s\b[^>]*?\sid="%s"[^>]*>.*?</hh:%s>' % (tag, re.escape(str(i)), tag), header, re.S)
     return m.group(0) if m else None
 
 

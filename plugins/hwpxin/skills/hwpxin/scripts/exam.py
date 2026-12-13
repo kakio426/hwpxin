@@ -77,7 +77,7 @@ def estimate_line(doc, para):
     import tablelib as T
     header = doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
     m = re.search(r'<hp:run charPrIDRef="(\d+)"', para.own())
-    cp = re.search(r'<hh:charPr id="%s"[^>]*>.*?</hh:charPr>' % (m.group(1) if m else '0'), header, re.S)
+    cp = re.search(r'<hh:charPr\b[^>]*?\sid="%s"[^>]*>.*?</hh:charPr>' % (m.group(1) if m else '0'), header, re.S)
     if not cp:
         return None
     height = int(H.attr(cp.group(0), 'height', '1000'))
