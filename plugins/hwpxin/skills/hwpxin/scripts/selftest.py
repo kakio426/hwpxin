@@ -901,6 +901,12 @@ def main():
         pu = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>  \U000f02b3 학교 특색 사업</hp:t></hp:run></hp:p>')
         pu.set_text('  • 지역 특화 사업')
         expect(pu.text().strip().startswith('\U000f02b3'), '읽기 화면의 • 를 적으면 기호 글꼴 번호로 넣는다')
+        import layout as LY
+        sd = H.Document(SAMPLE)
+        long_ = '가나다라마바사아자차카타파하 ' * 12
+        big, _ = EH.apply_ops(SAMPLE, [{'op': 'clone', 'at': 'p1', 'text': long_} for _ in range(40)], FA.Facts({}, {}))
+        n0, n1 = LY.estimate(sd)[0]['pages'], LY.estimate(big)[0]['pages']
+        expect(n0 == 1 and n1 >= 4, '분량 어림: 견본은 1쪽, 긴 문단 40개를 더하면 여러 쪽 (%d → %d)' % (n0, n1))
         TK = __import__('task')
         expect(TK.PAGE_LIMIT.search('ㅇ 보고서 분량은 2쪽(표지 제외) 이내로 작성') and TK.PAGE_LIMIT.search('※ 본문 3쪽 초과 금지')
                and not TK.PAGE_LIMIT.search('2쪽 참고'), '양식의 분량 제한 글귀를 알아본다')

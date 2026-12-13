@@ -582,9 +582,25 @@ def cmd_build(a):
             report['notes'].append('out/%s.hwpx: 지운 문단에 있던 %s 을(를) 남은 첫 문단으로 옮겼습니다. 따라오지 않게 하려면 명령 파일에 "keep_header": false 를 적으세요.'
                                    % (name, ', '.join(sorted(set(moved)))))
         limits = page_limits(source, spec.get('ops') or [])
-        if limits:
-            report['notes'].append('out/%s.hwpx: 양식에 분량 제한이 있습니다 (%s). 한글에서 쪽 수를 확인하세요 (화면을 보지 못해 쪽 수를 셀 수 없음).'
-                                   % (name, ', '.join('"%s"' % x for x in limits)))
+        try:
+            est = layout.estimate(H.Document(out))
+        except Exception:
+            est = []
+        pages = sum(e['pages'] for e in est)
+        gaps = ['%s 앞 쪽의 %d%%' % (g, round(r * 100)) for e in est for g, r in e['gaps'] if r >= 0.25]
+        if est:
+            line = 'out/%s.hwpx: 분량 어림 약 %d쪽, 표지가 있으면 표지 포함 (글자 크기·너비로 셈한 근사치)' % (name, pages)
+            if gaps:
+                line += '. 표가 통째로 다음 쪽으로 넘어가 비는 곳: ' + ', '.join(gaps) + ' (표 칸 글을 줄이거나 표 앞 글을 줄이면 당겨진다)'
+            alone = [a for e in est for a in e.get('alone', [])]
+            if alone:
+                line += '. 쪽 끝에 홀로 남는 제목: %s (앞 글을 줄이거나, keep 의 with_next 로 제목을 다음 내용과 묶기)' % ', '.join(alone)
+            if limits:
+                want = [int(re.match(r'\d+', x).group(0)) + (1 if '표지' in x else 0) for x in limits]
+                line += '. 양식의 분량 제한: %s' % ', '.join('"%s"' % x for x in limits)
+                if pages > min(want):
+                    line += ' → 약 %d쪽 넘습니다. 줄여야 합니다' % (pages - min(want))
+            report['notes'].append(line)
         report['outputs'].append(os.path.relpath(out, task.dir))
         report['unfilled'] |= set(fx.unfilled)
         report['doc_unfilled'] |= set(fx.unfilled)
