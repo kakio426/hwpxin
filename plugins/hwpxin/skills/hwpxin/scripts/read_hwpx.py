@@ -21,6 +21,7 @@ HWPX 는 문단·표 구조까지, 본문(.odt)과 엑셀(.xlsx)은 글자와 �
 """
 import argparse
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -292,6 +293,17 @@ def main():
             return
         pics = sum(n.startswith('BinData/') for n in doc.files)
         print('구역 %d개, 그림 %d개' % (len(doc.sections), pics))
+        forms = []
+        for sec in doc.sections:
+            for p in sec.paras:
+                m = re.match(r'\s*(\[\s*서식\s*\d+\s*\][^\[\n]{0,24})', p.text())
+                if m:
+                    label = re.sub(r'\s*\d{4}\.\s*\d+\.\s*\d+\..*$', '', m.group(1)).strip()
+                    if label not in [f for f, _ in forms]:
+                        forms.append((label, p.addr))
+        if len(forms) >= 2:
+            print('이 파일에 든 서식 %d개: %s' % (len(forms), ', '.join('%s(%s)' % f for f in forms)))
+            print('  → 사용자 말에 어느 서식인지 없으면, 짐작하지 말고 먼저 묻는다 (keep 으로 그 서식만 남긴다).')
         if getattr(doc, 'tracked', False):
             print('수정 기록(변경 추적)이 남은 문서입니다. 지운 글자는 빼고, 넣은 글자는 넣어서 읽었습니다 (한글 화면의 최종본 기준). '
                   '이 문서를 고치려면 한글에서 변경 내용을 모두 적용하거나 취소한 뒤 저장한 파일이 필요합니다.')

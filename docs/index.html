@@ -35,6 +35,8 @@ header { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid
 header .mark { width: 4.2rem; height: auto; border-radius: .7rem; }
 header h1 { margin: 0; font-size: clamp(1.9rem, 2.6vw, 3.1rem); color: var(--green); letter-spacing: -0.02em; line-height: 1.2; }
 header p { margin: .15rem 0 0; font-size: 1.2rem; color: var(--ink); }
+header p.why { font-size: 1rem; }
+header p.why a { color: var(--green); }
 header .shelf { margin-left: auto; width: clamp(200px, 16vw, 320px); height: auto; }
 
 /* 본문 두 단 */
@@ -145,6 +147,7 @@ textarea { width: 100%; min-height: 3.2rem; border: 1px solid var(--line); borde
     <div>
       <h1>hwpxin 한글 문서 도우미</h1>
       <p>한글 파일을 AI에게 맡기는 첫 메시지를 만들어 드려요</p>
+      <p class="why"><a href="https://github.com/kakio426/hwpxin#kordoc-과-무엇이-다른가">설치 없이 웹 AI에서 돌고, 공문 값마다 출처를 대조해요 · Kordoc 과 비교</a></p>
     </div>
     <img class="shelf" src="img/shelf.png" alt="">
   </header>

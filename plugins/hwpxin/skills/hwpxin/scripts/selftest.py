@@ -888,6 +888,22 @@ def main():
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())
         expect(any(t == '○○' for _, t in runs3) and len(set(c for c, _ in runs3)) >= 2,
                '형광펜(find)은 찾은 글자에만 칠한다 (줄 전체가 노랗게 되지 않게)')
+        gdoc4, ed4 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '① 소양교육'},
+                                          {'op': 'clone', 'at': gaddr, 'text': '① 지역 특화'},
+                                          {'op': 'clone', 'at': gaddr, 'text': '① 성과 공유'}], FA.Facts({}, {}))
+        heads = [q.text().strip()[:1] for q in H.flatten(gdoc4.sections[0].paras) if isinstance(q, H.Para) and q.text().strip() and q.text().strip()[0] in '①②③']
+        expect(heads == ['①', '②', '③'], '복제한 번호 문단은 앞 번호 다음 기호로 올린다 (①① → ①②)')
+        EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 ○○명'}, {'op': 'mark', 'find': '○○', 'whole': True}], FA.Facts({}, {}))
+        gdoc5, _ = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '교원 역량 강화', 'keep_style': True},
+                                        {'op': 'clone', 'at': gaddr, 'text': '지역 특화 사업'}], FA.Facts({}, {}))
+        expect(any(nid in q.own() for q in H.flatten(gdoc5.sections[0].paras) if isinstance(q, H.Para) and '지역 특화' in q.text()),
+               '청색으로 꾸민 제목을 복제해 바꾼 글은 그 모양을 그대로 둔다 (안내 문구가 아니면)')
+        pu = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>  \U000f02b3 학교 특색 사업</hp:t></hp:run></hp:p>')
+        pu.set_text('  • 지역 특화 사업')
+        expect(pu.text().strip().startswith('\U000f02b3'), '읽기 화면의 • 를 적으면 기호 글꼴 번호로 넣는다')
+        TK = __import__('task')
+        expect(TK.PAGE_LIMIT.search('ㅇ 보고서 분량은 2쪽(표지 제외) 이내로 작성') and TK.PAGE_LIMIT.search('※ 본문 3쪽 초과 금지')
+               and not TK.PAGE_LIMIT.search('2쪽 참고'), '양식의 분량 제한 글귀를 알아본다')
         prof = RS.Profile(H.Document(SAMPLE))
         key = lambda c: (c['border'], c['para'], c['style'], c['char'])
         fc, cc = prof.cells.get('first'), prof.cells.get('cell')

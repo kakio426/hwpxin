@@ -38,6 +38,7 @@ class Editor:
     def __init__(self, doc, facts):
         self.doc, self.facts = doc, facts
         self.kept_seal, self.restyled = [], []
+        self.cloned, self.renumbered = [], []
         self.made_tables = []
         self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
 
@@ -52,15 +53,16 @@ class Editor:
         if isinstance(node, H.Para):
             if 'cells' in op:
                 raise H.EditError('%s: cells 는 표의 행에 씁니다. 문단에는 text 나 runs 를 씁니다.' % where)
+            old = node.text()
             if 'runs' in op:
                 node.set_runs({int(k): self.val(v) for k, v in op['runs'].items()})
-                if not op.get('keep_style') and any(str(self.val(v) or '').strip() for v in op['runs'].values()):
+                if not op.get('keep_style') and any(str(self.val(v) or '').strip() for v in op['runs'].values()) and looks_guide(old):
                     self.unguide_para(node)
             if 'text' in op:
                 if 'runs' in op:
                     raise H.EditError('%s: text 와 runs 는 함께 쓸 수 없습니다.' % where)
                 node.set_text(self.val(op['text']))
-                if not op.get('keep_style') and str(self.val(op['text']) or '').strip():
+                if not op.get('keep_style') and str(self.val(op['text']) or '').strip() and looks_guide(old):
                     self.unguide_para(node)
         elif isinstance(node, H.ParaHolder):
             if 'text' not in op:
@@ -220,6 +222,7 @@ class Editor:
         else:
             # 같은 자리에 여러 번 넣으면 넣은 순서대로 놓인다.
             (anchor.before if before else anchor.after).append(news[0])
+            self.cloned.append(news[0])
         if name:
             self.doc.names[name] = news[0]
         if 'rows' in op:
@@ -229,6 +232,37 @@ class Editor:
                 self.apply_content(n, {'cells': cells}, where)
         else:
             self.apply_content(news[0], op, where)
+
+    def renumber_clones(self):
+        """복제한 문단이 ①·❶·기호 글꼴 번호로 시작하면, 앞 같은 모양 문단의 번호 다음 것으로 올린다 (③ 다음 복제가 ③ 으로 남지 않게)."""
+        if not self.cloned:
+            return
+        mine = {id(c) for c in self.cloned}
+        def lead(p):
+            t = p.text().lstrip()
+            return t[:1] if t and glyph_family(t[0]) else ''
+        def ppr(p):
+            m = re.search(r'paraPrIDRef="(\d+)"', p.own())
+            return m.group(1) if m else None
+        for sec in self.doc.sections:
+            seen = []
+            for p in H.flatten(sec.paras):
+                if not isinstance(p, H.Para):
+                    continue
+                g = lead(p)
+                if g and id(p) in mine:
+                    prev = next((q for q in reversed(seen) if ppr(q) == ppr(p) and glyph_family(lead(q)) == glyph_family(g)), None)
+                    if prev is not None and ord(g) <= ord(lead(prev)):
+                        ng = chr(ord(lead(prev)) + 1)
+                        if glyph_family(ng) == glyph_family(g):
+                            for i, x in enumerate(p.parts):
+                                if isinstance(x, str) and re.search(r'<hp:t>[^<]*' + re.escape(g), x):
+                                    p.parts[i] = re.sub(r'(<hp:t>[^<]*?)' + re.escape(g), lambda m: m.group(1) + ng, x, count=1)
+                                    p.touched = True
+                                    self.renumbered.append(p)
+                                    break
+                if g:
+                    seen.append(p)
 
     def check_name(self, name, where):
         if not re.fullmatch(r'[A-Za-z가-힣_][\w가-힣]*', name) or re.fullmatch(r'[sptxrck]\d+', name):
@@ -921,7 +955,7 @@ class Editor:
                        'pick': {'op', 'at', 'near', 'side', 'choose'},
                        'sort': {'op', 'from', 'to', 'by', 'desc', 'renumber'},
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
-                       'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off'},
+                       'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off', 'whole'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
                        'tabstop': {'op', 'at', 'pos', 'inset', 'leader'},
@@ -954,6 +988,28 @@ def all_paras(doc):
     return out
 
 
+GUIDE_WORDS = re.compile(r'^\s*[※*]|작성|기재|입력|예시|삭제|참고하여|이곳에|여기에')
+
+
+def looks_guide(old):
+    """고치기 전 글이 안내 문구였는지 (빈 줄이거나 ※·작성·예시 같은 말). 청색 제목처럼 꾸민 글은 모양을 그대로 둔다."""
+    return not str(old or '').strip() or bool(GUIDE_WORDS.search(str(old)))
+
+
+def glyph_family(c):
+    """번호 기호의 무리 이름 (①…, ❶…, ⑴…, ⒈…, 기호 글꼴의 사용자 정의 글자). 번호 기호가 아니면 None."""
+    if not c:
+        return None
+    o = ord(c)
+    for name, lo, hi in (('circled', 0x2460, 0x2473), ('paren', 0x2474, 0x2487), ('dot', 0x2488, 0x249B),
+                         ('neg', 0x2776, 0x277F), ('sans', 0x2780, 0x2789), ('negsans', 0x278A, 0x2793)):
+        if lo <= o <= hi:
+            return name
+    if 0xE000 <= o <= 0xF8FF or 0xF0000 <= o <= 0x10FFFD:
+        return 'pua%x' % (o >> 4)          # 기호 글꼴 번호는 대개 이웃한 자리에 줄지어 있다
+    return None
+
+
 def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
     """견본에 명령을 적용한 문서와 편집기를 돌려준다 (저장은 하지 않는다)."""
     doc = H.Document(source)
@@ -962,6 +1018,7 @@ def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
     ed = Editor(doc, facts)
     ed.base_dir = base_dir or os.path.dirname(os.path.abspath(source))
     ed.run(ops or [])
+    ed.renumber_clones()
     return doc, ed
 
 
@@ -1021,6 +1078,8 @@ def main():
         print('\n서명 표시를 남기고 그 앞에 글자를 넣은 칸: ' + ', '.join(ed.kept_seal))
     if ed.restyled:
         print('\n안내 문구의 색·기울임 대신 보통 글자 모양으로 넣은 곳 (모양을 그대로 두려면 명령에 "keep_style": true): ' + ', '.join(ed.restyled))
+    if ed.renumbered:
+        print('\n복제한 문단의 번호 기호를 앞 번호 다음 것으로 올린 곳 %d개 (뒤에 원래 있던 번호는 그대로이니 한글에서 확인)' % len(ed.renumbered))
     if left:
         print('\n손대지 않아 원본 글자가 그대로 남은 곳 (! 는 숫자가 들어 있어 이전 문서의 날짜·인원·연락처일 수 있는 곳):')
         order = stale + [x for x in left if x not in stale]

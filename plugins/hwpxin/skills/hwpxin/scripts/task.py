@@ -513,6 +513,32 @@ STALE_NUM = re.compile(r'\d{2,}|\d\s*(?:월|일|년|명|원|회|차|교|개|시|
 GUIDE = re.compile(r'예시|예\)|예:|\(예|기재|기입|작성\s*요령|작성\s*가능|유의|삭제|00|○○|이내|※')
 
 
+PAGE_LIMIT = re.compile(r'\d+\s*(?:쪽|매|페이지)\s*(?:\([^)]{0,12}\)\s*)?(?:이내|초과\s*금지|를?\s*넘지\s*않)')
+
+
+def page_limits(source, ops):
+    """양식(남긴 범위 안)에 적힌 분량 제한 글귀. 남기기(keep)가 있으면 그 범위의 것만 본다."""
+    if not str(source).lower().endswith('.hwpx'):
+        return []
+    try:
+        doc = H.Document(source)
+    except Exception:
+        return []
+    spans = [(o.get('from'), o.get('to')) for o in ops if o.get('op') == 'keep' and o.get('from')]
+    def num(addr):
+        m = re.match(r'p(\d+)', str(addr or ''))
+        return int(m.group(1)) if m else None
+    found = []
+    for sec in doc.sections:
+        for p in sec.paras:
+            i = num(p.addr)
+            if spans and not any(num(f) is not None and i is not None and num(f) <= i <= (num(t) if num(t) is not None else num(f)) for f, t in spans):
+                continue
+            for q in H.walk_paras(p):
+                found += [m.group(0) for m in PAGE_LIMIT.finditer(q.text())]
+    return sorted(set(found))
+
+
 def cmd_build(a):
     task = Task(a.dir)
     problems, notes, cited = check(task)
@@ -555,6 +581,10 @@ def cmd_build(a):
         if moved:
             report['notes'].append('out/%s.hwpx: 지운 문단에 있던 %s 을(를) 남은 첫 문단으로 옮겼습니다. 따라오지 않게 하려면 명령 파일에 "keep_header": false 를 적으세요.'
                                    % (name, ', '.join(sorted(set(moved)))))
+        limits = page_limits(source, spec.get('ops') or [])
+        if limits:
+            report['notes'].append('out/%s.hwpx: 양식에 분량 제한이 있습니다 (%s). 한글에서 쪽 수를 확인하세요 (화면을 보지 못해 쪽 수를 셀 수 없음).'
+                                   % (name, ', '.join('"%s"' % x for x in limits)))
         report['outputs'].append(os.path.relpath(out, task.dir))
         report['unfilled'] |= set(fx.unfilled)
         report['doc_unfilled'] |= set(fx.unfilled)

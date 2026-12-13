@@ -401,6 +401,12 @@ class Para(Node):
         if text == '' or text is None:
             self.set_runs({i: '' for i in range(len(sl))})    # 통째로 비우면 글머리표도 지운다 (빈 칸에 "- " 만 남지 않게)
             return
+        old = self.text().lstrip()
+        new = str(text)
+        if old and (0xE000 <= ord(old[0]) <= 0xF8FF or ord(old[0]) >= 0xF0000) and new.lstrip().startswith('•'):
+            # 읽기 화면은 기호 글꼴 번호를 • 로 보여 준다. 그 • 를 그대로 적으면 원래 번호 기호로 넣는다.
+            k = len(new) - len(new.lstrip())
+            text = new[:k] + old[0] + new.lstrip()[1:]
         mapping = {i: '' for i, (_, t) in enumerate(sl) if WORD.search(t)}
         # 남겨 두는 글머리표("- ", "○ ")와 같은 표를 새 글자도 앞에 달고 있으면 한 번만 찍히게 뗀다 ("- - 구입" 이 되지 않게)
         mark = ''.join(t for i, (_, t) in enumerate(sl) if i < d and i not in mapping).strip()
