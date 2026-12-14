@@ -8,6 +8,7 @@
 칸의 위치 번호(cellAddr), 표의 행·열 수, 칸 너비는 저장할 때 normalize() 가 다시 쓴다.
 """
 import copy
+import json
 import random
 import re
 
@@ -1276,3 +1277,93 @@ def para_with_break(doc, pp_id, keep_next=None, keep_lines=None):
     if x == src.group(0):
         return str(pp_id)
     return _header_add(doc, 'paraPr', 'paraProperties', x)
+
+
+# ---------------------------------------------------------------- 명단 순서 점검
+
+ORDER_RULE = re.compile(r'[^\n]{0,30}?(?:가나다|이름|성명)\s*(?:순|차례)[^\n]{0,15}')
+NAME_HEADS = {'이름', '성명', '학생명', '학생이름', '학생성명', '교원명', '교사명', '성명(한글)', '이름(한글)', '참가자', '참가자명'}
+NUM_HEADS = {'번호', '연번', '순번', '순', 'no', 'no.'}
+GROUP_HEADS = {'학년', '반', '학급', '학년반', '학년-반', '학년/반'}
+BLANK_NAME = re.compile(r'^[○◯O0\-–—·.]*$')
+
+
+def order_rule(texts):
+    """글들 가운데 이름순(가나다순) 작성을 요구하는 말. 없으면 None."""
+    for t in texts:
+        for line in (t or '').splitlines():
+            m = ORDER_RULE.search(line)
+            if m and not re.search(r'역순|무관|상관\s*없', m.group(0)):
+                return ' '.join(m.group(0).split())
+    return None
+
+
+def _name_list(table):
+    """머리 행에 이름 칸이 있는 표의 (이름 열, 묶음 열들, [(행 주소, 이름, 묶음 값)]). 명단 표가 아니면 None."""
+    try:
+        L = Layout(table)
+    except H.EditError:
+        return None
+    for i in range(min(3, L.nrows)):
+        heads = {}
+        for j in range(L.ncols):
+            c = L.grid[(i, j)]
+            if L.pos[id(c)] == (i, j):
+                heads[H.squash(c.text())] = j
+        col = next((heads[h] for h in heads if h in NAME_HEADS), None)
+        if col is None:
+            continue
+        groups = [heads[h] for h in heads if h in GROUP_HEADS]
+        num = next((heads[h] for h in heads if h.lower() in NUM_HEADS), None)
+        start = i + L.grid[(i, col)].rowspan
+        rows = []
+        for r in range(start, L.nrows):
+            c = L.grid[(r, col)]
+            if L.pos[id(c)][0] != r:
+                continue
+            name = H.squash(c.text())
+            if not name or BLANK_NAME.match(name) or TOTAL_ROW.match(name):
+                continue
+            rows.append((L.rows[r].addr, name, tuple(sort_value(L.grid[(r, g)].text()) or ('text', '') for g in groups)))
+        return col, groups, num, rows
+    return None
+
+
+def name_order_check(doc, texts=(), ops=None):
+    """공문·서식이 이름순(가나다순)을 요구하는데 명단 표의 이름이 그 순서가 아닌 곳.
+    (sort 명령 또는 None, 알릴 글 또는 None). 명령에 sort 가 없으면 더할 sort 명령을 낸다."""
+    own = []
+    for sec in doc.sections:
+        if not getattr(sec, 'deleted', False):
+            own.extend(q.text() for p in sec.paras for q in H.walk_paras(p))
+    rule = order_rule(['\n'.join(own)] + list(texts))
+    if not rule:
+        return None, None
+    grouped = bool(re.search(r'학년|반별|학급', rule))
+    for sec in doc.sections:
+        if getattr(sec, 'deleted', False):
+            continue
+        for p in sec.paras:
+            for t in H.walk_tables(p):
+                got = _name_list(t)
+                if not got or len(got[3]) < 2:
+                    continue
+                col, groups, num, rows = got
+                use_groups = grouped and groups
+                key = (lambda r: r[2] + (('text', r[1]),)) if use_groups else (lambda r: ('text', r[1]))
+                if [key(r) for r in rows] == sorted(key(r) for r in rows):
+                    continue
+                op = {'op': 'sort', 'from': rows[0][0], 'to': rows[-1][0], 'by': (groups + [col]) if use_groups else col}
+                if num is not None:
+                    op['renumber'] = num
+                names = ', '.join(r[1] for r in rows)
+                if any((o or {}).get('op') == 'sort' for o in ops or []):
+                    return None, ('공문·서식의 "%s" 에 따르면 이름순이어야 하는데 sort 뒤에도 %s 표의 이름이 그 순서가 아닙니다: %s. '
+                                  'sort 의 범위와 기준 열을 확인한다 (예: %s).' % (rule, t.addr, names, json.dumps(op, ensure_ascii=False)))
+                return op, ('공문·서식의 "%s" 에 따라 %s 표의 이름을 가나다순으로 정렬했습니다 (원래 순서: %s). '
+                            '순서를 그대로 두어야 하면 명령 파일에 "keep_order": true 를 적는다.' % (rule, t.addr, names))
+    return None, None
+
+
+def json_list(v):
+    return '[%s]' % ', '.join(map(str, v)) if isinstance(v, list) else str(v)

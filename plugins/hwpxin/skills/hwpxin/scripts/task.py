@@ -56,7 +56,8 @@ class XlsxDoc:
             if p.addr == addr:
                 return p
         raise ValueError('%s: 값이 있는 칸이 아닙니다. read_hwpx.py 로 칸 주소를 확인하세요.' % addr)
-from edit_hwpx import apply_ops, all_paras, untouched, STALE
+from edit_hwpx import apply_ops, all_paras, untouched, plain_text, STALE
+import tablelib as T
 from lint import lint_hwpx, RAW
 
 NFC = lambda s: unicodedata.normalize('NFC', s)
@@ -729,9 +730,22 @@ def cmd_build(a):
         try:
             fx = F.Facts(values, meta)
             keep = spec.get('keep_header', True)
-            doc, ed = apply_ops(source, spec.get('ops'), fx, keep, base_dir=task.dir)
+            ops = list(spec.get('ops') or [])
+            doc, ed = apply_ops(source, ops, fx, keep, base_dir=task.dir)
+            fix, order = (None, None) if spec.get('keep_order') else T.name_order_check(
+                doc, [plain_text(task.resolve(p)) for p in task.meta.get('inbound') or []], ops)
+            if fix:
+                tdoc, _ = apply_ops(source, ops, F.Facts(values, meta, mark=True), keep, base_dir=task.dir)
+                if '⟦' in node_text(tdoc.owner.get(id(tdoc.find(fix['from'])))):
+                    order = ('%s 표의 이름이 사실 값({{…}})이라 자동으로 정렬하지 않았습니다. 이름을 가나다순으로 적거나 sort 명령을 더한다. %s'
+                             % (fix['from'].rsplit('.', 1)[0], order))
+                    fix = None
+                else:
+                    ops.append(fix)
+                    fx = F.Facts(values, meta)
+                    doc, ed = apply_ops(source, ops, fx, keep, base_dir=task.dir)
             doc.save(out)
-            tdoc, _ = apply_ops(source, spec.get('ops'), F.Facts(values, meta, mark=True), keep, base_dir=task.dir)
+            tdoc, _ = apply_ops(source, ops, F.Facts(values, meta, mark=True), keep, base_dir=task.dir)
             for sec in tdoc.sections:               # 저장할 때와 같은 정리(구역 설정·머리말 옮기기)를 거치게 한다
                 if not sec.deleted:
                     sec.xml()
@@ -741,6 +755,8 @@ def cmd_build(a):
         many = H.many_forms_note(doc, spec.get('ops'))
         if many:
             report['notes'].append('out/%s.hwpx: %s' % (name, many))
+        if order:
+            report['notes'].append('out/%s.hwpx: %s' % (name, order))
         moved = [w.split(' (')[0] for sec in doc.sections for w in getattr(sec, 'moved', [])]
         if moved:
             report['notes'].append('out/%s.hwpx: 지운 문단에 있던 %s 을(를) 남은 첫 문단으로 옮겼습니다. 따라오지 않게 하려면 명령 파일에 "keep_header": false 를 적으세요.'

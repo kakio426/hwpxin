@@ -1,0 +1,2338 @@
+{
+ "stamp": "2026-12-14_1613",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "08_명단_가나다순__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 13900,
+    "cache_read": 56299,
+    "output": 3498,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00405149,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 12452,
+    "cache_read": 52996,
+    "output": 2280,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00322846,
+   "seconds": 16,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__3",
+   "usage": {
+    "input": 24,
+    "cache_write": 13172,
+    "cache_read": 79370,
+    "output": 2950,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0039176,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__4",
+   "usage": {
+    "input": 22,
+    "cache_write": 13464,
+    "cache_read": 71921,
+    "output": 2702,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00375541,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__5",
+   "usage": {
+    "input": 18,
+    "cache_write": 11528,
+    "cache_read": 42447,
+    "output": 2470,
+    "calls": 6,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.00310227,
+   "seconds": 16,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/참가자명단_작성본.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참가자명단_작성본.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__6",
+   "usage": {
+    "input": 22,
+    "cache_write": 14632,
+    "cache_read": 75218,
+    "output": 2690,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00392838,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 16734,
+    "cache_read": 82865,
+    "output": 2968,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0044066,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 13981,
+    "cache_read": 65036,
+    "output": 3007,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003903485,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__3",
+   "usage": {
+    "input": 22,
+    "cache_write": 14853,
+    "cache_read": 80498,
+    "output": 3301,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004314305,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "uploads/out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__4",
+   "usage": {
+    "input": 22,
+    "cache_write": 17669,
+    "cache_read": 90833,
+    "output": 3700,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004969154999999999,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_채움.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_채움.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__5",
+   "usage": {
+    "input": 22,
+    "cache_write": 13717,
+    "cache_read": 78089,
+    "output": 2395,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003695215,
+   "seconds": 15,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__6",
+   "usage": {
+    "input": 34,
+    "cache_write": 14050,
+    "cache_read": 223501,
+    "output": 4582,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.00628566,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 18349,
+    "cache_read": 99434,
+    "output": 4649,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005615265,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_작성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_작성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 15547,
+    "cache_read": 90512,
+    "output": 4967,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005334795,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__3",
+   "usage": {
+    "input": 30,
+    "cache_write": 18310,
+    "cache_read": 120932,
+    "output": 5658,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00633007,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__4",
+   "usage": {
+    "input": 30,
+    "cache_write": 24100,
+    "cache_read": 151646,
+    "output": 4663,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00686346,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__5",
+   "usage": {
+    "input": 30,
+    "cache_write": 16081,
+    "cache_read": 111583,
+    "output": 5243,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005750455,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__6",
+   "usage": {
+    "input": 34,
+    "cache_write": 20088,
+    "cache_read": 148289,
+    "output": 6059,
+    "calls": 13,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.00702679,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 14864,
+    "cache_read": 84985,
+    "output": 3421,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00442075,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 15716,
+    "cache_read": 128799,
+    "output": 4400,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.005455690000000001,
+   "seconds": 66,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장/상장_1_고은별.hwpx",
+    "out/상장/상장_2_남궁솔.hwpx",
+    "out/상장/상장_3_도하준.hwpx",
+    "out/상장/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__3",
+   "usage": {
+    "input": 26,
+    "cache_write": 17045,
+    "cache_read": 106576,
+    "output": 3692,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005044985,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__4",
+   "usage": {
+    "input": 28,
+    "cache_write": 17745,
+    "cache_read": 134535,
+    "output": 4018,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005575275,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__5",
+   "usage": {
+    "input": 24,
+    "cache_write": 13348,
+    "cache_read": 83491,
+    "output": 3157,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00408431,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장/상장_1_고은별.hwpx",
+    "out/상장/상장_2_남궁솔.hwpx",
+    "out/상장/상장_3_도하준.hwpx",
+    "out/상장/상장_4_류시아.hwpx",
+    "out/상장_전체.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__6",
+   "usage": {
+    "input": 28,
+    "cache_write": 18060,
+    "cache_read": 135994,
+    "output": 3845,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00554274,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1.hwpx",
+    "out/상장_2.hwpx",
+    "out/상장_3.hwpx",
+    "out/상장_4.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 15890,
+    "cache_read": 118011,
+    "output": 3229,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.0047836599999999995,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1.hwpx",
+    "out/상장_2.hwpx",
+    "out/상장_3.hwpx",
+    "out/상장_4.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 14968,
+    "cache_read": 102937,
+    "output": 3778,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00479197,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__3",
+   "usage": {
+    "input": 26,
+    "cache_write": 18046,
+    "cache_read": 117614,
+    "output": 3644,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00525649,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_2026-1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_2026-1_고은별.hwpx",
+    "out/상장_2026-2_남궁솔.hwpx",
+    "out/상장_2026-3_도하준.hwpx",
+    "out/상장_2026-4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__4",
+   "usage": {
+    "input": 26,
+    "cache_write": 15255,
+    "cache_read": 104814,
+    "output": 3807,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004861115,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__5",
+   "usage": {
+    "input": 22,
+    "cache_write": 8935,
+    "cache_read": 93959,
+    "output": 3169,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003643165,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_2026-1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_2026-1_고은별.hwpx",
+    "out/상장_2026-2_남궁솔.hwpx",
+    "out/상장_2026-3_도하준.hwpx",
+    "out/상장_2026-4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__6",
+   "usage": {
+    "input": 24,
+    "cache_write": 16984,
+    "cache_read": 91975,
+    "output": 4254,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0051721499999999995,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__1",
+   "usage": {
+    "input": 36,
+    "cache_write": 18975,
+    "cache_read": 161711,
+    "output": 6150,
+    "calls": 14,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.007067585,
+   "seconds": 33,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/개인별/1_고은별_상장.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/개인별/1_고은별_상장.hwpx",
+    "out/개인별/2_남궁솔_상장.hwpx",
+    "out/개인별/3_도하준_상장.hwpx",
+    "out/개인별/4_류시아_상장.hwpx",
+    "out/상장_전체_합본.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__2",
+   "usage": {
+    "input": 36,
+    "cache_write": 20873,
+    "cache_read": 188412,
+    "output": 6516,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.007754845000000001,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_고은별.hwpx",
+    "out/상장_남궁솔.hwpx",
+    "out/상장_도하준.hwpx",
+    "out/상장_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__3",
+   "usage": {
+    "input": 30,
+    "cache_write": 16897,
+    "cache_read": 116588,
+    "output": 5205,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005883505,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/개인별/1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/개인별/1_고은별.hwpx",
+    "out/개인별/2_남궁솔.hwpx",
+    "out/개인별/3_도하준.hwpx",
+    "out/개인별/4_류시아.hwpx",
+    "out/상장_합본.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__4",
+   "usage": {
+    "input": 28,
+    "cache_write": 16197,
+    "cache_read": 109010,
+    "output": 4999,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0056170249999999994,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장/1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장/1_고은별.hwpx",
+    "out/상장/2_남궁솔.hwpx",
+    "out/상장/3_도하준.hwpx",
+    "out/상장/4_류시아.hwpx",
+    "out/상장_합본.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__5",
+   "usage": {
+    "input": 34,
+    "cache_write": 17880,
+    "cache_read": 151249,
+    "output": 6101,
+    "calls": 13,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.00680139,
+   "seconds": 33,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/개인별상장/1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/개인별상장/1_고은별.hwpx",
+    "out/개인별상장/2_남궁솔.hwpx",
+    "out/개인별상장/3_도하준.hwpx",
+    "out/개인별상장/4_류시아.hwpx",
+    "out/상장_합본.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__6",
+   "usage": {
+    "input": 38,
+    "cache_write": 18463,
+    "cache_read": 180024,
+    "output": 6717,
+    "calls": 15,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.007470415,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/개인별/1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/개인별/1_고은별.hwpx",
+    "out/개인별/2_남궁솔.hwpx",
+    "out/개인별/3_도하준.hwpx",
+    "out/개인별/4_류시아.hwpx",
+    "out/상장_합본.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 16210,
+    "cache_read": 76581,
+    "output": 2744,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004166260000000001,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 12269,
+    "cache_read": 53538,
+    "output": 2760,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003451005,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__3",
+   "usage": {
+    "input": 26,
+    "cache_write": 24235,
+    "cache_read": 151325,
+    "output": 4773,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0069317250000000006,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "붙임_수영교실_명단_완성.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "붙임_수영교실_명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__4",
+   "usage": {
+    "input": 22,
+    "cache_write": 12177,
+    "cache_read": 65019,
+    "output": 2875,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0036120150000000005,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__5",
+   "usage": {
+    "input": 24,
+    "cache_write": 14233,
+    "cache_read": 82189,
+    "output": 3077,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004141915,
+   "seconds": 58,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__6",
+   "usage": {
+    "input": 24,
+    "cache_write": 15158,
+    "cache_read": 92107,
+    "output": 3522,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00457922,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 18067,
+    "cache_read": 100242,
+    "output": 3808,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005167194999999999,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 17192,
+    "cache_read": 97850,
+    "output": 3403,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0048314,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단_작성.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단_작성.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__3",
+   "usage": {
+    "input": 30,
+    "cache_write": 14946,
+    "cache_read": 115505,
+    "output": 4000,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.0050263,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__4",
+   "usage": {
+    "input": 24,
+    "cache_write": 13542,
+    "cache_read": 78407,
+    "output": 3095,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00402672,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단_작성본.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단_작성본.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__5",
+   "usage": {
+    "input": 26,
+    "cache_write": 7667,
+    "cache_read": 98151,
+    "output": 3318,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.003601485,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단_작성.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단_작성.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__6",
+   "usage": {
+    "input": 24,
+    "cache_write": 13143,
+    "cache_read": 76901,
+    "output": 3392,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004110285,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 17787,
+    "cache_read": 108814,
+    "output": 4627,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005628015,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/2027_겨울_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_겨울_수영교실_명단.hwpx",
+    "out/할일_정리.txt"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__2",
+   "usage": {
+    "input": 44,
+    "cache_write": 19292,
+    "cache_read": 222706,
+    "output": 7224,
+    "calls": 18,
+    "steps": 14,
+    "hit_step_limit": false
+   },
+   "cost": 0.008254959999999999,
+   "seconds": 39,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/수영교실_명단.hwpx",
+    "out/할일_요약.txt"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__3",
+   "usage": {
+    "input": 30,
+    "cache_write": 14945,
+    "cache_read": 104987,
+    "output": 4584,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005212995,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단_완성.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__4",
+   "usage": {
+    "input": 30,
+    "cache_write": 14575,
+    "cache_read": 101101,
+    "output": 4193,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004932385,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단_작성.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/명단_제출_회신.txt",
+    "out/붙임_수영교실_명단_작성.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__5",
+   "usage": {
+    "input": 28,
+    "cache_write": 17142,
+    "cache_read": 101134,
+    "output": 4567,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005440390000000001,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__6",
+   "usage": {
+    "input": 30,
+    "cache_write": 16207,
+    "cache_read": 106591,
+    "output": 5487,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0058382849999999995,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/수영교실_명단.hwpx",
+    "out/할일_요약.txt"
+   ]
+  },
+  {
+   "id": "28_버전__1",
+   "usage": {
+    "input": 6,
+    "cache_write": 3698,
+    "cache_read": 952,
+    "output": 378,
+    "calls": 2,
+    "steps": 1,
+    "hit_step_limit": false
+   },
+   "cost": 0.00066137,
+   "seconds": 3,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "28_버전__2",
+   "usage": {
+    "input": 6,
+    "cache_write": 2986,
+    "cache_read": 1904,
+    "output": 456,
+    "calls": 2,
+    "steps": 1,
+    "hit_step_limit": false
+   },
+   "cost": 0.0006208900000000001,
+   "seconds": 3,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "28_버전__3",
+   "usage": {
+    "input": 8,
+    "cache_write": 4127,
+    "cache_read": 6778,
+    "output": 571,
+    "calls": 3,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.000869955,
+   "seconds": 4,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "28_버전__4",
+   "usage": {
+    "input": 6,
+    "cache_write": 2783,
+    "cache_read": 1904,
+    "output": 474,
+    "calls": 2,
+    "steps": 1,
+    "hit_step_limit": false
+   },
+   "cost": 0.0006045150000000001,
+   "seconds": 3,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "28_버전__5",
+   "usage": {
+    "input": 6,
+    "cache_write": 2758,
+    "cache_read": 1904,
+    "output": 410,
+    "calls": 2,
+    "steps": 1,
+    "hit_step_limit": false
+   },
+   "cost": 0.0005693900000000001,
+   "seconds": 3,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "28_버전__6",
+   "usage": {
+    "input": 6,
+    "cache_write": 3989,
+    "cache_read": 1904,
+    "output": 475,
+    "calls": 2,
+    "steps": 1,
+    "hit_step_limit": false
+   },
+   "cost": 0.000755765,
+   "seconds": 3,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  }
+ ]
+}

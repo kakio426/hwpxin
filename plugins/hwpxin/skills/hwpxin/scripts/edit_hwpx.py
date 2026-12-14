@@ -977,6 +977,43 @@ class Editor:
             self.count[kind] += 1
 
 
+def plain_text(path):
+    """공문 본문·붙임의 글자 (명단 순서 같은 작성 규칙을 찾을 때 쓴다). 읽지 못하면 빈 글."""
+    low = path.lower()
+    try:
+        if low.endswith('.odt'):
+            from odt import OdtDoc
+            return '\n'.join(p.plain for p in OdtDoc(path).paras)
+        if low.endswith('.hwpx'):
+            d = H.Document(path)
+            return '\n'.join(q.text() for sec in d.sections for p in sec.paras for q in H.walk_paras(p))
+        if low.endswith(('.docx', '.pptx')):
+            from office import OfficeDoc
+            return '\n'.join(p.plain for p in OfficeDoc(path).paras)
+    except Exception:
+        pass
+    return ''
+
+
+def nearby_texts(source, out=None, limit=8):
+    """원본과 같은 폴더에 함께 온 문서들(공문 본문 등)의 글자."""
+    d = os.path.dirname(os.path.abspath(source))
+    skip = {os.path.abspath(source), os.path.abspath(out) if out else ''}
+    try:
+        names = sorted(os.listdir(d))
+    except OSError:
+        return []
+    found = []
+    for n in names:
+        p = os.path.join(d, n)
+        if p in skip or not n.lower().endswith(('.odt', '.hwpx', '.docx')) or os.path.getsize(p) > 5 << 20:
+            continue
+        found.append(plain_text(p))
+        if len(found) >= limit:
+            break
+    return found
+
+
 def all_paras(doc):
     """문서의 모든 문단을 최종 순서대로 (표의 칸과 글상자 안 포함)."""
     out = []
@@ -1091,8 +1128,13 @@ def main():
     if source.lower().endswith('.xlsx'):
         return fill_xlsx(source, spec.get('ops'), facts, values, a.out)
     try:
-        doc, ed = apply_ops(source, spec.get('ops'), facts, spec.get('keep_header', True),
-                            base_dir=os.path.dirname(os.path.abspath(a.ops)))
+        ops = spec.get('ops')
+        base = os.path.dirname(os.path.abspath(a.ops))
+        doc, ed = apply_ops(source, ops, facts, spec.get('keep_header', True), base_dir=base)
+        fix, order_note = (None, None) if spec.get('keep_order') else T.name_order_check(doc, nearby_texts(source, a.out), ops)
+        if fix:
+            facts = Facts(values, meta)
+            doc, ed = apply_ops(source, list(ops or []) + [fix], facts, spec.get('keep_header', True), base_dir=base)
         doc.save(a.out, clean_meta=not a.keep_meta)
         left = untouched(doc)
     except (H.EditError, FactError) as e:
@@ -1104,6 +1146,8 @@ def main():
     note = H.many_forms_note(doc, spec.get('ops'))
     if note:
         print('\n' + note)
+    if order_note:
+        print('\n' + order_note)
     if ed.kept_seal:
         print('\n서명 표시를 남기고 그 앞에 글자를 넣은 칸: ' + ', '.join(ed.kept_seal))
     if ed.restyled:

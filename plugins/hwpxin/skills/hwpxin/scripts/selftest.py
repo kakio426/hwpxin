@@ -970,6 +970,30 @@ def main():
         expect([h[0][:6] for h in heads] == ['[서식 2]', '<서식 3>'] and H.many_forms_note(H.Document(fmx), [{'op': 'set'}])
                and not H.many_forms_note(H.Document(fmx), [{'op': 'keep', 'from': heads[0][1], 'to': heads[0][2]}]),
                '서식이 여럿인 파일을 하나도 덜지 않고 채우면 알린다 (번호 붙은 제목, <서식 N> 도 찾음)')
+        def roster(rule, ops_rows, extra=None):
+            src = os.path.join(tmp, '명단양식.json')
+            body = ([{'p': rule}] if rule else []) + [{'table': {'rows': [['번호', '학년', '이름', '비고']] + [[str(k), '', '', ''] for k in range(1, 5)]}}]
+            dump(src, {'preset': '신청서', 'title': '참가자 명단', 'body': body})
+            sx = os.path.join(tmp, '명단양식.hwpx')
+            run(os.path.join(HERE, 'newdoc.py'), src, '-o', sx)
+            tb = next(t for sec in H.Document(sx).sections for p in sec.paras for t in H.walk_tables(p))
+            spec = {'source': sx, 'ops': [{'op': 'set', 'at': '%s.r%d' % (tb.addr, k + 1), 'cells': [None] + r + [None]} for k, r in enumerate(ops_rows)]}
+            spec.update(extra or {})
+            dump(os.path.join(tmp, 'r.json'), spec)
+            rp = os.path.join(tmp, 'r.hwpx')
+            out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'r.json'), '-o', rp)
+            L = TL.Layout(H.Document(rp).find(tb.addr))
+            return out, [L.grid[(i, 2)].text() for i in range(1, 1 + len(ops_rows))], [L.grid[(i, 0)].text() for i in range(1, 1 + len(ops_rows))]
+        kids = [['5', '오지후'], ['4', '서윤아'], ['4', '강민서']]
+        out, got, nums = roster('※ 명단은 학생 이름 가나다순으로 작성', kids)
+        expect(got == ['강민서', '서윤아', '오지후'] and nums == ['1', '2', '3'] and '정렬했습니다' in out,
+               '공문·서식이 가나다순을 요구하면 명단 표를 이름순으로 정렬한다 (번호는 다시 매김)')
+        _, got, _ = roster('※ 학년별로 묶어 가나다순으로 작성', [['5', '강하늘'], ['4', '서윤아'], ['4', '강민서']])
+        expect(got == ['강민서', '서윤아', '강하늘'], '학년별 가나다순: 학년이 먼저, 그 안에서 이름순')
+        _, got, _ = roster('', kids)
+        expect(got == ['오지후', '서윤아', '강민서'], '가나다순 요구가 없으면 순서를 바꾸지 않는다')
+        _, got, _ = roster('※ 명단은 가나다순으로 작성', kids, {'keep_order': True})
+        expect(got == ['오지후', '서윤아', '강민서'], '"keep_order": true 면 순서를 그대로 둔다')
         gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
         mq = gdoc3.find(gaddr)
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())
