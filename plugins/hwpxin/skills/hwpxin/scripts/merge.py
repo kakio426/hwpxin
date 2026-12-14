@@ -145,8 +145,7 @@ def main():
         heads = list(rows[0].keys())
         ops = []
         if a.ops:
-            with open(a.ops, encoding='utf-8') as f:
-                ops = json.load(f)
+            ops = json.loads(H.read_text_arg(a.ops))
             ops = ops.get('ops', ops) if isinstance(ops, dict) else ops
         probe = H.Document(a.template)
         used = set()

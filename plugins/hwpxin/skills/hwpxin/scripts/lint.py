@@ -185,8 +185,7 @@ def main():
         ap.error('--ops, --hwpx, --letter 중 하나는 있어야 합니다.')
     problems, notes = [], []
     if a.ops:
-        with open(a.ops, encoding='utf-8') as f:
-            spec = json.load(f)
+        spec = json.loads(H.read_text_arg(a.ops))
         shared = {}
         if a.facts:
             with open(a.facts, encoding='utf-8') as f:

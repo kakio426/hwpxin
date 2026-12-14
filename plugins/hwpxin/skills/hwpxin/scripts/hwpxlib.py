@@ -42,6 +42,21 @@ class EditError(Exception):
     pass
 
 
+def read_text_arg(path):
+    """명령·원고 파일의 글자. '-' 이면 표준 입력에서 읽는다 (작업 파일을 따로 만들지 않아도 된다)."""
+    import sys
+    if path == '-':
+        return sys.stdin.buffer.read().decode('utf-8-sig')
+    with open(path, encoding='utf-8-sig') as f:
+        return f.read()
+
+
+def arg_dir(path):
+    """상대 경로의 기준 폴더: 명령 파일이 있는 곳, 표준 입력이면 지금 폴더."""
+    import os
+    return os.getcwd() if path == '-' else os.path.dirname(os.path.abspath(path))
+
+
 def setup_io():
     """한글이 깨지거나 출력 오류로 멈추지 않게 한다 (Windows 의 cp949 콘솔 대비)."""
     import sys

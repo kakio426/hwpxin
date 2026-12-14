@@ -251,9 +251,8 @@ def main():
     ap.add_argument('-o', '--out', required=True)
     ap.add_argument('--key', help='정답·성취기준 표 파일')
     a = ap.parse_args()
-    base = os.path.dirname(os.path.abspath(a.spec))
-    with open(a.spec, encoding='utf-8') as f:
-        spec = json.load(f)
+    base = H.arg_dir(a.spec)
+    spec = json.loads(H.read_text_arg(a.spec))
     if spec.get('base') == '공통':
         apply_common(spec)
     template = os.path.join(base, spec['template'])

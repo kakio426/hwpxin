@@ -994,6 +994,18 @@ def main():
         expect(got == ['오지후', '서윤아', '강민서'], '가나다순 요구가 없으면 순서를 바꾸지 않는다')
         _, got, _ = roster('※ 명단은 가나다순으로 작성', kids, {'keep_order': True})
         expect(got == ['오지후', '서윤아', '강민서'], '"keep_order": true 면 순서를 그대로 둔다')
+        sp = os.path.join(tmp, '표준입력')
+        os.makedirs(sp, exist_ok=True)
+        shutil.copy(SAMPLE, os.path.join(sp, '견본.hwpx'))
+        r = subprocess.run([sys.executable, '-B', os.path.join(HERE, 'edit_hwpx.py'), '-', '-o', '결과.hwpx'], cwd=sp,
+                           input=json.dumps({'source': '견본.hwpx', 'ops': [{'op': 'set', 'at': 'p0', 'text': '표준 입력 확인'}]}, ensure_ascii=False).encode('utf-8'),
+                           capture_output=True)
+        r2 = subprocess.run([sys.executable, '-B', os.path.join(HERE, 'newdoc.py'), '-', '-o', '새문서.hwpx'], cwd=sp,
+                            input=json.dumps({'preset': '신청서', 'title': '표준 입력 원고', 'body': [{'p': '가'}]}, ensure_ascii=False).encode('utf-8'),
+                            capture_output=True)
+        expect(r.returncode == 0 and r2.returncode == 0 and sorted(os.listdir(sp)) == ['견본.hwpx', '결과.hwpx', '새문서.hwpx']
+               and '표준 입력 확인' in texts(os.path.join(sp, '결과.hwpx'))[0] and '표준 입력 원고' in ' '.join(texts(os.path.join(sp, '새문서.hwpx'))),
+               '명령·원고를 표준 입력(-)으로 받는다 (작업 파일을 남기지 않고, 견본은 지금 폴더 기준)')
         gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
         mq = gdoc3.find(gaddr)
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())

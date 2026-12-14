@@ -1095,22 +1095,21 @@ def fill_xlsx(source, ops, facts, values, out):
 def main():
     H.setup_io()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('ops')
+    ap.add_argument('ops', help="명령 파일 (.json). '-' 이면 표준 입력에서 읽는다")
     ap.add_argument('-o', '--out', required=True)
     ap.add_argument('--source', help='견본 HWPX (명령 파일의 source 보다 우선)')
     ap.add_argument('--facts', help='여러 문서가 함께 쓰는 사실 파일(JSON)')
     ap.add_argument('--keep-meta', action='store_true', help='원본의 제목·작성자·날짜 정보를 지우지 않는다')
     ap.add_argument('--max-untouched', type=int, default=200)
     a = ap.parse_args()
-    with open(a.ops, encoding='utf-8') as f:
-        spec = json.load(f)
+    spec = json.loads(H.read_text_arg(a.ops))
     if isinstance(spec, list):          # 명령 목록만 적은 파일도 받는다
         spec = {'ops': spec}
     source = a.source or spec.get('source')
     if not source:
         raise SystemExit('견본을 정하지 않았습니다. 명령 파일에 "source" 를 넣거나 --source 를 주세요.')
     if not os.path.isabs(source) and not a.source:
-        near_ops = os.path.join(os.path.dirname(os.path.abspath(a.ops)), source)
+        near_ops = os.path.join(H.arg_dir(a.ops), source)
         # 명령 파일이 있는 폴더 기준이 먼저다. 거기 없고 지금 폴더 기준으로는 있으면 그것을 쓴다 (흔한 착각)
         def there(x):
             return os.path.exists(H.bundled(x))   # 묶음 안의 양식은 글자 형태로 들어 있다
@@ -1129,7 +1128,7 @@ def main():
         return fill_xlsx(source, spec.get('ops'), facts, values, a.out)
     try:
         ops = spec.get('ops')
-        base = os.path.dirname(os.path.abspath(a.ops))
+        base = H.arg_dir(a.ops)
         doc, ed = apply_ops(source, ops, facts, spec.get('keep_header', True), base_dir=base)
         fix, order_note = (None, None) if spec.get('keep_order') else T.name_order_check(doc, nearby_texts(source, a.out), ops)
         if fix:

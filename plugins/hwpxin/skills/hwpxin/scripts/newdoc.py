@@ -1098,14 +1098,17 @@ def main():
     except ImportError:
         pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('spec', help='원고 파일 (.json)')
+    ap.add_argument('spec', help="원고 파일 (.json). '-' 이면 표준 입력에서 읽는다")
     ap.add_argument('-o', '--out', required=True, help='만들 파일 (.hwpx)')
     ap.add_argument('--preset', help='문서 종류: %s (원고에 적은 것보다 앞선다)' % ', '.join(PRESETS))
     ap.add_argument('--style', help='우리 학교 서식 묶음 (stylepack.py 가 만든 .json, 원고에 적은 것보다 앞선다)')
     a = ap.parse_args()
     try:
-        with open(a.spec, encoding='utf-8-sig') as f:
-            spec = json.load(f)
+        if a.spec == '-':
+            spec = json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))
+        else:
+            with open(a.spec, encoding='utf-8-sig') as f:
+                spec = json.load(f)
     except OSError:
         sys.exit('원고 파일을 열 수 없습니다: %s' % a.spec)
     except UnicodeDecodeError:
@@ -1117,7 +1120,7 @@ def main():
         sys.exit('만들 파일 이름은 .hwpx 로 끝나야 합니다: %s' % a.out)
     try:
         info = build(spec, a.out, a.preset, os.path.abspath(a.style) if a.style else None,
-                     os.path.dirname(os.path.abspath(a.spec)))
+                     os.getcwd() if a.spec == '-' else os.path.dirname(os.path.abspath(a.spec)))
     except SpecError as e:
         sys.exit('원고를 쓸 수 없습니다. %s' % e)
     except OSError as e:
