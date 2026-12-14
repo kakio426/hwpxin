@@ -305,14 +305,7 @@ def main():
             return
         pics = sum(n.startswith('BinData/') for n in doc.files)
         print('구역 %d개, 그림 %d개' % (len(doc.sections), pics))
-        forms = []
-        for sec in doc.sections:
-            for p in sec.paras:
-                m = re.match(r'\s*(\[\s*서식\s*\d+\s*\][^\[\n]{0,24})', p.text())
-                if m:
-                    label = re.sub(r'\s*\d{4}\.\s*\d+\.\s*\d+\..*$', '', m.group(1)).strip()
-                    if label not in [f for f, _ in forms]:
-                        forms.append((label, p.addr))
+        forms = [(f[0], f[1]) for f in H.form_heads(doc)]
         if len(forms) >= 2:
             print('이 파일에 든 서식 %d개: %s' % (len(forms), ', '.join('%s(%s)' % f for f in forms)))
             print('  → 사용자 말에 어느 서식인지 없으면, 짐작하지 말고 먼저 묻는다 (keep 으로 그 서식만 남긴다).')

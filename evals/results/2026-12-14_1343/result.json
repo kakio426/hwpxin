@@ -1,0 +1,476 @@
+{
+ "stamp": "2026-12-14_1343",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "22_서식여럿_하나만__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 14039,
+    "cache_read": 72445,
+    "output": 2992,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003977525,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/오케스트라_참여신청서_가람초등학교.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/오케스트라_참여신청서_가람초등학교.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 17729,
+    "cache_read": 134625,
+    "output": 4323,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.0057266750000000005,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/[서식2]_참여신청서_가람초등학교.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/[서식2]_참여신청서_가람초등학교.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만__3",
+   "usage": {
+    "input": 28,
+    "cache_write": 16285,
+    "cache_read": 116616,
+    "output": 4374,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005391585,
+   "seconds": 78,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_오케스트라_참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": false,
+     "why": "남음: 악기 구입비, 협동심과 감수성"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_오케스트라_참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만__4",
+   "usage": {
+    "input": 32,
+    "cache_write": 22833,
+    "cache_read": 190188,
+    "output": 6577,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.008047705,
+   "seconds": 84,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_오케스트라_사업계획및서식/out/신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_오케스트라_사업계획및서식/out/신청서.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~반말__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 16735,
+    "cache_read": 131388,
+    "output": 4053,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005435055,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/오케스트라_참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/오케스트라_참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 12339,
+    "cache_read": 61309,
+    "output": 3930,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004122665,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_오케스트라_참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_오케스트라_참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~반말__3",
+   "usage": {
+    "input": 24,
+    "cache_write": 13429,
+    "cache_read": 82679,
+    "output": 3159,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004087315,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/참여신청서_가람초등학교.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": false,
+     "why": "남음: .json"
+    }
+   ],
+   "outputs": [
+    "out/참여신청서_가람초등학교.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~반말__4",
+   "usage": {
+    "input": 22,
+    "cache_write": 25214,
+    "cache_read": 125716,
+    "output": 3796,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00630911,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "업무/out/오케스트라_참여신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "업무/out/오케스트라_참여신청서.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~짧게__1",
+   "usage": {
+    "input": 42,
+    "cache_write": 21302,
+    "cache_read": 231535,
+    "output": 8657,
+    "calls": 17,
+    "steps": 14,
+    "hit_step_limit": false
+   },
+   "cost": 0.0093108,
+   "seconds": 53,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_본문/out/신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_본문/out/신청서.hwpx",
+    "uploads/_대응_본문/out/할일요약.txt"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~짧게__2",
+   "usage": {
+    "input": 40,
+    "cache_write": 19472,
+    "cache_read": 198748,
+    "output": 6649,
+    "calls": 16,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.007749979999999999,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_오케스트라_사업계획및서식/out/신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_오케스트라_사업계획및서식/out/신청서.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~짧게__3",
+   "usage": {
+    "input": 36,
+    "cache_write": 21896,
+    "cache_read": 201448,
+    "output": 6335,
+    "calls": 14,
+    "steps": 12,
+    "hit_step_limit": false
+   },
+   "cost": 0.00792258,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_오케스트라_참여신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_오케스트라_참여신청서.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~짧게__4",
+   "usage": {
+    "input": 30,
+    "cache_write": 15745,
+    "cache_read": 113487,
+    "output": 6338,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.006274995,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_오케스트라_사업계획및서식/out/신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_오케스트라_사업계획및서식/out/신청서.hwpx",
+    "uploads/_대응_붙임_오케스트라_사업계획및서식/out/요약.txt"
+   ]
+  }
+ ]
+}

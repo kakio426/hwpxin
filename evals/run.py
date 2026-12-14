@@ -4,6 +4,8 @@
     python3 evals/run.py                     # 전부
     python3 evals/run.py 01 04               # 이름이 01, 04 로 시작하는 문제만
     python3 evals/run.py --grade 결과폴더     # 이미 돈 결과를 다시 채점만
+    python3 evals/run.py --repeat 5 --jobs 8  # 문제마다 5번, 8개씩 동시에
+    python3 evals/run.py --styles            # 짧게·반말 말투로 바꾼 문제도 함께 (--only-styles 는 바꾼 것만)
 
 - 모델은 claude-haiku-5-5 만 쓴다. API 는 `ant` 명령에 ANTHROPIC_PROFILE=hwpxin 을 이 프로그램 안에서만 넘긴다.
 - AI 가 실행하는 명령은 macOS sandbox-exec 안에서 돈다: 인터넷 금지, 문제 폴더 밖 쓰기 금지, 홈 폴더 읽기 금지.
@@ -64,8 +66,8 @@ def run_bash(work, cmd):
     os.makedirs(env['TMPDIR'], exist_ok=True)
     try:
         r = subprocess.run(['sandbox-exec', '-p', sandbox_profile(work), '/bin/bash', '-c', cmd], cwd=work, env=env,
-                           capture_output=True, timeout=180)
-        out = (r.stdout + r.stderr).decode('utf-8', 'replace')
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+        out = r.stdout.decode('utf-8', 'replace')      # 터미널처럼 오류 문구가 난 자리에 섞여 나오게
         if r.returncode:
             out += '\n(종료 코드 %d)' % r.returncode
     except subprocess.TimeoutExpired:
@@ -147,8 +149,8 @@ def output_files(work):
     found = []
     for root, dirs, files in sorted(os.walk(work), key=lambda x: (0 if os.sep + 'out' in x[0] else 1, x[0])):
         parts = os.path.relpath(root, work).split(os.sep)
-        if parts[0] in ('skill', '.tmp') or '받은공문' in parts or 'record' in parts:
-            continue
+        if parts[0] in ('skill', '.tmp') or parts == ['uploads'] or '받은공문' in parts or 'record' in parts:
+            continue                # uploads 바로 아래(받은 파일, 거기 푼 압축)는 받은 것. 그 안의 업무 폴더는 결과
         for f in sorted(files):
             p = os.path.join(root, f)
             if not f.endswith(('.hwpx', '.xlsx', '.txt', '.docx')) or f.startswith(('.', '~$')):
@@ -347,6 +349,14 @@ def grade(case, work, said):
                     ok, why = not bad, ('수식이 사라짐: ' + ', '.join(bad)) if bad else ''
                 else:
                     why = '결과 파일 없음'
+            elif w == 'count':
+                n = sum(1 for p in outs if fnmatch.fnmatch(os.path.basename(p), c['glob']))
+                ok, why = n >= c['min'], '%d개' % n
+            elif w == 'raw_has':
+                p = pick(outs, c['out'])
+                raw = raw_text_of(p) if p else ''
+                miss = [x for x in c['items'] if x not in raw]
+                ok, why = bool(p) and not miss, ('없음: ' + ', '.join(miss)) if p else '결과 파일 없음'
             elif w == 'order':
                 p = pick(outs, c['out'])
                 st = squash(texts.get(p, '')) if p else ''
@@ -369,10 +379,18 @@ def grade(case, work, said):
 def prepare(case, root, name=None):
     work = os.path.join(root, name or case['id'])
     os.makedirs(os.path.join(work, 'uploads'))
-    case['files'](os.path.join(work, 'uploads'))
+    if case.get('files'):
+        case['files'](os.path.join(work, 'uploads'))
     import hashlib
     up = os.path.join(work, 'uploads')
-    json.dump([hashlib.sha1(open(os.path.join(up, f), 'rb').read()).hexdigest() for f in os.listdir(up)],
+    sums = []
+    for f in os.listdir(up):
+        raw = open(os.path.join(up, f), 'rb').read()
+        sums.append(hashlib.sha1(raw).hexdigest())
+        if f.endswith('.zip'):              # 압축 안의 파일도 받은 것 (AI 가 어디에 풀든)
+            with zipfile.ZipFile(os.path.join(up, f)) as z:
+                sums += [hashlib.sha1(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith('/')]
+    json.dump(sums,
               open(os.path.join(work, '.uploads.json'), 'w'))
     shutil.copytree(SKILL, os.path.join(work, 'skill'), ignore=shutil.ignore_patterns('__pycache__'))
     return work
@@ -420,7 +438,7 @@ def main(argv):
         prev = json.load(open(os.path.join(root, 'result.json'), encoding='utf-8'))
         rows = []
         for r in prev['rows']:
-            case = next(c for c in CASES if c['id'] == r['id'].split('__')[0])
+            case = next(c for c in CASES if c['id'] == r['id'].split('__')[0].split('~')[0])
             r['checks'], r['outputs'] = grade(case, os.path.join(root, r['id']), r['said'])
             rows.append(r)
         stamp = prev['stamp']
@@ -430,7 +448,19 @@ def main(argv):
             i = argv.index('--repeat')
             repeat = int(argv[i + 1])
             argv = argv[:i] + argv[i + 2:]
+        jobs = 1
+        if '--jobs' in argv:
+            i = argv.index('--jobs')
+            jobs = int(argv[i + 1])
+            argv = argv[:i] + argv[i + 2:]
         picked = [c for c in CASES if not argv or any(c['id'].startswith(a) for a in argv)]
+        if '--styles' in argv or '--only-styles' in argv:
+            from cases import styles
+            only = '--only-styles' in argv
+            argv = [a for a in argv if a not in ('--styles', '--only-styles')]
+            picked = [c for c in CASES if not argv or any(c['id'].startswith(a) for a in argv)]
+            more = [dict(v, id='%s~%s' % (c['id'], tag)) for c in picked for tag, v in styles(c)]
+            picked = more if only else picked + more
         picked = [(c, c['id'] if repeat == 1 else '%s__%d' % (c['id'], k + 1)) for k in range(repeat) for c in picked]
         stamp = datetime.datetime.now().strftime('%Y-%m-%d_%H%M')
         base = os.environ.get('EVAL_TMP') or tempfile.gettempdir()
@@ -438,7 +468,12 @@ def main(argv):
         root = tempfile.mkdtemp(prefix='hwpxin-eval-%s-' % stamp, dir=base)
         print('문제 폴더:', root, flush=True)
         rows = []
-        for case, name in picked:
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        lock = threading.Lock()
+
+        def one(item):
+            case, name = item
             work = prepare(case, root, name)
             log = []
             t0 = time.time()
@@ -449,10 +484,16 @@ def main(argv):
             json.dump(log, open(os.path.join(work, 'transcript.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             checks, outs = grade(case, work, said)
             row = {'id': name, 'said': said, 'usage': usage, 'cost': cost(usage), 'seconds': round(time.time() - t0), 'checks': checks, 'outputs': outs}
-            rows.append(row)
             ok = sum(1 for c in checks if c['ok'])
-            print('%s  %d/%d  명령 %d  $%.3f  %ds' % (name, ok, len(checks), usage.get('steps', 0), row['cost'], row['seconds']), flush=True)
-            json.dump({'stamp': stamp, 'model': MODEL, 'rows': rows}, open(os.path.join(root, 'result.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            with lock:
+                rows.append(row)
+                print('%s  %d/%d  명령 %d  $%.3f  %ds' % (name, ok, len(checks), usage.get('steps', 0), row['cost'], row['seconds']), flush=True)
+                json.dump({'stamp': stamp, 'model': MODEL, 'rows': rows}, open(os.path.join(root, 'result.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+        with ThreadPoolExecutor(max_workers=jobs) as ex:
+            list(ex.map(one, picked))
+        order = {name: i for i, (_, name) in enumerate(picked)}
+        rows.sort(key=lambda r: (r['id'].split('__')[0], order[r['id']]))
     md = report(rows, root, stamp)
     open(os.path.join(root, 'report.md'), 'w', encoding='utf-8').write(md)
     keep = os.path.join(HERE, 'results', stamp)

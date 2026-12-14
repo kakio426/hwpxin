@@ -738,6 +738,9 @@ def cmd_build(a):
         except (H.EditError, F.FactError) as e:
             die('ops/%s.json: %s' % (name, e))
         out_doc = make_record(task, name, os.path.relpath(source, task.dir), out, values, fx.used, tdoc)
+        many = H.many_forms_note(doc, spec.get('ops'))
+        if many:
+            report['notes'].append('out/%s.hwpx: %s' % (name, many))
         moved = [w.split(' (')[0] for sec in doc.sections for w in getattr(sec, 'moved', [])]
         if moved:
             report['notes'].append('out/%s.hwpx: 지운 문단에 있던 %s 을(를) 남은 첫 문단으로 옮겼습니다. 따라오지 않게 하려면 명령 파일에 "keep_header": false 를 적으세요.'

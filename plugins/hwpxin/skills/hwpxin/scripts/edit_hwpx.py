@@ -1101,6 +1101,9 @@ def main():
     print(json.dumps({'out': os.path.abspath(a.out), 'ops': ed.count, 'unfilled': facts.unfilled,
                       'unused_facts': sorted(set(values) - facts.used),
                       'untouched': len(left), 'untouched_with_numbers': len(stale)}, ensure_ascii=False, indent=1))
+    note = H.many_forms_note(doc, spec.get('ops'))
+    if note:
+        print('\n' + note)
     if ed.kept_seal:
         print('\n서명 표시를 남기고 그 앞에 글자를 넣은 칸: ' + ', '.join(ed.kept_seal))
     if ed.restyled:

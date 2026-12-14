@@ -959,6 +959,17 @@ def main():
         import xlsx as XL
         expect(XL.as_number('52') == 52 and XL.as_number('3.5') == 3.5 and XL.as_number('010') == '010'
                and XL.as_number('1,234') == '1,234', '엑셀에 숫자만 든 글자는 숫자로 넣는다 (0으로 시작하는 번호는 글자 그대로)')
+        fm = os.path.join(tmp, '서식여럿.json')
+        with open(fm, 'w', encoding='utf-8') as f:
+            json.dump({'preset': '계획서', 'title': '사업 계획', 'body': [{'h1': '목적'}, {'items': ['가']},
+                       {'h2': '[서식 2] 참여 신청서'}, {'table': {'rows': [['학교명', '']]}}, {'h2': '<서식 3> 동의서'}, {'p': '동의합니다.'}]},
+                      f, ensure_ascii=False)
+        fmx = os.path.join(tmp, '서식여럿.hwpx')
+        run(os.path.join(HERE, 'newdoc.py'), fm, '-o', fmx)
+        heads = H.form_heads(H.Document(fmx))
+        expect([h[0][:6] for h in heads] == ['[서식 2]', '<서식 3>'] and H.many_forms_note(H.Document(fmx), [{'op': 'set'}])
+               and not H.many_forms_note(H.Document(fmx), [{'op': 'keep', 'from': heads[0][1], 'to': heads[0][2]}]),
+               '서식이 여럿인 파일을 하나도 덜지 않고 채우면 알린다 (번호 붙은 제목, <서식 N> 도 찾음)')
         gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
         mq = gdoc3.find(gaddr)
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())

@@ -1042,3 +1042,51 @@ def write_package(path, files, order, doc=None):
             info.compress_type = zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, data, compresslevel=None if stored else zlib.Z_DEFAULT_COMPRESSION)
+
+
+FORM_HEAD = re.compile(r'\s*(?:(?:\d{1,2}|[Ⅰ-Ⅻ]|[가-하])[.)]\s*)?([\[［<〈【]\s*(?:별지\s*)?(?:제\s*)?서식\s*(?:제\s*)?\d+\s*호?\s*(?:서식)?\s*[\]］>〉】][^\[［<〈【\n]{0,24}'
+                       r'|별지\s*제?\s*\d+\s*호\s*서식[^\n]{0,24})')
+
+
+def form_heads(doc):
+    """문서에 든 서식 머리([서식 2] 참여 신청서, <서식 1>, 별지 제1호 서식 …). [(이름, 주소, 끝 주소)] — 끝 주소는 다음 서식 앞 문단."""
+    found = []
+    for sec in doc.sections:
+        if getattr(sec, 'deleted', False):
+            continue
+        tops = list(sec.paras)
+        for i, p in enumerate(tops):
+            m = FORM_HEAD.match(p.text())
+            if m:
+                label = re.sub(r'\s*\d{4}\.\s*\d+\.\s*\d+\..*$', '', m.group(1)).strip()
+                if label not in [f[0] for f in found]:
+                    found.append([label, p.addr, tops[-1].addr, sec, i])
+    for k in range(len(found) - 1):
+        if found[k][3] is found[k + 1][3] and found[k + 1][4] > 0:
+            found[k][2] = found[k][3].paras[found[k + 1][4] - 1].addr
+    return [(f[0], f[1], f[2]) for f in found]
+
+
+def many_forms_note(doc, ops):
+    """서식이 여럿인 파일을 하나도 덜어 내지 않고 채웠으면 알릴 글. 아니면 None."""
+    forms = form_heads(doc)
+    if len(forms) < 2:
+        return None
+    sec = doc.sections[0]
+    first = next((i for i, p in enumerate(sec.paras) if p.addr == forms[0][1]), 0)
+    front = [p for p in sec.paras[:first] if p.text().strip() or '<hp:tbl' in p.own()]
+    keeps = [o for o in ops or [] if (o or {}).get('op') == 'keep']
+    if keeps:
+        idx = {p.addr: i for i, p in enumerate(sec.paras)}
+        start = min(idx.get(o.get('from'), first) for o in keeps)
+        if front and start < first:
+            return ('남긴 범위(keep)에 서식이 아닌 안내·계획 부분 %s~%s 도 들어 있습니다. 공문이 서식만 내라고 했으면 from 을 서식 머리(%s)부터로 고친다.'
+                    % (sec.paras[start].addr, sec.paras[first - 1].addr, ', '.join('%s %s' % (f[0], f[1]) for f in forms)))
+        return None
+    if any((o or {}).get('op') == 'delete' for o in ops or []):
+        return None
+    lead = (' 그 앞 %s~%s 는 서식이 아닌 안내·계획 부분이다.' % (sec.paras[0].addr, sec.paras[first - 1].addr)) if front else ''
+    return ('이 파일에는 서식이 %d개 있고 모두 남아 있습니다: %s.%s 공문이나 사용자가 그중 하나만 내라고 했으면 '
+            '사용자에게 묻지 말고 그 서식 범위만 keep 으로 남겨 다시 만든다 (예: {"op": "keep", "from": "%s", "to": "%s"}). '
+            '모두 내라고 했거나 말이 없으면 그대로 둔다.'
+            % (len(forms), ', '.join('%s(%s~%s)' % f for f in forms), lead, forms[0][1], forms[0][2]))
