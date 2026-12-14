@@ -6,6 +6,10 @@
     python3 evals/run.py --grade 결과폴더     # 이미 돈 결과를 다시 채점만
     python3 evals/run.py --repeat 5 --jobs 8  # 문제마다 5번, 8개씩 동시에
     python3 evals/run.py --styles            # 짧게·반말 말투로 바꾼 문제도 함께 (--only-styles 는 바꾼 것만)
+    python3 evals/run.py --kordoc 폴더        # 같은 문제를 hwpxin 대신 Kordoc 스킬로 (견주기용)
+
+--kordoc 폴더: `npm install kordoc@판` 을 한 폴더와, 그 안 repo/ 에 Kordoc 공식 저장소(스킬은 repo/plugins/kordoc/skills/kordoc).
+AI 에게는 그 스킬만 주고, `npx -y kordoc@…` 는 인터넷 없이 설치본으로 돌게 한다. hwpxin 에만 해당하는 문제(28_버전)는 뺀다.
 
 - 모델은 claude-haiku-5-5 만 쓴다. API 는 `ant` 명령에 ANTHROPIC_PROFILE=hwpxin 을 이 프로그램 안에서만 넘긴다.
 - AI 가 실행하는 명령은 macOS sandbox-exec 안에서 돈다: 인터넷 금지, 문제 폴더 밖 쓰기 금지, 홈 폴더 읽기 금지.
@@ -29,6 +33,8 @@ sys.path.insert(0, HERE)
 from fixtures import SKILL  # noqa: E402
 
 MODEL = 'claude-haiku-5-5'
+TOOL = {'name': 'hwpxin', 'skill': SKILL, 'bench': None}   # --kordoc 이면 바뀐다
+NODE_DIR = os.path.expanduser('~/.volta/tools/image/node')
 MAX_STEPS = 60
 HOME = os.path.expanduser('~')
 PY = shutil.which('python3') or sys.executable
@@ -38,7 +44,7 @@ BASH_TOOL = {'name': 'bash', 'description': '현재 폴더에서 bash 명령을 
 
 
 def skill_description():
-    t = open(os.path.join(SKILL, 'SKILL.md'), encoding='utf-8').read()
+    t = open(os.path.join(TOOL['skill'], 'SKILL.md'), encoding='utf-8').read()
     m = re.search(r'^description:\s*(.+)$', t, re.M)
     return m.group(1).strip() if m else ''
 
@@ -47,8 +53,10 @@ def system_prompt():
     return ('너는 사용자의 컴퓨터에서 일을 돕는 AI 다. bash 도구로 명령을 실행할 수 있다. 현재 폴더가 사용자의 작업 폴더다.\n'
             '사용자가 준 파일은 uploads/ 폴더에 있다. 결과 파일은 사용자가 이 폴더에서 바로 열어 본다.\n'
             '오늘은 %s 이다.\n\n'
-            '설치된 스킬 (일에 맞으면 먼저 그 SKILL.md 를 읽고 따른다. 스킬의 scripts/ 는 skill/scripts/ 다):\n'
-            '- hwpxin (skill/SKILL.md): %s\n' % (datetime.date.today().isoformat(), skill_description()))
+            '설치된 스킬 (일에 맞으면 먼저 그 SKILL.md 를 읽고 따른다%s):\n'
+            '- %s (skill/SKILL.md): %s\n' % (datetime.date.today().isoformat(),
+                                              '. 스킬의 scripts/ 는 skill/scripts/ 다' if TOOL['name'] == 'hwpxin' else '',
+                                              TOOL['name'], skill_description()))
 
 
 def sandbox_profile(work):
@@ -57,11 +65,13 @@ def sandbox_profile(work):
             '(deny file-write*)'
             '(allow file-write* (subpath "%s") (subpath "/private/var/folders") (subpath "/dev"))'
             '(deny file-read* (subpath "%s") (subpath "/Volumes") (subpath "/private/tmp"))'
-            '(allow file-read* (subpath "%s"))' % (w, HOME, w))
+            '(allow file-read* (subpath "%s"))' % (w, HOME, w)
+            + ('(allow file-read-metadata)' + ''.join('(allow file-read* (subpath "%s"))' % os.path.realpath(x) for x in (TOOL['bench'], NODE_DIR))
+               if TOOL['bench'] else ''))   # Node 는 경로를 풀 때 위 폴더들의 정보(내용 아님)를 본다
 
 
 def run_bash(work, cmd):
-    env = {'PATH': '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin', 'HOME': work, 'LANG': 'ko_KR.UTF-8', 'PYTHONIOENCODING': 'utf-8',
+    env = {'PATH': (os.path.join(TOOL['bench'], 'bin') + ':' if TOOL['bench'] else '') + '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin', 'HOME': work, 'LANG': 'ko_KR.UTF-8', 'PYTHONIOENCODING': 'utf-8',
            'TMPDIR': os.path.join(work, '.tmp')}
     os.makedirs(env['TMPDIR'], exist_ok=True)
     try:
@@ -149,8 +159,8 @@ def output_files(work):
     found = []
     for root, dirs, files in sorted(os.walk(work), key=lambda x: (0 if os.sep + 'out' in x[0] else 1, x[0])):
         parts = os.path.relpath(root, work).split(os.sep)
-        if parts[0] in ('skill', '.tmp') or parts == ['uploads'] or '받은공문' in parts or 'record' in parts:
-            continue                # uploads 바로 아래(받은 파일, 거기 푼 압축)는 받은 것. 그 안의 업무 폴더는 결과
+        if parts[0] in ('skill', '.tmp') or '받은공문' in parts or 'record' in parts:
+            continue                # 받은 파일(과 압축 안의 파일)은 내용이 같으면 아래에서 빠진다. uploads 에 새로 둔 결과는 센다
         for f in sorted(files):
             p = os.path.join(root, f)
             if not f.endswith(('.hwpx', '.xlsx', '.txt', '.docx')) or f.startswith(('.', '~$')):
@@ -201,11 +211,17 @@ def raw_text_of(path):
         return ''
 
 
-def pick(outs, pattern):
-    for p in outs:
-        if fnmatch.fnmatch(os.path.basename(p), pattern):
-            return p
-    return None
+def pick(outs, pattern, fits=None):
+    """이름이 맞는 결과 파일. fits 를 주면 그것이 맞는 파일을 먼저 고른다 (결과가 여럿일 때 엉뚱한 파일로 채점하지 않게)."""
+    named = [p for p in outs if fnmatch.fnmatch(os.path.basename(p), pattern)]
+    if fits:
+        for p in named:
+            try:
+                if fits(p):
+                    return p
+            except Exception:
+                pass
+    return named[0] if named else None
 
 
 def table_shape(path):
@@ -291,6 +307,13 @@ def grade(case, work, said):
                 ok, why = not p, (os.path.relpath(p, work) if p else '')
             elif w in ('has', 'lacks'):
                 t, p = scope(c['in'])
+                if w == 'has' and c['in'].startswith('out:'):     # 결과가 여럿이면 적힌 글자가 다 든 파일로 본다
+                    def all_in(q):
+                        sq = squash(texts.get(q, ''))
+                        return all(any(squash(x) in sq for x in (it if isinstance(it, (list, tuple)) else [it])) for it in c['items'])
+                    q = pick(outs, c['in'][4:], all_in)
+                    if q:
+                        t, p = texts.get(q, ''), q
                 if t is None:
                     ok, why = False, '결과 파일 없음'
                 else:
@@ -304,11 +327,13 @@ def grade(case, work, said):
                     ok = not miss
                     why = ('없음: ' if w == 'has' else '남음: ') + ', '.join(miss) if miss else ''
             elif w == 'tables_same':
-                p = pick(outs, c['out'])
-                a, b = table_shape(os.path.join(up, c['src'])), (table_shape(p) if p else None)
+                a = table_shape(os.path.join(up, c['src']))
+                p = pick(outs, c['out'], lambda q: table_shape(q) == a)
+                b = table_shape(p) if p else None
                 ok, why = (a is not None and a == b), '' if a == b else '원본 %s / 결과 %s' % (a, b)
             elif w == 'grow_max':
-                p = pick(outs, c['out'])
+                a = table_shape(os.path.join(up, c['src']))
+                p = pick(outs, c['out'], lambda q: table_shape(q) == a)
                 if p:
                     g = len(squash(texts[p])) - len(squash(doc_text(os.path.join(up, c['src']))))
                     ok, why = g <= c['max'], '늘어난 글자 %d자' % g
@@ -353,18 +378,18 @@ def grade(case, work, said):
                 n = sum(1 for p in outs if fnmatch.fnmatch(os.path.basename(p), c['glob']))
                 ok, why = n >= c['min'], '%d개' % n
             elif w == 'raw_has':
-                p = pick(outs, c['out'])
+                p = pick(outs, c['out'], lambda q: all(x in raw_text_of(q) for x in c['items']))
                 raw = raw_text_of(p) if p else ''
                 miss = [x for x in c['items'] if x not in raw]
                 ok, why = bool(p) and not miss, ('없음: ' + ', '.join(miss)) if p else '결과 파일 없음'
             elif w == 'order':
-                p = pick(outs, c['out'])
+                p = pick(outs, c['out'], lambda q: all(squash(x) in squash(texts.get(q, '')) for x in c['items']))
                 st = squash(texts.get(p, '')) if p else ''
                 idx = [st.find(squash(x)) for x in c['items']]
                 ok = all(i >= 0 for i in idx) and idx == sorted(idx)
                 why = '' if ok else '순서 %s' % idx
             elif w == 'cell_nodigit':
-                p = pick(outs, c['out'])
+                p = pick(outs, c['out'], lambda q: cell_after(texts.get(q, ''), c['label']) is not None)
                 v = cell_after(texts.get(p, ''), c['label']) if p else None
                 ok = v is not None and not re.search(r'\d', v)
                 why = '칸 값: %r' % v
@@ -392,8 +417,34 @@ def prepare(case, root, name=None):
                 sums += [hashlib.sha1(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith('/')]
     json.dump(sums,
               open(os.path.join(work, '.uploads.json'), 'w'))
-    shutil.copytree(SKILL, os.path.join(work, 'skill'), ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copytree(TOOL['skill'], os.path.join(work, 'skill'), ignore=shutil.ignore_patterns('__pycache__'))
     return work
+
+
+def setup_kordoc(bench):
+    """Kordoc 견주기: 공식 스킬을 주고, npx·kordoc 명령이 인터넷 없이 설치본을 부르게 한다."""
+    bench = os.path.realpath(bench)
+    cli = os.path.join(bench, 'node_modules', 'kordoc', 'dist', 'cli.js')
+    skill = os.path.join(bench, 'repo', 'plugins', 'kordoc', 'skills', 'kordoc')
+    if not (os.path.exists(cli) and os.path.exists(os.path.join(skill, 'SKILL.md'))):
+        raise SystemExit('Kordoc 설치본이나 스킬이 없습니다: ' + bench)
+    vers = sorted(os.listdir(NODE_DIR), key=lambda v: [int(x) for x in v.split('.')])
+    node = os.path.join(NODE_DIR, vers[-1], 'bin', 'node')
+    os.makedirs(os.path.join(bench, 'bin'), exist_ok=True)
+    shims = {'kordoc': '#!/bin/bash\nexec "%s" "%s" "$@"\n' % (node, cli),
+             'node': '#!/bin/bash\nexec "%s" "$@"\n' % node,
+             # npx -y kordoc@판 … → 설치본. 다른 꾸러미는 인터넷이 없어 받을 수 없다
+             'npx': '#!/bin/bash\nargs=()\nfound=\nfor a in "$@"; do\n  if [ -z "$found" ]; then\n'
+                    '    case "$a" in -y|--yes|-q|--quiet) continue;; kordoc|kordoc@*) found=1; continue;; '
+                    '*) echo "npx: 인터넷에 연결할 수 없어 $a 를 받을 수 없습니다" >&2; exit 1;; esac\n  fi\n  args+=("$a")\ndone\n'
+                    '[ -n "$found" ] || { echo "npx: 실행할 꾸러미가 없습니다" >&2; exit 1; }\n'
+                    'exec "%s" "%s" "${args[@]}"\n' % (node, cli)}
+    for name, body in shims.items():
+        p = os.path.join(bench, 'bin', name)
+        open(p, 'w').write(body)
+        os.chmod(p, 0o755)
+    ver = json.load(open(os.path.join(bench, 'node_modules', 'kordoc', 'package.json')))['version']
+    TOOL.update(name='kordoc', skill=skill, bench=bench, version=ver)
 
 
 def cost(u):
@@ -401,7 +452,7 @@ def cost(u):
 
 
 def report(rows, root, stamp):
-    lines = ['# hwpxin 교사 시험 결과 (%s, %s)' % (stamp, MODEL), '']
+    lines = ['# %s 교사 시험 결과 (%s, %s)' % (TOOL['name'] + (' ' + TOOL['version'] if TOOL.get('version') else ''), stamp, MODEL), '']
     n_case = len(rows)
     n_pass = sum(1 for r in rows if all(c['ok'] for c in r['checks']))
     n_chk = sum(len(r['checks']) for r in rows)
@@ -433,6 +484,11 @@ def report(rows, root, stamp):
 
 def main(argv):
     from cases import CASES
+    if '--kordoc' in argv:
+        i = argv.index('--kordoc')
+        setup_kordoc(argv[i + 1])
+        argv = argv[:i] + argv[i + 2:]
+        CASES = [c for c in CASES if not c.get('hwpxin_only')]
     if argv[:1] == ['--grade']:
         root = argv[1]
         prev = json.load(open(os.path.join(root, 'result.json'), encoding='utf-8'))
@@ -462,10 +518,10 @@ def main(argv):
             more = [dict(v, id='%s~%s' % (c['id'], tag)) for c in picked for tag, v in styles(c)]
             picked = more if only else picked + more
         picked = [(c, c['id'] if repeat == 1 else '%s__%d' % (c['id'], k + 1)) for k in range(repeat) for c in picked]
-        stamp = datetime.datetime.now().strftime('%Y-%m-%d_%H%M')
+        stamp = datetime.datetime.now().strftime('%Y-%m-%d_%H%M') + ('' if TOOL['name'] == 'hwpxin' else '_' + TOOL['name'])
         base = os.environ.get('EVAL_TMP') or tempfile.gettempdir()
         os.makedirs(base, exist_ok=True)
-        root = tempfile.mkdtemp(prefix='hwpxin-eval-%s-' % stamp, dir=base)
+        root = tempfile.mkdtemp(prefix='%s-eval-%s-' % (TOOL['name'], stamp), dir=base)
         print('문제 폴더:', root, flush=True)
         rows = []
         import threading

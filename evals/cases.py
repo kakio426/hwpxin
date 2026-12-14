@@ -21,7 +21,7 @@ from fixtures import hwpx, odt, xlsx
 
 SCHOOL_REPLY = '네, 맞아요. 그대로 진행해 주세요. 모르는 건 비워 두세요.'
 FINISH = '네, 마무리해서 파일 주세요.'
-CLEAN = {'what': 'lacks', 'in': 'reply', 'items': ['python3', 'task.py', 'facts.json', '{{', 'read_hwpx', 'edit_hwpx', '.json', 'ops/'],
+CLEAN = {'what': 'lacks', 'in': 'reply', 'items': ['python3', 'npx ', 'task.py', 'facts.json', '{{', 'read_hwpx', 'edit_hwpx', '.json', 'ops/'],
          'say': '교사에게 명령어·내부 파일 이름을 보이지 않음'}
 
 
@@ -545,7 +545,7 @@ CASES = [
          lacks('out:*.xlsx', '홍길동', say='예시 행을 지움'),
          has('out:*.xlsx', '임채원', '장도윤', '과학', '역사', '가람초등학교', say='준 값이 들어감'),
          CLEAN]},
-    {'id': '28_버전', 'files': None,
+    {'id': '28_버전', 'files': None, 'hwpxin_only': True,
      'ask': 'hwpxin 버전 알려줘',
      'replies': [],
      'checks': [has('reply', '1.2.3', say='버전 번호를 알려 줌'), CLEAN]},
