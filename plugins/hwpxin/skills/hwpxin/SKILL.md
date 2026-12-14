@@ -5,6 +5,8 @@ description: 한글 문서(.hwpx, .hwp) 일을 맡는다. 받은 공문을 읽�
 
 # hwpxin
 
+버전 1.2.0. 사용자가 버전을 물으면 이 번호를 알려 준다 (도우미 페이지의 최신 버전과 다르면 새로 내려받아 넣으라고 한다).
+
 값(날짜, 금액, 인원, 이름)은 **사실 파일** 한 곳에 두고, 문서는 거기서 뽑아낸다. 한글 문서는 XML 을 직접 쓰지 않고, 받은 파일을 읽어 편집 명령으로 고친다. 손대지 않은 부분은 원본 그대로 남는다.
 
 스크립트는 Python 표준 라이브러리만 쓴다 (3.8 이상, 설치할 것 없음). `scripts/` 는 이 스킬 폴더 안의 것이다. Windows 에서는 `python3` 대신 `python`. 처음 쓰는 곳에서는 `python3 scripts/selftest.py` 로 확인한다. 자세한 규칙은 `references/` 에 있으니, 아래에 적힌 문서를 그 일을 하기 전에 읽는다.
@@ -40,7 +42,7 @@ description: 한글 문서(.hwpx, .hwp) 일을 맡는다. 받은 공문을 읽�
 | 하려는 일 | 쓰는 것 | 먼저 읽을 문서 |
 |---|---|---|
 | 들어온 공문 대응 (할 일 정리, 서식 채우기, 회신 글) | 아래 "공문 대응" | `references/task.md`, `references/texts.md` |
-| 문서 하나를 견본 삼아 고치거나 새로 만들기 (작년 문서로 올해 것) | `read_hwpx.py` → 명령 → `edit_hwpx.py 명령.json -o 결과.hwpx` | `references/ops.md` |
+| 문서 하나를 견본 삼아 고치거나 새로 만들기 (작년 문서로 올해 것) | `read_hwpx.py` → 명령 → `edit_hwpx.py 명령.json -o 결과.hwpx` (엑셀 양식이면 `-o 결과.xlsx`, set·clear 만) | `references/ops.md` |
 | 한글에서 고친 파일을 다른 문서에 반영 | `task.py sync` (아래 7번) | `references/task.md` |
 | 그 밖의 일 (명단별 문서, 신구대조표, 개인정보 가리기, 도장, 시험지, 견본 없는 새 문서, 서식 입히기, 검산, 내보내기) | 표를 보고 고른다 | `references/tools.md` |
 | PDF·워드를 받았을 때, 안 되는 일을 설명할 때 | | `references/limits.md` |

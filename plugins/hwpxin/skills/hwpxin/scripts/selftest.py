@@ -935,6 +935,30 @@ def main():
         cn = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>⑦</hp:t></hp:run></hp:p>')
         cn.set_text('⑧')
         expect(cn.text().strip() == '⑧', '동그라미 번호만 든 칸을 다른 번호로 바꾸면 옛 번호가 남지 않는다 (⑦ ⑧ 이 되지 않게)')
+        import task as TK
+        pv = {'운영기간': ['2027-01-04', '2027-02-26'], '희망일': '2027-03-05', '작성일': '2026-12-14', '둘째': '2027-01-07'}
+        pm = {'운영기간': {'source': {'doc': 0}}, '희망일': {'source': 'user'}, '작성일': {'source': 'user'}, '둘째': {'source': 'user'}}
+        pn = TK.period_notes(pv, pm)
+        expect(len(pn) == 1 and '희망일' in pn[0], '사용자가 정한 날짜가 공문의 운영 기간 밖이면 알리고, 작성일은 견주지 않는다')
+        vx = os.path.join(tmp, '규칙.xlsx')
+        with ZF.ZipFile(xp) as zi, ZF.ZipFile(vx, 'w') as zo:
+            for n in zi.namelist():
+                b = zi.read(n)
+                if n == 'xl/worksheets/sheet1.xml':
+                    b = b.decode('utf-8').replace('</worksheet>', '<dataValidations count="2"><dataValidation type="whole" operator="lessThanOrEqual" allowBlank="1" sqref="C2"><formula1>B2</formula1></dataValidation>'
+                                                  '<dataValidation type="list" allowBlank="1" sqref="B1"><formula1>"가람초등학교,나래초등학교"</formula1></dataValidation></dataValidations></worksheet>').encode('utf-8')
+                zo.writestr(n, b)
+        from xlsx import Xlsx as XL
+        vxl = XL(vx)
+        vxl.set('B1', '다른학교')
+        vxl.set('B2', 10)
+        vxl.set('C2', 12)
+        bad = vxl.check_rules()
+        expect(sorted(a for a, _, _ in bad) == ['B1', 'C2'], '엑셀 양식의 입력 규칙(고르는 칸, 다른 칸 이하)을 어긴 값을 찾는다')
+        expect({'B2', 'C2'} <= vxl.formula_refs(), '엑셀 수식이 셈하는 칸을 안다 (값을 모르면 ○○ 대신 비워 두려고)')
+        import xlsx as XL
+        expect(XL.as_number('52') == 52 and XL.as_number('3.5') == 3.5 and XL.as_number('010') == '010'
+               and XL.as_number('1,234') == '1,234', '엑셀에 숫자만 든 글자는 숫자로 넣는다 (0으로 시작하는 번호는 글자 그대로)')
         gdoc3, ed3 = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '참여 학생 ○○명 운영'}, {'op': 'mark', 'find': '○○'}], FA.Facts({}, {}))
         mq = gdoc3.find(gaddr)
         runs3 = re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*><hp:t>([^<]*)</hp:t>', mq.own())

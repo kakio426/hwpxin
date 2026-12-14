@@ -177,6 +177,13 @@ def other_format(a):
             for addr, val, formula in x.cells(name):
                 items.append((addr if i == 0 else '%s!%s' % (name, addr), val, ' [수식]' if formula else ''))
         kind = '엑셀 시트 %s. 주소는 B3 (첫 시트) 또는 시트이름!B3' % ', '.join(s[0] for s in x.sheets)
+        rules = []
+        if hasattr(x, 'validations'):
+            for i, (name, _) in enumerate(x.sheets):
+                for rule in x.validations(name):
+                    rules.append('  %s%s  %s' % ('' if i == 0 else name + '!', rule['sqref'], x.describe(rule)))
+        if rules:
+            kind += '\n== 양식의 입력 규칙 %d개 (이 칸에는 규칙에 맞는 값만 넣는다. build 가 검사한다)\n%s' % (len(rules), '\n'.join(rules))
     width = a.width
     if a.at:
         want, width = set(a.at), 0

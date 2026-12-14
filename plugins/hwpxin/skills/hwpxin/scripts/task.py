@@ -34,7 +34,7 @@ import facts as F
 import layout
 import form
 from odt import OdtDoc, OdtPara
-from xlsx import Xlsx, XlsxError
+from xlsx import Xlsx, XlsxError, fill as xlsx_fill
 
 
 class XlsxDoc:
@@ -439,6 +439,50 @@ def fill_calcs(values, meta):
     return values
 
 
+NOT_IN_PERIOD = re.compile(r'작성|제출|기한|마감|접수|시행|공문|회신|오늘|신청일|생년|생일')
+
+
+def period_notes(values, meta):
+    """사용자가 정한 날짜가 공문의 기간(운영 기간 등) 밖이면 알린다.
+    사실에 "within": "기간 사실 이름" 이 있으면 그 기간과, 없으면 공문에서 읽은 기간 모두와 견준다
+    (작성일·제출일·기한처럼 기간 밖이 당연한 날짜는 이름으로 거른다)."""
+    import datetime
+    def day(v):
+        try:
+            return datetime.date.fromisoformat(str(v)[:10])
+        except ValueError:
+            return None
+    periods = {}
+    for k, v in values.items():
+        src = (meta.get(k) or {}).get('source')
+        if isinstance(v, list) and len(v) == 2 and isinstance(src, dict) and day(v[0]) and day(v[1]):
+            periods[k] = (day(v[0]), day(v[1]))
+    out = []
+    for k, v in sorted(values.items()):
+        m = meta.get(k) or {}
+        want = m.get('within')
+        if m.get('kind') == 'deadline' or k in periods:
+            continue
+        dates = [day(x) for x in (v if isinstance(v, list) else [v])] if isinstance(v, (str, list)) else []
+        dates = [x for x in dates if x]
+        if not dates:
+            continue
+        if want:
+            if want not in periods:
+                out.append('사실 "%s": "within" 의 "%s" 는 공문에서 읽은 기간 사실이 아닙니다.' % (k, want))
+                continue
+            cand = {want: periods[want]}
+        elif m.get('source') == 'user' and periods and not NOT_IN_PERIOD.search(k):
+            cand = periods
+        else:
+            continue
+        for x in dates:
+            if not any(a <= x <= b for a, b in cand.values()):
+                names = ', '.join('%s(%s ~ %s)' % (n, F.f_dateday(a.isoformat()), F.f_dateday(b.isoformat())) for n, (a, b) in cand.items())
+                out.append('날짜 "%s": %s 이 공문의 %s 밖입니다. 맞는지 사용자에게 확인한다.' % (k, F.f_dateday(x.isoformat()), names))
+    return out
+
+
 def check(task):
     problems, notes = [], []
     values, meta, school_keys = task.load_facts()
@@ -494,10 +538,14 @@ def check(task):
             except ValueError:
                 continue
             left = (d - today).days
-            if left < 0:
-                notes.append('기한 "%s": %s 은 이미 %d일 지났습니다.' % (k, F.f_dateday(values[k]), -left))
+            if left < 0 and (meta.get(k) or {}).get('late_ok'):
+                notes.append('기한 "%s": %s 은 지났습니다 (사용자가 늦게 내도 된다고 함. 다시 묻지 않는다).' % (k, F.f_dateday(values[k])))
+            elif left < 0:
+                notes.append('기한 "%s": %s 은 이미 %d일 지났습니다. 늦게 내도 되는지 사용자에게 한 번 묻고, 된다고 하면 이 사실에 "late_ok": true 를 적는다.'
+                             % (k, F.f_dateday(values[k]), -left))
             else:
                 notes.append('기한 "%s": %s 까지 %d일 남았습니다.' % (k, F.f_dateday(values[k]), left))
+    notes += period_notes(values, meta)
     if loose:
         notes.append('풀어 쓴 값이라 인용문과 자동으로 맞춰 보지 못한 사실 %d개 (뜻이 맞는지 직접 확인): %s' % (len(loose), ', '.join(loose)))
     # 받은 공문 자체의 검산
@@ -602,36 +650,15 @@ def build_xlsx(task, name, spec, source, values, meta, report):
     fx = F.Facts(values, meta)
     try:
         x = Xlsx(source)
-        for i, op in enumerate(spec.get('ops') or []):
-            if op.get('op') == 'clear' and 'from' in op and 'to' in op:
-                # 예시 행 비우기: 범위 안에서 값이 든 칸만 비운다 (수식 칸은 그대로)
-                def split(addr):
-                    sh, _, cell = addr.rpartition('!')
-                    m = re.fullmatch(r'([A-Za-z]+)(\d+)', cell)
-                    if not m:
-                        die('ops/%s.json ops[%d]: 칸 주소 "%s" 를 읽지 못했습니다 (예: A5).' % (name, i, addr))
-                    col = 0
-                    for ch in m.group(1).upper():
-                        col = col * 26 + ord(ch) - 64
-                    return sh or None, col, int(m.group(2))
-                sh, c1, r1 = split(op['from'])
-                _, c2, r2 = split(op['to'])
-                for addr, val, is_formula in list(x.cells(sh)):
-                    _, c, r = split(addr)
-                    if min(c1, c2) <= c <= max(c1, c2) and min(r1, r2) <= r <= max(r1, r2) and not is_formula and val != '':
-                        x.set((sh + '!' if sh else '') + addr.rpartition('!')[2], '')
-                continue
-            if op.get('op') != 'set' or 'at' not in op or 'text' not in op:
-                die('ops/%s.json ops[%d]: 엑셀에는 {"op": "set", "at": "B3", "text": "..."} 와 {"op": "clear", "from": "A5", "to": "K24"} 만 쓸 수 있습니다.' % (name, i))
-            v = op['text']
-            got = fx.resolve(v) if isinstance(v, str) else v
-            # 칸에 숫자 사실 하나만 들어가면 글자가 아니라 숫자로 쓴다 (그래야 양식의 SUM 이 센다)
-            m = re.fullmatch(r'\s*\{\{\s*([^|{}]+?)\s*(?:\|\s*(?:plain|num)\s*)?\}\}\s*', v) if isinstance(v, str) else None
-            if m:
-                num = values.get(m.group(1).strip())
-                if isinstance(num, (int, float)) and not isinstance(num, bool):
-                    got = num
-            x.set(op['at'], got)
+        try:
+            _, blanked, bad = xlsx_fill(x, spec.get('ops'), fx.resolve, values)
+        except XlsxError as e:
+            die('ops/%s.json %s' % (name, e))
+        for where, val, why in bad:
+            report['problems'].append('out/%s.xlsx %s: "%s" 는 양식의 입력 규칙에 맞지 않습니다 (%s).' % (name, where, val, why))
+        if blanked:
+            report['notes'].append('out/%s.xlsx: 값을 모르는 숫자 칸 %d곳은 ○○ 대신 비워 두었습니다 (수식이 셈하는 칸): %s'
+                                   % (name, len(blanked), ', '.join(blanked[:15])))
         x.save(out)
     except (XlsxError, F.FactError, KeyError) as e:
         die('ops/%s.json: %s' % (name, e))

@@ -40,7 +40,8 @@ def _col(n):
     return s
 
 
-def xlsx(path, sheet, rows):
+def xlsx(path, sheet, rows, rules=()):
+    """rules: (칸 범위, 종류, 비교, 식1, 식2) 묶음. 예 ('B3:B8', 'list', None, '"가,나"', None), ('C3:C8', 'whole', 'lessThanOrEqual', 'B3', None)"""
     out = []
     for i, row in enumerate(rows, 1):
         cells = []
@@ -68,7 +69,14 @@ def xlsx(path, sheet, rows):
                    '<sheet name="%s" sheetId="1" r:id="rId1"/></sheets></workbook>' % (ns, rel, escape(sheet)))
         z.writestr('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
                    '<Relationship Id="rId1" Type="%s/worksheet" Target="worksheets/sheet1.xml"/></Relationships>' % rel)
-        z.writestr('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="%s"><sheetData>%s</sheetData></worksheet>' % (ns, ''.join(out)))
+        dv = ''
+        if rules:
+            items = []
+            for sq, typ, op, f1, f2 in rules:
+                a = ' type="%s"' % typ + (' operator="%s"' % op if op else '') + ' allowBlank="1" showErrorMessage="1" sqref="%s"' % sq
+                items.append('<dataValidation%s><formula1>%s</formula1>%s</dataValidation>' % (a, escape(f1), '<formula2>%s</formula2>' % escape(f2) if f2 else ''))
+            dv = '<dataValidations count="%d">%s</dataValidations>' % (len(items), ''.join(items))
+        z.writestr('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="%s"><sheetData>%s</sheetData>%s</worksheet>' % (ns, ''.join(out), dv))
 
 
 def hwpx(path, manuscript):

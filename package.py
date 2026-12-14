@@ -52,7 +52,31 @@ INSTRUCTIONS = '''너는 한국 학교의 한글 문서 업무를 돕는 도우�
 '''
 
 
+def sync_version():
+    """plugin.json 의 버전을 SKILL.md 와 도우미 페이지에 맞춘다. 두 plugin.json 이 다르면 멈춘다."""
+    import json
+    vs = set()
+    for p in (os.path.join(HERE, 'plugins', 'hwpxin', 'plugin.json'), os.path.join(HERE, 'plugins', 'hwpxin', '.claude-plugin', 'plugin.json')):
+        with open(p, encoding='utf-8') as f:
+            vs.add(json.load(f)['version'])
+    if len(vs) != 1:
+        sys.exit('두 plugin.json 의 버전이 다릅니다: %s' % ', '.join(sorted(vs)))
+    v = vs.pop()
+    for p, pat, rep in ((os.path.join(SKILL, 'SKILL.md'), r'^버전 [\d.]+\.', '버전 %s.' % v),
+                        (os.path.join(HERE, 'docs', 'index.html'), r"var VERSION = '[\d.]+';", "var VERSION = '%s';" % v)):
+        with open(p, encoding='utf-8') as f:
+            s = f.read()
+        new, n = re.subn(pat, rep, s, count=1, flags=re.M)
+        if not n:
+            sys.exit('%s 에 버전 자리가 없습니다.' % p)
+        if new != s:
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(new)
+    return v
+
+
 def main():
+    print('버전 %s' % sync_version())
     r = subprocess.run([sys.executable, '-B', os.path.join(SKILL, 'scripts', 'selftest.py')], capture_output=True, text=True, encoding='utf-8')
     if r.returncode != 0:
         print(r.stdout[-1500:])

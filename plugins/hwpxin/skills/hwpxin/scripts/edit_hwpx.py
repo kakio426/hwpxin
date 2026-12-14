@@ -1036,6 +1036,25 @@ def untouched(doc):
     return out
 
 
+def fill_xlsx(source, ops, facts, values, out):
+    """엑셀 서식은 칸의 값만 채운다 (set, clear). 업무 폴더의 build 와 같은 검사를 한다."""
+    from xlsx import Xlsx, XlsxError, fill
+    try:
+        x = Xlsx(source)
+        _, blanked, bad = fill(x, ops, facts.resolve, values)
+        x.save(out)
+    except (XlsxError, FactError) as e:
+        raise SystemExit(str(e))
+    print(json.dumps({'out': os.path.abspath(out), 'ops': len(ops or []), 'unfilled': facts.unfilled},
+                     ensure_ascii=False, indent=1))
+    for where, val, why in bad:
+        print('문제  %s: "%s" 는 양식의 입력 규칙에 맞지 않습니다 (%s).' % (where, val, why))
+    if blanked:
+        print('값을 모르는 숫자 칸 %d곳은 ○○ 대신 비워 두었습니다 (수식이 셈하는 칸): %s' % (len(blanked), ', '.join(blanked)))
+    if bad:
+        raise SystemExit(1)
+
+
 def main():
     H.setup_io()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1069,6 +1088,8 @@ def main():
             shared = json.load(f)
     values, meta = load_facts(shared, spec.get('facts') or {})
     facts = Facts(values, meta)
+    if source.lower().endswith('.xlsx'):
+        return fill_xlsx(source, spec.get('ops'), facts, values, a.out)
     try:
         doc, ed = apply_ops(source, spec.get('ops'), facts, spec.get('keep_header', True),
                             base_dir=os.path.dirname(os.path.abspath(a.ops)))

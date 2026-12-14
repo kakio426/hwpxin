@@ -41,6 +41,43 @@ def col_num(letters):
     return n
 
 
+def split_addr(addr):
+    """'B3' → (2, 3). '$B$3' 도 받는다."""
+    m = re.fullmatch(r'\$?([A-Z]+)\$?(\d+)', addr.strip())
+    if not m:
+        return None
+    return col_num(m.group(1)), int(m.group(2))
+
+
+def col_name(n):
+    s = ''
+    while n:
+        n, r = divmod(n - 1, 26)
+        s = chr(65 + r) + s
+    return s
+
+
+def expand(ref):
+    """'B3:C5' 나 'B3' 를 칸 주소 목록으로. 너무 큰 범위(열 전체 등)는 앞 2000칸까지만."""
+    out = []
+    for part in ref.replace('$', '').split():
+        a, _, b = part.partition(':')
+        p, q = split_addr(a), split_addr(b or a)
+        if not p or not q:
+            continue
+        for r in range(min(p[1], q[1]), max(p[1], q[1]) + 1):
+            for c in range(min(p[0], q[0]), max(p[0], q[0]) + 1):
+                out.append('%s%d' % (col_name(c), r))
+                if len(out) >= 2000:
+                    return out
+    return out
+
+
+OPS_KO = {'between': '%s 이상 %s 이하', 'notBetween': '%s 미만 또는 %s 초과', 'equal': '%s 와 같음', 'notEqual': '%s 가 아님',
+          'greaterThan': '%s 초과', 'lessThan': '%s 미만', 'greaterThanOrEqual': '%s 이상', 'lessThanOrEqual': '%s 이하'}
+TYPE_KO = {'whole': '정수', 'decimal': '수', 'textLength': '글자 수', 'date': '날짜', 'time': '시각'}
+
+
 class Xlsx:
     def __init__(self, path):
         if not zipfile.is_zipfile(path):
@@ -156,6 +193,123 @@ class Xlsx:
                 xml = xml[:inner_start + pos] + cell_xml(None) + xml[inner_start + pos:]
         self.files[path] = xml.encode('utf-8')
 
+    def formula_refs(self, sheet=None):
+        """이 시트의 수식이 참조하는 같은 시트의 칸 주소 집합 (SUM(B3:B8) 의 B3…B8 등)."""
+        name, path = self._sheet(sheet)
+        xml = self.files[path].decode('utf-8')
+        refs = set()
+        for f in re.findall(r'<%sf\b[^>]*>(.*?)</%sf>' % (NS, NS), xml, re.S):
+            f = _unesc(f)
+            f = re.sub(r"'[^']*'![$A-Z0-9:]+|\b\w+![$A-Z0-9:]+", '', f)       # 다른 시트 참조는 뺀다
+            for m in re.finditer(r'\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?', f):
+                refs.update(expand(m.group(0)))
+        return refs
+
+    def validations(self, sheet=None):
+        """양식에 걸린 입력 규칙. [{'cells': [...], 'type', 'operator', 'f1', 'f2', 'blank': bool}]"""
+        name, path = self._sheet(sheet)
+        xml = self.files[path].decode('utf-8')
+        out = []
+        for m in re.finditer(r'<(%s)dataValidation\b([^>]*?)(?:/>|>(.*?)</\1dataValidation>)' % NS, xml, re.S):
+            attrs, inner = m.group(2), m.group(3) or ''
+            f1 = re.search(r'<%sformula1>(?:<%sf>)?(.*?)(?:</%sf>)?</%sformula1>' % (NS, NS, NS, NS), inner, re.S)
+            f2 = re.search(r'<%sformula2>(?:<%sf>)?(.*?)(?:</%sf>)?</%sformula2>' % (NS, NS, NS, NS), inner, re.S)
+            sq = _attr(attrs, 'sqref') or ''
+            if not sq:
+                sm = re.search(r'<%ssqref>(.*?)</%ssqref>' % (NS, NS), inner, re.S)
+                sq = sm.group(1) if sm else ''
+            typ = _attr(attrs, 'type') or 'any'
+            if typ in ('any', 'custom'):
+                continue
+            out.append({'cells': expand(sq), 'sqref': sq, 'type': typ, 'operator': _attr(attrs, 'operator') or 'between',
+                        'f1': _unesc(f1.group(1)) if f1 else '', 'f2': _unesc(f2.group(1)) if f2 else '',
+                        'blank': _attr(attrs, 'allowBlank') == '1', 'sheet': name})
+        return out
+
+    def _operand(self, f, sheet, offset):
+        """규칙의 식 하나를 값으로. 수, 같은 시트 칸 주소(상대 주소는 칸만큼 옮김). 모르면 None."""
+        f = f.strip().lstrip('=')
+        try:
+            return float(f)
+        except ValueError:
+            pass
+        m = re.fullmatch(r'(\$?)([A-Z]{1,3})(\$?)(\d+)', f)
+        if not m:
+            return None
+        c, r = col_num(m.group(2)), int(m.group(4))
+        if not m.group(1):
+            c += offset[0]
+        if not m.group(3):
+            r += offset[1]
+        v = self.get('%s!%s%d' % (sheet, col_name(c), r))
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+
+    def choices(self, rule):
+        """목록 규칙의 고를 수 있는 값."""
+        f = rule['f1'].strip()
+        if f.startswith('"') and f.endswith('"'):
+            return [x.strip() for x in f[1:-1].split(',')]
+        sh, _, ref = f.lstrip('=').rpartition('!')
+        sh = sh.strip("'") or rule['sheet']
+        try:
+            return [v for v in (self.get('%s!%s' % (sh, a)) for a in expand(ref)) if v != '']
+        except XlsxError:
+            return None
+
+    def describe(self, rule):
+        if rule['type'] == 'list':
+            ch = self.choices(rule)
+            return '고르는 칸: %s' % (', '.join(ch) if ch else rule['f1'])
+        op = OPS_KO.get(rule['operator'], rule['operator'] + ' %s %s')
+        args = (rule['f1'], rule['f2']) if op.count('%s') == 2 else (rule['f1'],)
+        return '%s, %s' % (TYPE_KO.get(rule['type'], rule['type']), op % args)
+
+    def check_rules(self, sheet=None, only=None):
+        """채운 값이 입력 규칙을 어기는 칸: [(주소, 값, 규칙 설명)]. only 가 있으면 그 칸만 본다."""
+        name, _ = self._sheet(sheet)
+        bad = []
+        for rule in self.validations(name):
+            top = split_addr(rule['cells'][0]) if rule['cells'] else None
+            for a in rule['cells']:
+                if only is not None and a not in only:
+                    continue
+                v = self.get('%s!%s' % (name, a))
+                if v == '':
+                    continue
+                if rule['type'] == 'list':
+                    ch = self.choices(rule)
+                    if ch and str(v).strip() not in ch:
+                        bad.append((a, v, self.describe(rule)))
+                    continue
+                if rule['type'] not in ('whole', 'decimal', 'textLength'):
+                    continue
+                if rule['type'] == 'textLength':
+                    x = float(len(str(v)))
+                else:
+                    try:
+                        x = float(v)
+                    except ValueError:
+                        bad.append((a, v, self.describe(rule) + ' (숫자가 아님)'))
+                        continue
+                    if rule['type'] == 'whole' and x != int(x):
+                        bad.append((a, v, self.describe(rule)))
+                        continue
+                p = split_addr(a)
+                off = (p[0] - top[0], p[1] - top[1]) if top and p else (0, 0)
+                lo, hi = self._operand(rule['f1'], name, off), self._operand(rule['f2'], name, off)
+                o = rule['operator']
+                if lo is None or (o in ('between', 'notBetween') and hi is None):
+                    continue
+                ok = {'between': lambda: lo <= x <= hi, 'notBetween': lambda: not lo <= x <= hi, 'equal': lambda: x == lo,
+                      'notEqual': lambda: x != lo, 'greaterThan': lambda: x > lo, 'lessThan': lambda: x < lo,
+                      'greaterThanOrEqual': lambda: x >= lo, 'lessThanOrEqual': lambda: x <= lo}.get(o, lambda: True)()
+                if not ok:
+                    bad.append((a, v, self.describe(rule)))
+        return bad
+
     def save(self, path):
         # 계산 결과 캐시가 있으면 엑셀이 열 때 다시 계산하게 한다
         self.files.pop('xl/calcChain.xml', None)
@@ -178,3 +332,72 @@ class Xlsx:
             for n in self.order:
                 if n in self.files:
                     z.writestr(n, self.files[n])
+
+
+PLAIN_NUM = re.compile(r'-?(?:0|[1-9]\d*)(?:\.\d+)?')
+
+
+def as_number(v):
+    """'52', '3.5' 처럼 숫자만 든 글자는 숫자로 (엑셀에 손으로 칠 때와 같다). '010…', '1,234' 는 글자 그대로."""
+    if isinstance(v, str) and PLAIN_NUM.fullmatch(v.strip()):
+        t = v.strip()
+        return float(t) if '.' in t else int(t)
+    return v
+
+
+def fill(x, ops, resolve=lambda v: v, values=None):
+    """편집 명령(set, clear)으로 칸을 채운다. task.py build 와 edit_hwpx.py 가 같이 쓴다.
+
+    돌려주는 것: (채운 칸 {시트: 칸들}, ○○ 대신 비워 둔 칸, 입력 규칙에 어긋난 [(주소, 값, 이유)]).
+    """
+    values = values or {}
+    touched, blanked, numeric = {}, [], {}
+
+    def numeric_cells(sh):
+        if sh not in numeric:
+            cells = set(x.formula_refs(sh))
+            for rule in x.validations(sh):
+                if rule['type'] in ('whole', 'decimal'):
+                    cells.update(rule['cells'])
+            numeric[sh] = cells
+        return numeric[sh]
+
+    def split(i, addr):
+        sh, _, cell = addr.rpartition('!')
+        m = re.fullmatch(r'([A-Za-z]+)(\d+)', cell)
+        if not m:
+            raise XlsxError('ops[%d]: 칸 주소 "%s" 를 읽지 못했습니다 (예: A5).' % (i, addr))
+        return sh or None, col_num(m.group(1).upper()), int(m.group(2))
+
+    for i, op in enumerate(ops or []):
+        if op.get('op') == 'clear' and 'from' in op and 'to' in op:
+            # 예시 행 비우기: 범위 안에서 값이 든 칸만 비운다 (수식 칸은 그대로)
+            sh, c1, r1 = split(i, op['from'])
+            _, c2, r2 = split(i, op['to'])
+            for addr, val, is_formula in list(x.cells(sh)):
+                _, c, r = split(i, addr)
+                if min(c1, c2) <= c <= max(c1, c2) and min(r1, r2) <= r <= max(r1, r2) and not is_formula and val != '':
+                    x.set((sh + '!' if sh else '') + addr.rpartition('!')[2], '')
+            continue
+        if op.get('op') != 'set' or 'at' not in op or 'text' not in op:
+            raise XlsxError('ops[%d]: 엑셀에는 {"op": "set", "at": "B3", "text": "..."} 와 {"op": "clear", "from": "A5", "to": "K24"} 만 쓸 수 있습니다.' % i)
+        v = op['text']
+        got = as_number(resolve(v) if isinstance(v, str) else v)
+        # 칸에 숫자 사실 하나만 들어가면 글자가 아니라 숫자로 쓴다 (그래야 양식의 SUM 이 센다)
+        m = re.fullmatch(r'\s*\{\{\s*([^|{}]+?)\s*(?:\|\s*(?:plain|num)\s*)?\}\}\s*', v) if isinstance(v, str) else None
+        sh, _, cell = op['at'].rpartition('!')
+        sh = sh or x.sheets[0][0]
+        if m:
+            num = values.get(m.group(1).strip())
+            if isinstance(num, (int, float)) and not isinstance(num, bool):
+                got = num
+            elif num in (None, '') and cell in numeric_cells(sh):
+                got = ''                # 수식이 셈하는 칸에 ○○ 를 넣으면 합계가 깨진다. 비워 두고 알린다
+                blanked.append(op['at'])
+        x.set(op['at'], got)
+        touched.setdefault(sh, set()).add(cell)
+    bad = []
+    for sh, cells in touched.items():
+        for addr, val, why in x.check_rules(sh, only=cells):
+            bad.append((addr if sh == x.sheets[0][0] else '%s!%s' % (sh, addr), val, why))
+    return touched, blanked, bad

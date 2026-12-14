@@ -324,6 +324,21 @@ def grade(case, work, said):
                     ok, why = not bad, ', '.join(bad)
                 else:
                     why = '결과 파일 없음'
+            elif w in ('xlsx_text', 'xlsx_blank'):
+                p = pick(outs, c['out'])
+                if p:
+                    shown = {}
+                    for l in doc_text(p).splitlines():
+                        mm = re.match(r'([A-Z]+\d+)\s+"(.*)"', l)
+                        if mm:
+                            shown[mm.group(1)] = mm.group(2)
+                    if w == 'xlsx_text':
+                        bad = ['%s=%r' % (r, shown.get(r)) for r, want in c['cells'].items() if squash(shown.get(r, '')) != squash(want)]
+                    else:
+                        bad = ['%s=%r' % (r, shown.get(r)) for r in c['cells'] if shown.get(r, '') != '']
+                    ok, why = not bad, ', '.join(bad)
+                else:
+                    why = '결과 파일 없음'
             elif w == 'xlsx_formula':
                 p = pick(outs, c['out'])
                 if p:

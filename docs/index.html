@@ -200,6 +200,7 @@ textarea { width: 100%; min-height: 3.2rem; border: 1px solid var(--line); borde
 'use strict';
 var REPO = 'https://github.com/kakio426/hwpxin';
 var ZIP = REPO + '/raw/main/dist/hwpxin.zip';
+var VERSION = '1.2.0';   // package.py 가 plugin.json 의 버전으로 맞춘다
 
 var AIS = [
   {id: 'chatgpt', name: 'ChatGPT', mode: 'Work', web: true,
@@ -303,6 +304,7 @@ function renderOnce() {
   if (a.web) {
     box.appendChild(el('a', {class: 'btn', href: ZIP, download: 'hwpxin.zip', html: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> hwpxin.zip 내려받기'}));
     box.appendChild(el('span', {class: 'path', text: a.path}));
+    box.appendChild(el('span', {class: 'path', text: '최신 버전 ' + VERSION + '. 넣은 뒤 AI 에게 "hwpxin 버전 알려줘" 라고 물어 번호가 다르면 다시 내려받아 넣으세요.'}));
     if (a.update) box.appendChild(el('span', {class: 'path update', text: a.update}));
   } else {
     box.appendChild(el('button', {type: 'button', class: 'btn', text: '설치 부탁 글 복사',
