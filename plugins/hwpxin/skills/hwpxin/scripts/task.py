@@ -208,17 +208,6 @@ class Task:
             return self.resolve(paths[i])
         return self.resolve(s)
 
-    def scrub(self):
-        """업무 폴더의 사실·명령·글 틀과 학교 정보에 적힌 주민등록번호를 지운다. 지웠으면 알린다."""
-        files = [self.facts_path] + self.op_files() + self.text_files()
-        sp = self.school_path()
-        if sp:
-            files.append(sp)
-        n = sum(H.scrub_file(f) for f in files if os.path.isfile(f))
-        if n:
-            print(H.ID_WARN % (n, ' (업무 폴더의 파일에서도 지움)'))
-        return n
-
     def op_files(self):
         return sorted(p for p in glob.glob(self.path('ops', '*.json')))
 
@@ -522,7 +511,6 @@ def check(task):
 
 def cmd_check(a):
     task = Task(a.dir)
-    task.scrub()
     problems, notes, cited = check(task)
     for p in problems:
         print('문제  ' + p)
@@ -687,7 +675,6 @@ def page_limits(source, ops):
 
 def cmd_build(a):
     task = Task(a.dir)
-    task.scrub()
     problems, notes, cited = check(task)
     if problems and not a.force:
         for p in problems:
@@ -939,7 +926,6 @@ def show(v):
 
 def cmd_sync(a):
     task = Task(a.dir)
-    task.scrub()
     values, meta, school_keys = task.load_facts()
     recs = []
     for rp in sorted(glob.glob(task.path('record', '*.json'))):

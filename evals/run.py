@@ -83,8 +83,8 @@ def call_api(body):
         if r.returncode == 0:
             return json.loads(r.stdout.decode('utf-8'))
         err = (r.stdout + r.stderr).decode('utf-8', 'replace')
-        if attempt < 4 and re.search(r'overloaded|rate|429|529|500|502|503|timeout', err, re.I):
-            time.sleep(10 * (attempt + 1))
+        if attempt < 4 and re.search(r'overloaded|rate|429|529|500|502|503|timeout|connection|no route|reset|EOF', err, re.I):
+            time.sleep(20 * (attempt + 1))   # 연결이 잠깐 끊긴 때도 기다렸다 다시
             continue
         raise SystemExit('API 호출 실패: ' + err[:800])
 

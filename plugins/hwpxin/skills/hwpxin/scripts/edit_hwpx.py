@@ -1015,9 +1015,6 @@ def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
     doc = H.Document(source)
     for sec in doc.sections:
         sec.carry = keep_header
-    ops, _ = H.scrub_ids(ops or [])        # 주민등록번호는 어떤 길로 와도 문서에 넣지 않는다
-    if facts is not None and isinstance(getattr(facts, 'values', None), dict):
-        facts.values, _ = H.scrub_ids(facts.values)
     ed = Editor(doc, facts)
     ed.base_dir = base_dir or os.path.dirname(os.path.abspath(source))
     ed.run(ops or [])
@@ -1049,9 +1046,6 @@ def main():
     ap.add_argument('--keep-meta', action='store_true', help='원본의 제목·작성자·날짜 정보를 지우지 않는다')
     ap.add_argument('--max-untouched', type=int, default=200)
     a = ap.parse_args()
-    scrubbed = H.scrub_file(a.ops) + (H.scrub_file(a.facts) if a.facts else 0)
-    if scrubbed:
-        print(H.ID_WARN % (scrubbed, ' (명령·사실 파일에서도 지움)'), file=sys.stderr)
     with open(a.ops, encoding='utf-8') as f:
         spec = json.load(f)
     if isinstance(spec, list):          # 명령 목록만 적은 파일도 받는다
