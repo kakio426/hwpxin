@@ -214,6 +214,18 @@ def main():
         expect(form.sums(gd2) == [], '맞는 합계는 지적하지 않는다')
         out = run(os.path.join(HERE, 'read_hwpx.py'), g2, '--form')
         expect('✔여' in out and '채울 칸' in out, 'read_hwpx.py --form 이 목록을 낸다')
+        import newdoc
+        def sum_case(name, head, rows):
+            path = os.path.join(tmp, name + '.hwpx')
+            newdoc.build({'preset': '계획서', 'title': name, 'body': [{'table': {'head': head, 'rows': rows}}]}, path)
+            return [(p['written'], p['sum']) for p in form.sums(H.Document(path))]
+        sub = [['가', '10'], ['나', '20'], ['소계', '30'], ['다', '5'], ['라', '7'], ['소계', '12']]
+        expect(sum_case('sub_ok', ['구분', '금액'], sub + [['합계', '42']]) == [], '소계가 섞여도 맞는 합계는 지적하지 않는다')
+        expect(sum_case('sub_bad', ['구분', '금액'], sub + [['합계', '84']]) == [('84', '42')], '소계를 두 번 더한 합계를 알아챈다')
+        sub[5][1] = '13'
+        expect(sum_case('sub_badsub', ['구분', '금액'], sub + [['합계', '42']]) == [('13', '12')], '두 번째 소계는 앞 소계 다음 줄부터 더한다')
+        expect(sum_case('cum', ['월', '금액', '누계'], [['3월', '10', '10'], ['4월', '20', '30'], ['5월', '30', '60'], ['합계', '60', '60']]) == [],
+               '누계 열의 합계는 더해 보지 않는다')
 
         print('9. 열지 못하는 파일의 안내')
         cases = {'old.hwpx': (b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'x' * 64, 'hwp2hwpx'),

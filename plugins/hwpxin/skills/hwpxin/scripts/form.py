@@ -177,6 +177,18 @@ def options(text):
     return out
 
 
+SUBTOTAL = frozenset(('소계', '중계'))
+
+
+def running(g, col, r):
+    """이 열의 머리(합계 줄 위의 글자 칸)에 '누계'가 있으면 True."""
+    for rr in range(0, r):
+        x = g.get((rr, col))
+        if x is not None and number(x.text()) is None and '누계' in H.squash(x.text()):
+            return True
+    return False
+
+
 def sums(doc, stats=None):
     """합계·소계·계 라고 적힌 행이나 열의 숫자가 나머지의 합과 맞는지 본다. 맞지 않는 것만 돌려준다."""
     problems = []
@@ -189,6 +201,7 @@ def sums(doc, stats=None):
         for (r, c), cell in sorted(g.items()):
             if (cell.row, cell.col) != (r, c) or not TOTAL.match(H.squash(cell.text())):
                 continue
+            is_sub = H.squash(cell.text()) in SUBTOTAL
             # 합계 행: 같은 행의 숫자 칸마다, 위쪽(또는 아래쪽) 숫자들의 합과 비교
             if cell.col == 0 or all(number(g[(r, k)].text()) is None for k in range(0, c) if (r, k) in g):
                 span = range(r, r + cell.rowspan)
@@ -199,8 +212,10 @@ def sums(doc, stats=None):
                     tv = number(tot.text())
                     if tv is None:
                         continue
-                    for rows in (range(0, r), range(r + cell.rowspan, nrows)):
-                        vals, seen, sub = [], set(), False
+                    if running(g, col, r):
+                        continue                    # 누계 열은 줄마다 쌓인 값이라 더하지 않는다
+                    for up, rows in ((True, range(r - 1, -1, -1)), (False, range(r + cell.rowspan, nrows))):
+                        vals, seen = [], set()
                         for rr in rows:
                             x = g.get((rr, col))
                             if x is None or id(x) in seen or rr in span:
@@ -208,16 +223,17 @@ def sums(doc, stats=None):
                             seen.add(id(x))
                             head = g.get((rr, c))
                             if head is not None and TOTAL.match(H.squash(head.text())):
-                                sub = True          # 소계가 섞인 표는 단순 합으로 판단하지 않는다
-                                continue
+                                if is_sub:
+                                    break           # 소계는 바로 앞 소계·합계 줄까지만 더한다
+                                continue            # 합계는 소계 줄을 건너뛰고 원래 칸만 더한다(소계를 두 번 더하지 않는다)
                             v = number(x.text())
                             if v is not None and x.colspan == 1:
                                 vals.append(v)
-                        if len(vals) >= 2 and not sub:
+                        if len(vals) >= 2:
                             if stats is not None:
                                 stats['checked'] = stats.get('checked', 0) + 1
                             if abs(sum(vals) - tv) > 0.005:
-                                if rows.start == 0 or not any(True for _ in range(0, r)):
+                                if up or r == 0:
                                     label = ' '.join(cell.text().split())
                                     problems.append({'at': tot.addr, 'label': label, 'written': tot.text().strip(), 'sum': fmt(sum(vals)),
                                                      'count': len(vals),
