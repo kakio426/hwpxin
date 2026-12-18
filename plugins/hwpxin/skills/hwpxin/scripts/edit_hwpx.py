@@ -222,7 +222,8 @@ class Editor:
         else:
             # 같은 자리에 여러 번 넣으면 넣은 순서대로 놓인다.
             (anchor.before if before else anchor.after).append(news[0])
-            self.cloned.append(news[0])
+            if not op.get('keep_number'):       # 번호를 직접 정한 복제(시험지 선택지 등)는 앞 번호에 이어 올리지 않는다
+                self.cloned.append(news[0])
         if name:
             self.doc.names[name] = news[0]
         if 'rows' in op:
@@ -999,7 +1000,7 @@ class Editor:
             if kind not in self.count:
                 raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, page, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
             allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
-                       'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow'},
+                       'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow', 'keep_number'},
                        'merge': {'op', 'from', 'to'},
                        'split': {'op', 'at', 'rows', 'cols'},
                        'table': {'op', 'after', 'before', 'rows', 'cols', 'like', 'head', 'widths', 'cells', 'as'},

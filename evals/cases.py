@@ -556,6 +556,7 @@ CASES = [
          {'what': 'exists', 'glob': '*.hwpx', 'say': '시험지가 나옴'},
          {'what': 'raw_has', 'out': '*.hwpx', 'items': ['colCount="2"'], 'say': '문제 푸는 시험지는 2단'},
          has('said', '정답', say='정답을 따로 줌'),
+         {'what': 'lacks', 'in': 'outs', 'items': ['⑥'], 'say': '선택지 번호가 문항마다 ①부터 (⑥ 없음)'},
          CLEAN]},
     {'id': '30_남의양식_재사용', 'files': c30,
      'ask': '작년에 박지훈 선생님이 낸 신청서인데 올해 제가 낼 거로 바꿔 주세요. 저는 윤서아, 학교 전화 031-555-0177, '

@@ -127,13 +127,15 @@ def build_ops(spec, line, cols=None):
 
     block = []                      # 지금 문항의 문단 이름들 (한 쪽에 함께 두려고)
 
-    def put(role, text=None, name=None):
+    def put(role, text=None, name=None, keep_number=False):
         if role not in R:
             return
         name = name or '문단%d' % len(ops)
         if role != 'gap':
             block.append(name)
         op = {'op': 'clone', 'at': R[role], 'after': anchor}
+        if keep_number:
+            op['keep_number'] = True    # 선택지는 문항마다 ①부터 (앞 문항의 ⑤ 다음 ⑥ 으로 올리지 않게)
         if text is not None:
             op['text'] = text
         if name:
@@ -190,7 +192,7 @@ def build_ops(spec, line, cols=None):
                 put('picture', name='그림%d' % n)
             ops.append({'op': 'image', 'at': '그림%d' % n, 'file': q['img'], 'width': q.get('img_width', 55)})
         for k, o in enumerate(q.get('opts', [])):
-            put('option', '①②③④⑤⑥⑦⑧⑨⑩'[k] + ' ' + o)
+            put('option', '①②③④⑤⑥⑦⑧⑨⑩'[k] + ' ' + o, keep_number=True)
         if q.get('short'):
             put('short', '(                    )')
         if q.get('essay'):

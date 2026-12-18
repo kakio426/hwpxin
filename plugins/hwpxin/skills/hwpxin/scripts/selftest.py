@@ -781,6 +781,7 @@ def main():
 
         print('20. 시험지의 단 수')
         qs = {'선택': [{'kind': '선택형', 'q': '알맞은 것은 무엇입니까?', 'opts': ['가', '나', '다', '라', '마'], 'ans': '①'},
+                       {'kind': '선택형', 'q': '옳지 않은 것은 무엇입니까?', 'opts': ['바', '사', '아', '자', '차'], 'ans': '②'},
                        {'kind': '서술형', 'q': '까닭을 쓰시오.', 'essay': True, 'ans': '(예시)'}],
               '서술': [{'kind': '서술형', 'q': '까닭을 쓰시오.', 'essay': True, 'ans': '(예시)'}]}
         cols = {}
@@ -796,6 +797,8 @@ def main():
         expect(cols['서술'][0] == '1' and cols['서술'][1] == '1' and '문제 0건' in cols['서술'][2], '서술형만 있는 평가지는 1단')
         key = H.Document(os.path.join(tmp, 'exam_선택_key.hwpx')).sections[0].paras[0].own()
         expect('colCount="1"' in key, '정답표는 1단')
+        opts = [t.strip()[:1] for t in texts(os.path.join(tmp, 'exam_선택.hwpx')) if t.strip() and t.strip()[0] in '①②③④⑤⑥⑦⑧⑨⑩']
+        expect(opts == list('①②③④⑤①②③④⑤'), '선택지 번호는 문항마다 ①부터 (앞 문항 번호에 이어 붙지 않음) %s' % ''.join(opts))
         print('21. 서식 복사')
         import restyle as RS
         styled = os.path.join(tmp, 'restyled.hwpx')

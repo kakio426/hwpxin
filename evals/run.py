@@ -148,12 +148,18 @@ def agent(case, work, log):
 
 # ---------- 채점 ----------
 
+def sums_path(work):
+    """받은 파일의 지문 목록. 예전 결과 폴더는 작업 폴더 안에 두었다."""
+    old = os.path.join(work, '.uploads.json')
+    return old if os.path.exists(old) else os.path.join(os.path.dirname(work), '.sums', os.path.basename(work) + '.json')
+
+
 def output_files(work):
     """교사가 받아 볼 결과 파일: 받은 원본(내용이 같은 사본 포함), 스킬, 업무 기록을 뺀 문서 파일. 내용이 같은 파일은 하나만. out/ 안의 것을 앞에 둔다."""
     import hashlib
     seen = set()
     try:
-        seen = set(json.load(open(os.path.join(work, '.uploads.json'), encoding='utf-8')))
+        seen = set(json.load(open(sums_path(work), encoding='utf-8')))
     except (OSError, ValueError):
         pass
     found = []
@@ -415,8 +421,8 @@ def prepare(case, root, name=None):
         if f.endswith('.zip'):              # 압축 안의 파일도 받은 것 (AI 가 어디에 풀든)
             with zipfile.ZipFile(os.path.join(up, f)) as z:
                 sums += [hashlib.sha1(z.read(n)).hexdigest() for n in z.namelist() if not n.endswith('/')]
-    json.dump(sums,
-              open(os.path.join(work, '.uploads.json'), 'w'))
+    os.makedirs(os.path.dirname(sums_path(work)), exist_ok=True)
+    json.dump(sums, open(sums_path(work), 'w'))       # AI 가 보는 작업 폴더 밖에 둔다
     shutil.copytree(TOOL['skill'], os.path.join(work, 'skill'), ignore=shutil.ignore_patterns('__pycache__'))
     return work
 

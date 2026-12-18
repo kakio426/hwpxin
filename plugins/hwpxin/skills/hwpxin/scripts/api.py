@@ -10,6 +10,7 @@
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +27,12 @@ def version():
                         return json.load(f).get('version') or ''
                 except (OSError, ValueError):
                     pass
-    return ''
+    try:                                    # 스킬 폴더만 받은 설치(웹 채팅, skills 폴더)에는 plugin.json 이 없다
+        with open(os.path.join(HERE, '..', 'SKILL.md'), encoding='utf-8') as f:
+            m = re.search(r'^버전 (\d+\.\d+\.\d+)', f.read(), re.M)
+            return m.group(1) if m else ''
+    except OSError:
+        return ''
 
 
 def op_lint_notation(params):
