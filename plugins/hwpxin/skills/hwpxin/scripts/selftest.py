@@ -502,6 +502,22 @@ def main():
         run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh4.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'sh4.hwpx'))
         expect(os.path.exists(os.path.join(tmp, 'sh4.hwpx')) and shape_of(H.Document(os.path.join(tmp, 'sh4.hwpx')), 'p12')[1] == {'-20'},
                '사용자가 그래도 줄이라고 하면(force) 줄이고, 한계 안의 값과 늘리는 값은 그냥 된다')
+        dump(os.path.join(tmp, 'sh5.json'), {'ops': [{'op': 'shape', 'at': 'p12', 'size': 8, 'line': 100, 'force': True}]})
+        s5 = os.path.join(tmp, 'sh5.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh5.json'), '--source', SAMPLE, '-o', s5)
+        dump(os.path.join(tmp, 'sh6.json'), {'ops': [{'op': 'shape', 'at': ['p12', 'p13'], 'size': '-1', 'line': '-10'},
+                                                    {'op': 'shape', 'at': 'p14', 'size': '90%', 'before': '50%'}]})
+        s6 = os.path.join(tmp, 'sh6.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh6.json'), '--source', s5, '-o', s6)
+        if os.path.exists(s6):
+            d5, d6 = H.Document(s5), H.Document(s6)
+            expect(shape_of(d6, 'p12')[0] == 800 and shape_of(d6, 'p12')[3] == {('PERCENT', '100')}
+                   and shape_of(d6, 'p13')[0] == shape_of(d5, 'p13')[0] - 100
+                   and int(list(shape_of(d6, 'p13')[3])[0][1]) == int(list(shape_of(d5, 'p13')[3])[0][1]) - 10,
+                   '이미 8pt·100% 아래인 글은 더 줄이지 않고 그대로 두며, 그 때문에 다른 문단까지 막지 않는다')
+            expect(shape_of(d6, 'p14')[0] == round(shape_of(d5, 'p14')[0] * 0.9), '"90%" 처럼 적으면 지금 값의 그 비율로 바꾼다')
+        else:
+            expect(False, '이미 작은 글이 섞인 문서도 한 단계 줄일 수 있다')
 
         print('13-2. 문단 간격·칸 안 여백·쪽 여백')
         dump(os.path.join(tmp, 'pg.json'), {'ops': [{'op': 'shape', 'at': ['p3', 'p4'], 'before': 3, 'after': '+2'},

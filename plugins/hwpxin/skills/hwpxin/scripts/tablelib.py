@@ -1226,8 +1226,16 @@ SHAPE_RANGE = {'size': (1, 4096, '글자 크기(pt)'), 'spacing': (-50, 50, '자
 
 
 def shape_value(key, v):
-    """명령에 적힌 값을 (상대인지, 숫자) 로. 숫자는 그 값으로, "+1"·"-5" 같은 글자는 지금 값에 더한다."""
+    """명령에 적힌 값을 (상대인지, 숫자) 로. 숫자는 그 값으로, "+1"·"-5" 같은 글자는 지금 값에 더하고, "50%" 는 지금 값의 50% 로 한다."""
     lo, hi, label = SHAPE_RANGE[key]
+    if isinstance(v, str) and v.strip().endswith('%'):
+        try:
+            n = float(v.strip()[:-1])
+        except ValueError:
+            raise H.EditError('%s 의 비율은 "50%%" 처럼 적습니다 (받은 값: %r).' % (label, v))
+        if not 0 <= n <= 400:
+            raise H.EditError('%s 의 비율은 0%%~400%% 사이입니다 (받은 값: %r).' % (label, v))
+        return 'pct', n
     rel = isinstance(v, str) and v.strip()[:1] in '+-' and v.strip() != ''
     try:
         n = float(str(v).strip())
@@ -1250,7 +1258,7 @@ SHAPE_WHY = {'spacing': '자간을 -10% 보다 더 좁히면 글자가 붙어 �
 def _shaped(key, cur, want, force=False):
     lo, hi, label = SHAPE_RANGE[key]
     rel, n = want
-    new = max(lo, min(hi, cur + n if rel else n))
+    new = max(lo, min(hi, cur * n / 100.0 if rel == 'pct' else cur + n if rel else n))
     if not force and key in SHAPE_FLOOR and new < cur and new < SHAPE_FLOOR[key](cur) - 0.001:
         raise H.EditError('%s (지금 %g → %g). 이 글은 모양을 줄여서 넣기에는 너무 깁니다. 글을 줄이거나 칸·줄 수를 늘리는 쪽을 사용자에게 권하고, '
                           '사용자가 그래도 줄이라고 하면 "force": true 를 더합니다.' % (SHAPE_WHY[key], cur, new))
@@ -1266,7 +1274,10 @@ def char_with_shape(doc, cp_id, size=None, spacing=None, ratio=None, force=False
     x = m.group(0)
     if size is not None:
         def height(h):
-            return '%s%d%s' % (h.group(1), round(_shaped('size', int(h.group(2)) / 100.0, size, force) * 100), h.group(3))
+            cur = int(h.group(2)) / 100.0
+            if not force and cur <= 8 and size[0] and _shaped('size', cur, size, True) < cur:
+                return h.group(0)            # 이미 8pt 아래인 글자(자리만 잡는 작은 글자)는 더 줄이지 않고 그대로 둔다
+            return '%s%d%s' % (h.group(1), round(_shaped('size', cur, size, force) * 100), h.group(3))
         x = re.sub(r'^(<hh:charPr\b[^>]*?\bheight=")(\d+)(")', height, x)
     for key, tag, want in (('spacing', 'spacing', spacing), ('ratio', 'ratio', ratio)):
         if want is None:
@@ -1292,7 +1303,10 @@ def para_with_shape(doc, pp_id, line=None, before=None, after=None, force=False)
             percent = H.attr(tag, 'type', 'PERCENT') == 'PERCENT'
             if line[0] and not percent:
                 raise H.EditError('이 문단의 줄 간격은 %% 가 아니라 고정 값이어서 더하거나 뺄 수 없습니다. 줄 간격을 숫자로 적어 주세요 (예: 160).')
-            new = _shaped('line', int(H.attr(tag, 'value', '160')) if percent else 160, line, force or not percent)
+            cur = int(H.attr(tag, 'value', '160')) if percent else 160
+            if not force and percent and cur <= 100 and line[0] and _shaped('line', cur, line, True) < cur:
+                return tag                   # 이미 100% 아래인 줄 간격은 더 줄이지 않고 그대로 둔다
+            new = _shaped('line', cur, line, force or not percent)
             tag = re.sub(r'\btype="[^"]*"', 'type="PERCENT"', tag)
             return re.sub(r'\bvalue="[^"]*"', 'value="%d"' % round(new), tag)
         x = re.sub(r'<hh:lineSpacing\b[^>]*/>', fix, x)
