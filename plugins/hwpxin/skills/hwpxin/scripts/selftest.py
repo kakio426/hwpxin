@@ -214,6 +214,13 @@ def main():
         expect(form.sums(gd2) == [], '맞는 합계는 지적하지 않는다')
         out = run(os.path.join(HERE, 'read_hwpx.py'), g2, '--form')
         expect('✔여' in out and '채울 칸' in out, 'read_hwpx.py --form 이 목록을 낸다')
+        dump(os.path.join(tmp, 'g3.json'), {'ops': [{'op': 'set', 'at': 'p16.t0.r3.c1', 'text': '제출 기한: 2027. 1. 8.(목)까지'}]})
+        g3 = os.path.join(tmp, 'g3.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'g3.json'), '--source', g, '-o', g3)
+        out = run(os.path.join(HERE, 'read_hwpx.py'), g3, '--full')
+        expect(out.startswith('!! 사용자에게 꼭 알릴 것') and '이 날은 금요일' in out, 'read_hwpx.py 가 받은 문서의 틀린 요일을 맨 위에 알린다')
+        out = run(os.path.join(HERE, 'read_hwpx.py'), g2, '--form')
+        expect('꼭 알릴 것' not in out, '요일이 맞거나 없으면 알리지 않는다')
         import newdoc
         def sum_case(name, head, rows):
             path = os.path.join(tmp, name + '.hwpx')

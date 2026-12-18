@@ -147,6 +147,21 @@ def find(doc, word, width):
         print('  없음')
 
 
+def warn_dates(texts):
+    """받은 문서 안의 틀린 요일·금액 한글 표기를 맨 위에 알린다. 업무 폴더 없이 읽기만 해도 놓치지 않게."""
+    from facts import verify_text
+    out = []
+    for t in texts:
+        for w in verify_text(t or ''):
+            if w not in out:
+                out.append(w)
+    if out:
+        print('!! 사용자에게 꼭 알릴 것: 이 문서에 틀린 날짜 표기가 있습니다')
+        for w in out:
+            print('   - ' + w)
+        print('   → 답에 그대로 전한다 (어느 쪽이 맞는지 문서를 낸 곳에 확인하라고). 받은 문서는 고치지 않는다.\n')
+
+
 def other_format(a):
     """본문(.odt), 엑셀(.xlsx), PDF 는 글자와 주소만 보여 준다."""
     import json
@@ -185,6 +200,7 @@ def other_format(a):
         if rules:
             kind += '\n== 양식의 입력 규칙 %d개 (이 칸에는 규칙에 맞는 값만 넣는다. build 가 검사한다)\n%s' % (len(rules), '\n'.join(rules))
     width = a.width
+    all_items = list(items)
     if a.at:
         want, width = set(a.at), 0
         items = [it for it in items if it[0] in want]
@@ -195,6 +211,7 @@ def other_format(a):
         print(json.dumps({'이름%d' % i: {'value': None, 'source': {'doc': a.doc, 'at': ad, 'quote': t.strip()}}
                           for i, (ad, t, _) in enumerate(items, 1)}, ensure_ascii=False, indent=1))
         return
+    warn_dates(t for _, t, _ in all_items)
     if not a.at and not a.find:
         print(kind)
     for ad, t, mark in items:
@@ -275,6 +292,9 @@ def main():
                         print('생김  %s\n      "%s"' % (w[0], cut(w[1])))
             print('\n글자가 다른 곳 %d개 (글자만 견줌. 글자 모양과 표의 짜임은 보지 않음)' % n if n else '두 문서의 글자가 같습니다 (글자 모양과 표의 짜임은 보지 않음).')
             return
+        if not (a.find and a.facts):
+            from edit_hwpx import all_paras
+            warn_dates(p.shown() for p in all_paras(doc))
         if a.form:
             import form
             print('\n'.join(form.report(doc, a.width)[0]))

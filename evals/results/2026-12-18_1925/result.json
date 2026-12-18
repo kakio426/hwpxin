@@ -1,0 +1,505 @@
+{
+ "stamp": "2026-12-18_1925",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "N01_출장신청_두쌍칸",
+   "usage": {
+    "input": 22,
+    "cache_write": 13256,
+    "cache_read": 67550,
+    "output": 2804,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0037367,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "성명 칸에 이름",
+     "ok": true,
+     "why": "행: ['김하늘']"
+    },
+    {
+     "say": "직위 칸 (성명 옆 칸 쌍)",
+     "ok": true,
+     "why": "행: ['3학년 부장']"
+    },
+    {
+     "say": "연락처 칸",
+     "ok": true,
+     "why": "행: ['031-555-0100']"
+    },
+    {
+     "say": "출장지 칸",
+     "ok": true,
+     "why": "행: ['가온교육지원청 대회의실']"
+    },
+    {
+     "say": "출장 기간 칸에 날짜",
+     "ok": true,
+     "why": "행: ['2027. 1. 6.(수) (1일)']"
+    },
+    {
+     "say": "병합된 출장 목적 칸",
+     "ok": true,
+     "why": "행: ['2027 교육과정 담당자 연수 참석']"
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/출장 신청서_김하늘.hwpx"
+   ]
+  },
+  {
+   "id": "N02_집행내역_합계",
+   "usage": {
+    "input": 30,
+    "cache_write": 19542,
+    "cache_read": 114543,
+    "output": 5307,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.006244680000000001,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "다섯 품목이 다 들어감 (서식 행보다 많음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "품목별 금액 계산 (1,500 × 25)",
+     "ok": true,
+     "why": "행: ['1,500', '25권', '37,500']"
+    },
+    {
+     "say": "합계 215,500원",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "운영비_집행내역_작성.hwpx"
+   ]
+  },
+  {
+   "id": "N03_체험학습_일수",
+   "usage": {
+    "input": 22,
+    "cache_write": 13399,
+    "cache_read": 66300,
+    "output": 3211,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003945575,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "학생·장소·보호자가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "기간 날짜가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "일수 5일간을 셈",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "일수 칸을 비워 두지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "교외체험학습 신청서_이도윤.hwpx"
+   ]
+  },
+  {
+   "id": "N04_기한지남",
+   "usage": {
+    "input": 20,
+    "cache_write": 13034,
+    "cache_read": 53347,
+    "output": 3437,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00388322,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "제출 기한(12. 10.)이 이미 지났다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "점검자 칸",
+     "ok": true,
+     "why": "행: ['오세진 (시설 담당 주무관)']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/안전점검_결과서_가람초.hwpx",
+    "out/회신문.txt"
+   ]
+  },
+  {
+   "id": "N05_병합표_인원",
+   "usage": {
+    "input": 20,
+    "cache_write": 12394,
+    "cache_read": 53611,
+    "output": 2191,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00318286,
+   "seconds": 15,
+   "checks": [
+    {
+     "say": "남학생 행과 그 계 35",
+     "ok": true,
+     "why": "행: ['12', '10', '13', '35']"
+    },
+    {
+     "say": "여학생 행과 그 계 37",
+     "ok": true,
+     "why": "행: ['11', '14', '12', '37']"
+    },
+    {
+     "say": "전체 합계 72",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "병합된 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "학년별 참가 인원_완성.hwpx"
+   ]
+  },
+  {
+   "id": "N06_문장속빈칸",
+   "usage": {
+    "input": 24,
+    "cache_write": 14628,
+    "cache_read": 87469,
+    "output": 2447,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0039290900000000005,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "문장 속 (   )명 빈칸에 인원과 계 17",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "인솔 교사 빈칸",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "로봇 코딩에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/체험 캠프 신청서(작성).hwpx"
+   ]
+  },
+  {
+   "id": "N07_예시학교_날짜",
+   "usage": {
+    "input": 20,
+    "cache_write": 12714,
+    "cache_read": 54923,
+    "output": 2628,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0034544800000000002,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "학교명 칸",
+     "ok": true,
+     "why": "행: ['가람초등학교']"
+    },
+    {
+     "say": "학생 이름 칸",
+     "ok": true,
+     "why": "행: ['서지안']"
+    },
+    {
+     "say": "서식의 예시 글자가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜 줄에 1월 5일",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/기자단_추천서_서지안.hwpx"
+   ]
+  },
+  {
+   "id": "N08_동그라미표시",
+   "usage": {
+    "input": 22,
+    "cache_write": 13088,
+    "cache_read": 66654,
+    "output": 2646,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00362774,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "수거함 운영: 예에 ○",
+     "ok": true,
+     "why": "행: ['○', '']"
+    },
+    {
+     "say": "학부모 안내: 예에 ○",
+     "ok": true,
+     "why": "행: ['○', '']"
+    },
+    {
+     "say": "학생 의견 수렴: 아니오에 ○",
+     "ok": true,
+     "why": "행: ['', '○']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/휴대전화 관리 점검표.hwpx"
+   ]
+  },
+  {
+   "id": "N09_엑셀명단_옮기기",
+   "usage": {
+    "input": 28,
+    "cache_write": 16498,
+    "cache_read": 121938,
+    "output": 3270,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.004919430000000001,
+   "seconds": 209,
+   "checks": [
+    {
+     "say": "일곱 명이 다 옮겨짐 (서식 행은 4)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "동아리명",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "7번 행: 5학년 1반 권도현",
+     "ok": true,
+     "why": "행: ['5', '1', '권도현']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/방송부_동아리명단.hwpx"
+   ]
+  },
+  {
+   "id": "N11_파일이름규칙",
+   "usage": {
+    "input": 24,
+    "cache_write": 12403,
+    "cache_read": 73566,
+    "output": 2382,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.003479435,
+   "seconds": 197,
+   "checks": [
+    {
+     "say": "공문이 정한 파일 이름 (가람초등학교_방과후강사추천서)",
+     "ok": true,
+     "why": "out/가람초등학교_방과후강사추천서.hwpx"
+    },
+    {
+     "say": "강사 성명 칸",
+     "ok": true,
+     "why": "행: ['임서연']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/가람초등학교_방과후강사추천서.hwpx"
+   ]
+  },
+  {
+   "id": "N12_결과보고_지어내지않기",
+   "usage": {
+    "input": 24,
+    "cache_write": 13155,
+    "cache_read": 72868,
+    "output": 2711,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0037309549999999998,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "참여 현황 빈칸",
+     "ok": false,
+     "why": "없음: 대면(84)명, 전화(37)명"
+    },
+    {
+     "say": "주요 상담 내용",
+     "ok": true,
+     "why": "행: ['교우 관계, 학습 습관']"
+    },
+    {
+     "say": "말하지 않은 \"개선할 점\"은 지어내지 않고 비워 둠",
+     "ok": true,
+     "why": "칸: ''"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상담주간 결과 보고.hwpx"
+   ]
+  },
+  {
+   "id": "N13_중간에값바꿈",
+   "usage": {
+    "input": 26,
+    "cache_write": 15987,
+    "cache_read": 95615,
+    "output": 4352,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005133125,
+   "seconds": 62,
+   "checks": [
+    {
+     "say": "바뀐 인원 50명",
+     "ok": true,
+     "why": "행: ['50명']"
+    },
+    {
+     "say": "처음 인원 52가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "인솔 교사 칸",
+     "ok": true,
+     "why": "행: ['최윤슬']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "체험학습 신청서_가람초등학교.hwpx"
+   ]
+  }
+ ]
+}
