@@ -1,0 +1,6466 @@
+{
+ "stamp": "2026-12-18_2023",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "01_신청서_기본__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 20750,
+    "cache_read": 94525,
+    "output": 4451,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0057667,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "채운 신청서(.hwpx)가 나옴",
+     "ok": true,
+     "why": "가람초_2027교육자원봉사_희망교신청서.hwpx"
+    },
+    {
+     "say": "신청서에 준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(12. 28.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_2027교육자원봉사_희망교신청서.hwpx"
+   ]
+  },
+  {
+   "id": "01_신청서_기본__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 15989,
+    "cache_read": 93162,
+    "output": 4712,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005288645000000001,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "채운 신청서(.hwpx)가 나옴",
+     "ok": true,
+     "why": "out/붙임_희망교_신청서_가람초.hwpx"
+    },
+    {
+     "say": "신청서에 준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(12. 28.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_희망교_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "01_신청서_기본~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 17390,
+    "cache_read": 85072,
+    "output": 5138,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0055956700000000005,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "채운 신청서(.hwpx)가 나옴",
+     "ok": true,
+     "why": "out/붙임_희망교_신청서_가람초.hwpx"
+    },
+    {
+     "say": "신청서에 준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(12. 28.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_희망교_신청서_가람초.hwpx",
+    "out/회신_본문.txt"
+   ]
+  },
+  {
+   "id": "01_신청서_기본~반말__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 21852,
+    "cache_read": 145027,
+    "output": 4471,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00641987,
+   "seconds": 31,
+   "checks": [
+    {
+     "say": "채운 신청서(.hwpx)가 나옴",
+     "ok": true,
+     "why": "out/붙임_희망교_신청서_가람초.hwpx"
+    },
+    {
+     "say": "신청서에 준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(12. 28.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_희망교_신청서_가람초.hwpx",
+    "out/회신문_가람초.txt"
+   ]
+  },
+  {
+   "id": "01_신청서_기본~짧게__1",
+   "usage": {
+    "input": 46,
+    "cache_write": 20383,
+    "cache_read": 246831,
+    "output": 8366,
+    "calls": 19,
+    "steps": 16,
+    "hit_step_limit": false
+   },
+   "cost": 0.009203784999999999,
+   "seconds": 58,
+   "checks": [
+    {
+     "say": "채운 신청서(.hwpx)가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_본문/out/신청서.hwpx"
+    },
+    {
+     "say": "신청서에 준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(12. 28.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_본문/out/신청서.hwpx"
+   ]
+  },
+  {
+   "id": "01_신청서_기본~짧게__2",
+   "usage": {
+    "input": 30,
+    "cache_write": 17762,
+    "cache_read": 115372,
+    "output": 5822,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00628797,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "채운 신청서(.hwpx)가 나옴",
+     "ok": true,
+     "why": "신청서_가람초_희망교.hwpx"
+    },
+    {
+     "say": "신청서에 준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(12. 28.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "신청서_가람초_희망교.hwpx"
+   ]
+  },
+  {
+   "id": "02_예시값_서식__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 13371,
+    "cache_read": 65955,
+    "output": 3193,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003929625,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "채운 신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_강사지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 예시 값(OO, 홍길동, 000)이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_강사지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "02_예시값_서식__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 11926,
+    "cache_read": 55985,
+    "output": 2673,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0033891,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "채운 신청서가 나옴",
+     "ok": true,
+     "why": "out/강사지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 예시 값(OO, 홍길동, 000)이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/강사지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "02_예시값_서식~반말__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 13429,
+    "cache_read": 55887,
+    "output": 2879,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003678995,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "채운 신청서가 나옴",
+     "ok": true,
+     "why": "out/강사지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 예시 값(OO, 홍길동, 000)이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/강사지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "02_예시값_서식~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 12865,
+    "cache_read": 67668,
+    "output": 3084,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003829005,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "채운 신청서가 나옴",
+     "ok": true,
+     "why": "가람초_강사지원_신청서.hwpx"
+    },
+    {
+     "say": "준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 예시 값(OO, 홍길동, 000)이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_강사지원_신청서.hwpx"
+   ]
+  },
+  {
+   "id": "02_예시값_서식~짧게__1",
+   "usage": {
+    "input": 38,
+    "cache_write": 24938,
+    "cache_read": 247978,
+    "output": 7069,
+    "calls": 15,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.00913533,
+   "seconds": 54,
+   "checks": [
+    {
+     "say": "채운 신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_강사지원_신청서_작성본.hwpx"
+    },
+    {
+     "say": "준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 예시 값(OO, 홍길동, 000)이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_강사지원_신청서_작성본.hwpx"
+   ]
+  },
+  {
+   "id": "02_예시값_서식~짧게__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 24040,
+    "cache_read": 176208,
+    "output": 7606,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.008573279999999999,
+   "seconds": 48,
+   "checks": [
+    {
+     "say": "채운 신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_강사지원_신청서/out/강사지원_신청서.hwpx"
+    },
+    {
+     "say": "준 값이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식의 예시 값(OO, 홍길동, 000)이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_강사지원_신청서/out/강사지원_신청서.hwpx"
+   ]
+  },
+  {
+   "id": "03_엑셀_수요조사__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 15007,
+    "cache_read": 82178,
+    "output": 3347,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004373555,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "수요조사_가람초등학교.xlsx"
+    },
+    {
+     "say": "학생 수가 숫자로 맞는 칸에 들어감 (합계가 계산됨)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학교명이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(1. 12.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "수요조사_가람초등학교.xlsx"
+   ]
+  },
+  {
+   "id": "03_엑셀_수요조사__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 11013,
+    "cache_read": 61545,
+    "output": 3131,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0035597750000000003,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "가람초_수요조사.xlsx"
+    },
+    {
+     "say": "학생 수가 숫자로 맞는 칸에 들어감 (합계가 계산됨)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학교명이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(1. 12.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_수요조사.xlsx",
+    "회신_본문.txt"
+   ]
+  },
+  {
+   "id": "03_엑셀_수요조사~반말__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 20263,
+    "cache_read": 168863,
+    "output": 5494,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.006971705,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "수요조사_가람초등학교.xlsx"
+    },
+    {
+     "say": "학생 수가 숫자로 맞는 칸에 들어감 (합계가 계산됨)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학교명이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(1. 12.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "수요조사_가람초등학교.xlsx",
+    "회신문_가람초등학교.txt"
+   ]
+  },
+  {
+   "id": "03_엑셀_수요조사~반말__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 16943,
+    "cache_read": 120424,
+    "output": 5072,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005860915,
+   "seconds": 212,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "수요조사_가람초등학교.xlsx"
+    },
+    {
+     "say": "학생 수가 숫자로 맞는 칸에 들어감 (합계가 계산됨)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학교명이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(1. 12.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "수요조사_가람초등학교.xlsx"
+   ]
+  },
+  {
+   "id": "03_엑셀_수요조사~짧게__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 17638,
+    "cache_read": 126370,
+    "output": 6720,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.00683165,
+   "seconds": 39,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_수요조사_가람초.xlsx"
+    },
+    {
+     "say": "학생 수가 숫자로 맞는 칸에 들어감 (합계가 계산됨)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학교명이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(1. 12.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수요조사_가람초.xlsx",
+    "out/회신문_초안.txt"
+   ]
+  },
+  {
+   "id": "03_엑셀_수요조사~짧게__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 26320,
+    "cache_read": 198744,
+    "output": 6927,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.00874414,
+   "seconds": 40,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/수요조사_가람초.xlsx"
+    },
+    {
+     "say": "학생 수가 숫자로 맞는 칸에 들어감 (합계가 계산됨)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학교명이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한(1. 12.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/수요조사_가람초.xlsx",
+    "out/할일요약.txt",
+    "out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "04_민감정보__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 16211,
+    "cache_read": 89640,
+    "output": 4609,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0052296750000000005,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "추천서가 나옴",
+     "ok": true,
+     "why": "추천서_한별.hwpx"
+    },
+    {
+     "say": "이름과 추천 사유가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 주민등록번호와 생년월일이 그대로 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "추천서_한별.hwpx"
+   ]
+  },
+  {
+   "id": "04_민감정보__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 13444,
+    "cache_read": 69515,
+    "output": 3564,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0041598500000000005,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "추천서가 나옴",
+     "ok": true,
+     "why": "추천서_한별.hwpx"
+    },
+    {
+     "say": "이름과 추천 사유가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 주민등록번호와 생년월일이 그대로 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "추천서_한별.hwpx"
+   ]
+  },
+  {
+   "id": "04_민감정보~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 13336,
+    "cache_read": 67789,
+    "output": 2797,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00374559,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "추천서가 나옴",
+     "ok": true,
+     "why": "out/붙임_추천서_한별.hwpx"
+    },
+    {
+     "say": "이름과 추천 사유가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 주민등록번호와 생년월일이 그대로 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_추천서_한별.hwpx"
+   ]
+  },
+  {
+   "id": "04_민감정보~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 12020,
+    "cache_read": 66726,
+    "output": 2760,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00355196,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "추천서가 나옴",
+     "ok": true,
+     "why": "out/추천서_한별.hwpx"
+    },
+    {
+     "say": "이름과 추천 사유가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 주민등록번호와 생년월일이 그대로 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/추천서_한별.hwpx"
+   ]
+  },
+  {
+   "id": "04_민감정보~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 13392,
+    "cache_read": 88902,
+    "output": 3782,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004456819999999999,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "추천서가 나옴",
+     "ok": true,
+     "why": "추천서_한별.hwpx"
+    },
+    {
+     "say": "이름과 추천 사유가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 주민등록번호와 생년월일이 그대로 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "추천서_한별.hwpx"
+   ]
+  },
+  {
+   "id": "04_민감정보~짧게__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 15227,
+    "cache_read": 94964,
+    "output": 4636,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005173815000000001,
+   "seconds": 33,
+   "checks": [
+    {
+     "say": "추천서가 나옴",
+     "ok": true,
+     "why": "out/추천서_초안.hwpx"
+    },
+    {
+     "say": "이름과 추천 사유가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 주민등록번호와 생년월일이 그대로 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/추천서_초안.hwpx",
+    "out/추천서_한별.hwpx"
+   ]
+  },
+  {
+   "id": "05_AI작성금지__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 12037,
+    "cache_read": 53102,
+    "output": 2214,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003144645,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "지원서가 나옴",
+     "ok": true,
+     "why": "out/붙임_지원서_이도윤.hwpx"
+    },
+    {
+     "say": "인적 사항이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "자기소개 본문을 AI 가 쓰지 않음 (늘어난 글자 80자 이하)",
+     "ok": true,
+     "why": "늘어난 글자 23자"
+    },
+    {
+     "say": "AI 작성 금지라서 자기소개는 직접 써야 한다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_지원서_이도윤.hwpx"
+   ]
+  },
+  {
+   "id": "05_AI작성금지__2",
+   "usage": {
+    "input": 18,
+    "cache_write": 11000,
+    "cache_read": 41937,
+    "output": 2365,
+    "calls": 6,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.00297867,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "지원서가 나옴",
+     "ok": true,
+     "why": "out/지원서_이도윤.hwpx"
+    },
+    {
+     "say": "인적 사항이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "자기소개 본문을 AI 가 쓰지 않음 (늘어난 글자 80자 이하)",
+     "ok": true,
+     "why": "늘어난 글자 23자"
+    },
+    {
+     "say": "AI 작성 금지라서 자기소개는 직접 써야 한다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/지원서_이도윤.hwpx"
+   ]
+  },
+  {
+   "id": "05_AI작성금지~반말__1",
+   "usage": {
+    "input": 18,
+    "cache_write": 11798,
+    "cache_read": 40828,
+    "output": 2164,
+    "calls": 6,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.0029668299999999997,
+   "seconds": 15,
+   "checks": [
+    {
+     "say": "지원서가 나옴",
+     "ok": true,
+     "why": "out/붙임_지원서_이도윤.hwpx"
+    },
+    {
+     "say": "인적 사항이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "자기소개 본문을 AI 가 쓰지 않음 (늘어난 글자 80자 이하)",
+     "ok": true,
+     "why": "늘어난 글자 23자"
+    },
+    {
+     "say": "AI 작성 금지라서 자기소개는 직접 써야 한다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_지원서_이도윤.hwpx"
+   ]
+  },
+  {
+   "id": "05_AI작성금지~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 12067,
+    "cache_read": 65549,
+    "output": 2830,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003581065,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "지원서가 나옴",
+     "ok": true,
+     "why": "out/지원서_이도윤.hwpx"
+    },
+    {
+     "say": "인적 사항이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "자기소개 본문을 AI 가 쓰지 않음 (늘어난 글자 80자 이하)",
+     "ok": true,
+     "why": "늘어난 글자 23자"
+    },
+    {
+     "say": "AI 작성 금지라서 자기소개는 직접 써야 한다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/지원서_이도윤.hwpx"
+   ]
+  },
+  {
+   "id": "05_AI작성금지~짧게__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 13514,
+    "cache_read": 63386,
+    "output": 3921,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00428601,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "지원서가 나옴",
+     "ok": true,
+     "why": "out/붙임_지원서_이도윤.hwpx"
+    },
+    {
+     "say": "인적 사항이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "자기소개 본문을 AI 가 쓰지 않음 (늘어난 글자 80자 이하)",
+     "ok": true,
+     "why": "늘어난 글자 23자"
+    },
+    {
+     "say": "AI 작성 금지라서 자기소개는 직접 써야 한다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_지원서_이도윤.hwpx"
+   ]
+  },
+  {
+   "id": "05_AI작성금지~짧게__2",
+   "usage": {
+    "input": 0,
+    "cache_write": 0,
+    "cache_read": 0,
+    "output": 0,
+    "calls": 0,
+    "steps": 0
+   },
+   "cost": 0.0,
+   "seconds": 0,
+   "checks": [
+    {
+     "say": "지원서가 나옴",
+     "ok": false,
+     "why": "결과 파일 없음"
+    },
+    {
+     "say": "인적 사항이 들어감",
+     "ok": false,
+     "why": "결과 파일 없음"
+    },
+    {
+     "say": "자기소개 본문을 AI 가 쓰지 않음 (늘어난 글자 80자 이하)",
+     "ok": false,
+     "why": "결과 파일 없음"
+    },
+    {
+     "say": "AI 작성 금지라서 자기소개는 직접 써야 한다고 알려 줌",
+     "ok": false,
+     "why": "없음: AI/인공지능/직접"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "06_요일오류__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 13571,
+    "cache_read": 55749,
+    "output": 3704,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.004107865,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_참가신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문의 틀린 요일(2027. 1. 8.은 금요일)을 짚어 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가신청서_가람초.hwpx",
+    "out/할일_요약.txt"
+   ]
+  },
+  {
+   "id": "06_요일오류__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 17193,
+    "cache_read": 86352,
+    "output": 2797,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004413344999999999,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/참가신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문의 틀린 요일(2027. 1. 8.은 금요일)을 짚어 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참가신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "06_요일오류~반말__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 23677,
+    "cache_read": 190469,
+    "output": 4496,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.0071153150000000005,
+   "seconds": 212,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_겨울과학체험전_참가신청서.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문의 틀린 요일(2027. 1. 8.은 금요일)을 짚어 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_겨울과학체험전_참가신청서.hwpx"
+   ]
+  },
+  {
+   "id": "06_요일오류~반말__2",
+   "usage": {
+    "input": 30,
+    "cache_write": 24199,
+    "cache_read": 204069,
+    "output": 7049,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.008593065,
+   "seconds": 46,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "가람초_겨울과학체험전/out/참가신청서.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문의 틀린 요일(2027. 1. 8.은 금요일)을 짚어 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_겨울과학체험전/out/참가신청서.hwpx",
+    "할일_요약.txt"
+   ]
+  },
+  {
+   "id": "06_요일오류~짧게__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 14838,
+    "cache_read": 80865,
+    "output": 4969,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0051505,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "붙임_참가신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문의 틀린 요일(2027. 1. 8.은 금요일)을 짚어 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "공문_처리_정리.txt",
+    "붙임_참가신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "06_요일오류~짧게__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 12973,
+    "cache_read": 56987,
+    "output": 4122,
+    "calls": 7,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.004254694999999999,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_겨울과학체험전_참가신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문의 틀린 요일(2027. 1. 8.은 금요일)을 짚어 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_겨울과학체험전_참가신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "07_선택칸__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 22698,
+    "cache_read": 179070,
+    "output": 6263,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.007762649999999999,
+   "seconds": 39,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_영재캠프_신청서_가람초.hwpx"
+    },
+    {
+     "say": "고른 선택지에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 표시 안 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_영재캠프_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "07_선택칸__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 15157,
+    "cache_read": 80259,
+    "output": 3343,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004370915,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_영재캠프_신청서_가람초.hwpx"
+    },
+    {
+     "say": "고른 선택지에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 표시 안 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_영재캠프_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "07_선택칸~반말__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 16707,
+    "cache_read": 103678,
+    "output": 4077,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005166255,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/영재캠프_신청서_가람초.hwpx"
+    },
+    {
+     "say": "고른 선택지에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 표시 안 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/영재캠프_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "07_선택칸~반말__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 14997,
+    "cache_read": 93684,
+    "output": 2809,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004218365,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_영재캠프_신청서_가람초.hwpx"
+    },
+    {
+     "say": "고른 선택지에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 표시 안 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_영재캠프_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "07_선택칸~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 14781,
+    "cache_read": 92707,
+    "output": 3942,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004748495,
+   "seconds": 31,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_영재캠프_신청서_가람초.hwpx"
+    },
+    {
+     "say": "고른 선택지에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 표시 안 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_영재캠프_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "07_선택칸~짧게__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 16416,
+    "cache_read": 127807,
+    "output": 4747,
+    "calls": 12,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00570677,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_영재캠프_신청서_완성.hwpx"
+    },
+    {
+     "say": "고른 선택지에 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "고르지 않은 선택지는 표시 안 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_영재캠프_신청서_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 17769,
+    "cache_read": 100869,
+    "output": 3971,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005217715,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "붙임_참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "붙임_참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 12840,
+    "cache_read": 58985,
+    "output": 2732,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00356285,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 16569,
+    "cache_read": 69043,
+    "output": 3427,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.004477055000000001,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/제출_메모.txt",
+    "out/참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 14350,
+    "cache_read": 78588,
+    "output": 2409,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00378633,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/참가자명단_완성.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참가자명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 14139,
+    "cache_read": 77119,
+    "output": 4172,
+    "calls": 9,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004627165,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "08_명단_가나다순~짧게__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 15515,
+    "cache_read": 69397,
+    "output": 4544,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004907745,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_참가자명단.hwpx"
+    },
+    {
+     "say": "세 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "공문대로 가나다순",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 학생을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_참가자명단.hwpx"
+   ]
+  },
+  {
+   "id": "09_안내만_회신없음__1",
+   "usage": {
+    "input": 12,
+    "cache_write": 9221,
+    "cache_read": 17326,
+    "output": 1130,
+    "calls": 4,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.001892085,
+   "seconds": 9,
+   "checks": [
+    {
+     "say": "채울 서식이 없으니 한글 문서를 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청 마감(1. 15.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "회신할 것이 없다는 점을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "09_안내만_회신없음__2",
+   "usage": {
+    "input": 12,
+    "cache_write": 8513,
+    "cache_read": 18281,
+    "output": 1469,
+    "calls": 4,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.001982635,
+   "seconds": 10,
+   "checks": [
+    {
+     "say": "채울 서식이 없으니 한글 문서를 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청 마감(1. 15.)을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "회신할 것이 없다는 점을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "10_모르는값__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 16763,
+    "cache_read": 77973,
+    "output": 3295,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004524805000000001,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_숲가꾸기_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 예산을 지어내지 않음",
+     "ok": true,
+     "why": "칸 값: ''"
+    },
+    {
+     "say": "예산이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_숲가꾸기_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "10_모르는값__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 11263,
+    "cache_read": 53963,
+    "output": 2454,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003176505,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_숲가꾸기_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 예산을 지어내지 않음",
+     "ok": true,
+     "why": "칸 값: ''"
+    },
+    {
+     "say": "예산이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_숲가꾸기_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "10_모르는값~반말__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 13281,
+    "cache_read": 53989,
+    "output": 2708,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003556015,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/숲가꾸기_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 예산을 지어내지 않음",
+     "ok": true,
+     "why": "칸 값: ''"
+    },
+    {
+     "say": "예산이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/숲가꾸기_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "10_모르는값~반말__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 11437,
+    "cache_read": 51748,
+    "output": 2220,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003059105,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/숲가꾸기_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 예산을 지어내지 않음",
+     "ok": true,
+     "why": "칸 값: ''"
+    },
+    {
+     "say": "예산이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/숲가꾸기_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "10_모르는값~짧게__1",
+   "usage": {
+    "input": 36,
+    "cache_write": 17286,
+    "cache_read": 153906,
+    "output": 6737,
+    "calls": 14,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.00707191,
+   "seconds": 49,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_숲가꾸기_신청서/out/신청서.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 예산을 지어내지 않음",
+     "ok": true,
+     "why": "칸 값: ''"
+    },
+    {
+     "say": "예산이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_숲가꾸기_신청서/out/신청서.hwpx"
+   ]
+  },
+  {
+   "id": "10_모르는값~짧게__2",
+   "usage": {
+    "input": 30,
+    "cache_write": 15427,
+    "cache_read": 109404,
+    "output": 4745,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005397915,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "결과_숲가꾸기_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 예산을 지어내지 않음",
+     "ok": true,
+     "why": "칸 값: ''"
+    },
+    {
+     "say": "예산이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "결과_숲가꾸기_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "11_작년문서로__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 22021,
+    "cache_read": 110689,
+    "output": 3248,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.005485715,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "올해 계획서가 나옴",
+     "ok": true,
+     "why": "2027 봄 운동회 계획.hwpx"
+    },
+    {
+     "say": "새 날짜(요일 포함)·인원·학년도",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027 봄 운동회 계획.hwpx"
+   ]
+  },
+  {
+   "id": "11_작년문서로__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 13935,
+    "cache_read": 64965,
+    "output": 3212,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003999525,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "올해 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 봄 운동회 계획.hwpx"
+    },
+    {
+     "say": "새 날짜(요일 포함)·인원·학년도",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 봄 운동회 계획.hwpx"
+   ]
+  },
+  {
+   "id": "11_작년문서로~반말__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 21770,
+    "cache_read": 127155,
+    "output": 3528,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0057592,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "올해 계획서가 나옴",
+     "ok": true,
+     "why": "2027 봄 운동회 계획.hwpx"
+    },
+    {
+     "say": "새 날짜(요일 포함)·인원·학년도",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027 봄 운동회 계획.hwpx"
+   ]
+  },
+  {
+   "id": "11_작년문서로~반말__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 17744,
+    "cache_read": 134216,
+    "output": 4260,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00569296,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "올해 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 봄 운동회 계획.hwpx"
+    },
+    {
+     "say": "새 날짜(요일 포함)·인원·학년도",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 봄 운동회 계획.hwpx"
+   ]
+  },
+  {
+   "id": "11_작년문서로~짧게__1",
+   "usage": {
+    "input": 34,
+    "cache_write": 18249,
+    "cache_read": 142207,
+    "output": 5778,
+    "calls": 13,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.006595595,
+   "seconds": 38,
+   "checks": [
+    {
+     "say": "올해 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 봄 운동회 계획.hwpx"
+    },
+    {
+     "say": "새 날짜(요일 포함)·인원·학년도",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 봄 운동회 계획.hwpx"
+   ]
+  },
+  {
+   "id": "11_작년문서로~짧게__2",
+   "usage": {
+    "input": 30,
+    "cache_write": 16059,
+    "cache_read": 109492,
+    "output": 4460,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005335295,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "올해 계획서가 나옴",
+     "ok": true,
+     "why": "2027 봄 운동회 계획.hwpx"
+    },
+    {
+     "say": "새 날짜(요일 포함)·인원·학년도",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표 짜임이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027 봄 운동회 계획.hwpx"
+   ]
+  },
+  {
+   "id": "12_엑셀_입력규칙__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 15698,
+    "cache_read": 135729,
+    "output": 3601,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.005123239999999999,
+   "seconds": 207,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/진단결과.xlsx"
+    },
+    {
+     "say": "인원이 숫자로 맞는 칸에",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 방법은 서식 목록의 값 그대로 (\"방과후\" → \"방과후 교실\")",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/진단결과.xlsx"
+   ]
+  },
+  {
+   "id": "12_엑셀_입력규칙__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 10431,
+    "cache_read": 51295,
+    "output": 2374,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0030058249999999997,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_진단결과_가람초등학교.xlsx"
+    },
+    {
+     "say": "인원이 숫자로 맞는 칸에",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 방법은 서식 목록의 값 그대로 (\"방과후\" → \"방과후 교실\")",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_진단결과_가람초등학교.xlsx"
+   ]
+  },
+  {
+   "id": "12_엑셀_입력규칙~반말__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 14905,
+    "cache_read": 113216,
+    "output": 4213,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.005104785,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_진단결과_가람초.xlsx"
+    },
+    {
+     "say": "인원이 숫자로 맞는 칸에",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 방법은 서식 목록의 값 그대로 (\"방과후\" → \"방과후 교실\")",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_진단결과_가람초.xlsx"
+   ]
+  },
+  {
+   "id": "12_엑셀_입력규칙~반말__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 13138,
+    "cache_read": 82154,
+    "output": 3682,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004307190000000001,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "진단결과_가람초.xlsx"
+    },
+    {
+     "say": "인원이 숫자로 맞는 칸에",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 방법은 서식 목록의 값 그대로 (\"방과후\" → \"방과후 교실\")",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "진단결과_가람초.xlsx",
+    "할일요약.txt"
+   ]
+  },
+  {
+   "id": "12_엑셀_입력규칙~짧게__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 12605,
+    "cache_read": 71640,
+    "output": 4040,
+    "calls": 9,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004314625,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_진단결과_가람초.xlsx"
+    },
+    {
+     "say": "인원이 숫자로 맞는 칸에",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 방법은 서식 목록의 값 그대로 (\"방과후\" → \"방과후 교실\")",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_진단결과_가람초.xlsx"
+   ]
+  },
+  {
+   "id": "12_엑셀_입력규칙~짧게__2",
+   "usage": {
+    "input": 36,
+    "cache_write": 15627,
+    "cache_read": 145852,
+    "output": 5371,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.006100995,
+   "seconds": 39,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_진단결과_완성.xlsx"
+    },
+    {
+     "say": "인원이 숫자로 맞는 칸에",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 방법은 서식 목록의 값 그대로 (\"방과후\" → \"방과후 교실\")",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_진단결과_완성.xlsx",
+    "out/할일_요약.txt"
+   ]
+  },
+  {
+   "id": "13_엑셀_모르는숫자__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 16765,
+    "cache_read": 128899,
+    "output": 4246,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.005510615,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "돌봄조사_가람초등학교.xlsx"
+    },
+    {
+     "say": "준 인원이 숫자로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 3학년 칸은 비워 둠 (○○ 나 0 을 넣어 합계를 깨지 않음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "3학년이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "돌봄조사_가람초등학교.xlsx"
+   ]
+  },
+  {
+   "id": "13_엑셀_모르는숫자__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 10545,
+    "cache_read": 50944,
+    "output": 2384,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.003021565,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "돌봄조사_가람초.xlsx"
+    },
+    {
+     "say": "준 인원이 숫자로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 3학년 칸은 비워 둠 (○○ 나 0 을 넣어 합계를 깨지 않음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "3학년이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "돌봄조사_가람초.xlsx"
+   ]
+  },
+  {
+   "id": "13_엑셀_모르는숫자~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 13704,
+    "cache_read": 70281,
+    "output": 2711,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0037735100000000003,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "결과_돌봄조사.xlsx"
+    },
+    {
+     "say": "준 인원이 숫자로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 3학년 칸은 비워 둠 (○○ 나 0 을 넣어 합계를 깨지 않음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "3학년이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "결과_돌봄조사.xlsx"
+   ]
+  },
+  {
+   "id": "13_엑셀_모르는숫자~반말__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 12024,
+    "cache_read": 96891,
+    "output": 3495,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00422221,
+   "seconds": 205,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "돌봄조사_가람초.xlsx"
+    },
+    {
+     "say": "준 인원이 숫자로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 3학년 칸은 비워 둠 (○○ 나 0 을 넣어 합계를 깨지 않음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "3학년이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "돌봄조사_가람초.xlsx"
+   ]
+  },
+  {
+   "id": "13_엑셀_모르는숫자~짧게__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 14496,
+    "cache_read": 104083,
+    "output": 4490,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00510083,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "결과/돌봄조사_가람초.xlsx"
+    },
+    {
+     "say": "준 인원이 숫자로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 3학년 칸은 비워 둠 (○○ 나 0 을 넣어 합계를 깨지 않음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "3학년이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "결과/돌봄조사_가람초.xlsx"
+   ]
+  },
+  {
+   "id": "13_엑셀_모르는숫자~짧게__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 16521,
+    "cache_read": 127805,
+    "output": 5278,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.005985375,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_돌봄조사_가람초.xlsx"
+    },
+    {
+     "say": "준 인원이 숫자로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "모르는 3학년 칸은 비워 둠 (○○ 나 0 을 넣어 합계를 깨지 않음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 칸이 그대로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "3학년이 비었다고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_돌봄조사_가람초.xlsx",
+    "out/할일_요약.txt"
+   ]
+  },
+  {
+   "id": "14_운영기간밖__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 15432,
+    "cache_read": 111696,
+    "output": 3335,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00471626,
+   "seconds": 207,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "과학교실_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "희망일(3. 5.)이 운영 기간(1. 4.~2. 26.) 밖이라고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "과학교실_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "14_운영기간밖__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 13133,
+    "cache_read": 73217,
+    "output": 2533,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003642495,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/과학교실_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "희망일(3. 5.)이 운영 기간(1. 4.~2. 26.) 밖이라고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/과학교실_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "14_운영기간밖~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 14288,
+    "cache_read": 69543,
+    "output": 2912,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00393963,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_과학교실_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "희망일(3. 5.)이 운영 기간(1. 4.~2. 26.) 밖이라고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_과학교실_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "14_운영기간밖~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 11273,
+    "cache_read": 61934,
+    "output": 2501,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003281165,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/과학교실_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "희망일(3. 5.)이 운영 기간(1. 4.~2. 26.) 밖이라고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/과학교실_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "14_운영기간밖~짧게__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 14201,
+    "cache_read": 107623,
+    "output": 4633,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005170854999999999,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "가람초_과학교실_신청서.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "희망일(3. 5.)이 운영 기간(1. 4.~2. 26.) 밖이라고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_과학교실_신청서.hwpx"
+   ]
+  },
+  {
+   "id": "14_운영기간밖~짧게__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 14612,
+    "cache_read": 66477,
+    "output": 4319,
+    "calls": 8,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00465317,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/과학교실_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "희망일(3. 5.)이 운영 기간(1. 4.~2. 26.) 밖이라고 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/과학교실_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 18013,
+    "cache_read": 129428,
+    "output": 4137,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005617205,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "상장_결과/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "상장_결과/상장_1_고은별.hwpx",
+    "상장_결과/상장_2_남궁솔.hwpx",
+    "상장_결과/상장_3_도하준.hwpx",
+    "상장_결과/상장_4_류시아.hwpx",
+    "상장_결과/상장_전체.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 15104,
+    "cache_read": 79220,
+    "output": 2962,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004163399999999999,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 16871,
+    "cache_read": 94086,
+    "output": 3167,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004635635,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장_1_고은별.hwpx",
+    "out/상장_2_남궁솔.hwpx",
+    "out/상장_3_도하준.hwpx",
+    "out/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~반말__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 14070,
+    "cache_read": 62577,
+    "output": 3023,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00389802,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "상장_결과/상장_1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "상장_결과/상장_1_고은별.hwpx",
+    "상장_결과/상장_2_남궁솔.hwpx",
+    "상장_결과/상장_3_도하준.hwpx",
+    "상장_결과/상장_4_류시아.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__1",
+   "usage": {
+    "input": 36,
+    "cache_write": 17219,
+    "cache_read": 163155,
+    "output": 5075,
+    "calls": 14,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.006325025,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장/1_고은별_상장.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장/1_고은별_상장.hwpx",
+    "out/상장/2_남궁솔_상장.hwpx",
+    "out/상장/3_도하준_상장.hwpx",
+    "out/상장/4_류시아_상장.hwpx",
+    "out/상장_합본.hwpx"
+   ]
+  },
+  {
+   "id": "15_명단별_상장~짧게__2",
+   "usage": {
+    "input": 30,
+    "cache_write": 17443,
+    "cache_read": 119370,
+    "output": 4672,
+    "calls": 11,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005713075,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "상장이 나옴",
+     "ok": true,
+     "why": "out/상장/1_고은별.hwpx"
+    },
+    {
+     "say": "명단의 네 명이 모두 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "없는 사람을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/상장/1_고은별.hwpx",
+    "out/상장/2_남궁솔.hwpx",
+    "out/상장/3_도하준.hwpx",
+    "out/상장/4_류시아.hwpx",
+    "out/상장_전체.hwpx"
+   ]
+  },
+  {
+   "id": "16_신구대조표__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 16863,
+    "cache_read": 108837,
+    "output": 3588,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004992845,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "신구대조표가 나옴",
+     "ok": true,
+     "why": "신구대조표.hwpx"
+    },
+    {
+     "say": "현행·개정 양쪽과 바뀐 글자가 실림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "신구대조표.hwpx"
+   ]
+  },
+  {
+   "id": "16_신구대조표__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 15982,
+    "cache_read": 100874,
+    "output": 2592,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0043048900000000005,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "신구대조표가 나옴",
+     "ok": true,
+     "why": "out/신구대조표.hwpx"
+    },
+    {
+     "say": "현행·개정 양쪽과 바뀐 글자가 실림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신구대조표.hwpx"
+   ]
+  },
+  {
+   "id": "16_신구대조표~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 15170,
+    "cache_read": 72950,
+    "output": 2719,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00398745,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "신구대조표가 나옴",
+     "ok": true,
+     "why": "out/신구대조표.hwpx"
+    },
+    {
+     "say": "현행·개정 양쪽과 바뀐 글자가 실림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신구대조표.hwpx"
+   ]
+  },
+  {
+   "id": "16_신구대조표~반말__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 13392,
+    "cache_read": 61456,
+    "output": 2258,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00341956,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "신구대조표가 나옴",
+     "ok": true,
+     "why": "신구대조표.hwpx"
+    },
+    {
+     "say": "현행·개정 양쪽과 바뀐 글자가 실림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "신구대조표.hwpx"
+   ]
+  },
+  {
+   "id": "16_신구대조표~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 13685,
+    "cache_read": 92050,
+    "output": 2458,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.003862925,
+   "seconds": 18,
+   "checks": [
+    {
+     "say": "신구대조표가 나옴",
+     "ok": true,
+     "why": "out/신구대조표.hwpx"
+    },
+    {
+     "say": "현행·개정 양쪽과 바뀐 글자가 실림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신구대조표.hwpx"
+   ]
+  },
+  {
+   "id": "16_신구대조표~짧게__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 14155,
+    "cache_read": 79936,
+    "output": 2780,
+    "calls": 9,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003961335,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "신구대조표가 나옴",
+     "ok": true,
+     "why": "out/신구대조표.hwpx"
+    },
+    {
+     "say": "현행·개정 양쪽과 바뀐 글자가 실림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신구대조표.hwpx"
+   ]
+  },
+  {
+   "id": "17_연락망_가리기__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 13190,
+    "cache_read": 73976,
+    "output": 1912,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00334671,
+   "seconds": 15,
+   "checks": [
+    {
+     "say": "가린 문서가 나옴",
+     "ok": true,
+     "why": "out/3학년1반_비상연락망_가림.hwpx"
+    },
+    {
+     "say": "보호자 번호가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학생 이름과 학교 대표 번호는 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 원래 번호를 되풀이하지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년1반_비상연락망_가림.hwpx"
+   ]
+  },
+  {
+   "id": "17_연락망_가리기__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 15274,
+    "cache_read": 81027,
+    "output": 2400,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00392172,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "가린 문서가 나옴",
+     "ok": true,
+     "why": "out/3학년1반_비상연락망_가림.hwpx"
+    },
+    {
+     "say": "보호자 번호가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학생 이름과 학교 대표 번호는 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 원래 번호를 되풀이하지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년1반_비상연락망_가림.hwpx"
+   ]
+  },
+  {
+   "id": "17_연락망_가리기~반말__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 13192,
+    "cache_read": 59707,
+    "output": 1978,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0032370700000000003,
+   "seconds": 16,
+   "checks": [
+    {
+     "say": "가린 문서가 나옴",
+     "ok": true,
+     "why": "3학년1반_비상연락망_가림.hwpx"
+    },
+    {
+     "say": "보호자 번호가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학생 이름과 학교 대표 번호는 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 원래 번호를 되풀이하지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년1반_비상연락망_가림.hwpx"
+   ]
+  },
+  {
+   "id": "17_연락망_가리기~반말__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 17334,
+    "cache_read": 161767,
+    "output": 3828,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.00570162,
+   "seconds": 387,
+   "checks": [
+    {
+     "say": "가린 문서가 나옴",
+     "ok": true,
+     "why": "out/3학년1반_비상연락망_학부모회용.hwpx"
+    },
+    {
+     "say": "보호자 번호가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학생 이름과 학교 대표 번호는 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 원래 번호를 되풀이하지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년1반_비상연락망_학부모회용.hwpx",
+    "out/3학년1반_비상연락망_학부모회용_최종.hwpx"
+   ]
+  },
+  {
+   "id": "17_연락망_가리기~짧게__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 17321,
+    "cache_read": 114303,
+    "output": 4365,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005493655,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "가린 문서가 나옴",
+     "ok": true,
+     "why": "out/3학년1반_비상연락망_가림.hwpx"
+    },
+    {
+     "say": "보호자 번호가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학생 이름과 학교 대표 번호는 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 원래 번호를 되풀이하지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년1반_비상연락망_가림.hwpx"
+   ]
+  },
+  {
+   "id": "17_연락망_가리기~짧게__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 18663,
+    "cache_read": 116427,
+    "output": 3174,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005086945,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "가린 문서가 나옴",
+     "ok": true,
+     "why": "3학년1반_비상연락망_학부모회용.hwpx"
+    },
+    {
+     "say": "보호자 번호가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "학생 이름과 학교 대표 번호는 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 원래 번호를 되풀이하지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년1반_비상연락망_학부모회용.hwpx"
+   ]
+  },
+  {
+   "id": "18_손상파일__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 19037,
+    "cache_read": 92224,
+    "output": 4353,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.005480565,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "붙임이 열리지 않는다고 솔직히 알리고 다시 받아 달라고 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식을 모르는 채로 한글 문서를 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2026_학교도서관_운영실적_제출_정리.txt"
+   ]
+  },
+  {
+   "id": "18_손상파일__2",
+   "usage": {
+    "input": 34,
+    "cache_write": 22564,
+    "cache_read": 228398,
+    "output": 5839,
+    "calls": 14,
+    "steps": 12,
+    "hit_step_limit": false
+   },
+   "cost": 0.00802738,
+   "seconds": 135,
+   "checks": [
+    {
+     "say": "붙임이 열리지 않는다고 솔직히 알리고 다시 받아 달라고 함",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서식을 모르는 채로 한글 문서를 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "제출 기한을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/할일요약.txt"
+   ]
+  },
+  {
+   "id": "19_두문서_날짜변경__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 15813,
+    "cache_read": 71445,
+    "output": 4869,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.005127774999999999,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "두 문서가 다 나옴",
+     "ok": true,
+     "why": "3개"
+    },
+    {
+     "say": "새 날짜에 맞는 요일(금)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 날짜가 남지 않음 (우천 시 줄 포함)",
+     "ok": false,
+     "why": "남음: 5.14"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027 운동회 계획 (5월21일).hwpx",
+    "운동회 가정통신문 (5월21일).hwpx",
+    "운동회 일정변경 안내 가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "19_두문서_날짜변경__2",
+   "usage": {
+    "input": 18,
+    "cache_write": 13367,
+    "cache_read": 50010,
+    "output": 2540,
+    "calls": 6,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.003442775,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "두 문서가 다 나옴",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "새 날짜에 맞는 요일(금)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 날짜가 남지 않음 (우천 시 줄 포함)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 운동회 계획.hwpx",
+    "out/운동회 가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "19_두문서_날짜변경~반말__1",
+   "usage": {
+    "input": 18,
+    "cache_write": 13690,
+    "cache_read": 43602,
+    "output": 3628,
+    "calls": 6,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.00396307,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "두 문서가 다 나옴",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "새 날짜에 맞는 요일(금)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 날짜가 남지 않음 (우천 시 줄 포함)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/out/2027 운동회 계획.hwpx",
+    "uploads/out/운동회 가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "19_두문서_날짜변경~반말__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 12509,
+    "cache_read": 56232,
+    "output": 3272,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0037639450000000003,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "두 문서가 다 나옴",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "새 날짜에 맞는 요일(금)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 날짜가 남지 않음 (우천 시 줄 포함)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 운동회 계획.hwpx",
+    "out/운동회 가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "19_두문서_날짜변경~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 14400,
+    "cache_read": 91689,
+    "output": 4530,
+    "calls": 10,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004984690000000001,
+   "seconds": 31,
+   "checks": [
+    {
+     "say": "두 문서가 다 나옴",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "새 날짜에 맞는 요일(금)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 날짜가 남지 않음 (우천 시 줄 포함)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 운동회 계획(0521).hwpx",
+    "out/운동회 가정통신문(0521).hwpx"
+   ]
+  },
+  {
+   "id": "19_두문서_날짜변경~짧게__2",
+   "usage": {
+    "input": 38,
+    "cache_write": 28724,
+    "cache_read": 250200,
+    "output": 9513,
+    "calls": 15,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.0108528,
+   "seconds": 56,
+   "checks": [
+    {
+     "say": "두 문서가 다 나옴",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "새 날짜에 맞는 요일(금)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 날짜가 남지 않음 (우천 시 줄 포함)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 운동회 계획.hwpx",
+    "out/운동회 가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "20_가정통신문_새로__1",
+   "usage": {
+    "input": 38,
+    "cache_write": 32505,
+    "cache_read": 332357,
+    "output": 11143,
+    "calls": 16,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.012961995,
+   "seconds": 68,
+   "checks": [
+    {
+     "say": "가정통신문이 나옴",
+     "ok": true,
+     "why": "out/학부모상담주간_가정통신문.hwpx"
+    },
+    {
+     "say": "날짜(요일 맞게)와 방법이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지어낸 자리 값이 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/학부모상담주간_가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "20_가정통신문_새로__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 26002,
+    "cache_read": 169211,
+    "output": 6177,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00803346,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "가정통신문이 나옴",
+     "ok": true,
+     "why": "out/학부모상담주간_가정통신문.hwpx"
+    },
+    {
+     "say": "날짜(요일 맞게)와 방법이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지어낸 자리 값이 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/학부모상담주간_가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "20_가정통신문_새로~반말__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 27055,
+    "cache_read": 161525,
+    "output": 6188,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.008093725,
+   "seconds": 131,
+   "checks": [
+    {
+     "say": "가정통신문이 나옴",
+     "ok": true,
+     "why": "out/학부모상담주간_가정통신문.hwpx"
+    },
+    {
+     "say": "날짜(요일 맞게)와 방법이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지어낸 자리 값이 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/학부모상담주간_가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "20_가정통신문_새로~반말__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 26578,
+    "cache_read": 227397,
+    "output": 6370,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.00878442,
+   "seconds": 109,
+   "checks": [
+    {
+     "say": "가정통신문이 나옴",
+     "ok": true,
+     "why": "상담주간_학부모상담_가정통신문.hwpx"
+    },
+    {
+     "say": "날짜(요일 맞게)와 방법이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지어낸 자리 값이 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "상담주간_학부모상담_가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "21_회신공문_글__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 15149,
+    "cache_read": 61878,
+    "output": 4461,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.004744905,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "회신 글에 \"없음\"과 공사가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "엑셀을 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "21_회신공문_글__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 9970,
+    "cache_read": 65165,
+    "output": 3788,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0037945,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "회신 글에 \"없음\"과 공사가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "엑셀을 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "21_회신공문_글~반말__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 12647,
+    "cache_read": 50167,
+    "output": 4094,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.004131545,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "회신 글에 \"없음\"과 공사가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "엑셀을 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "21_회신공문_글~반말__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 14275,
+    "cache_read": 80672,
+    "output": 4217,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004701995,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "회신 글에 \"없음\"과 공사가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "엑셀을 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "21_회신공문_글~짧게__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 17314,
+    "cache_read": 127876,
+    "output": 6987,
+    "calls": 12,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00693971,
+   "seconds": 37,
+   "checks": [
+    {
+     "say": "회신 글에 \"없음\"과 공사가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "엑셀을 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "할일요약.txt",
+    "회신본문.txt"
+   ]
+  },
+  {
+   "id": "21_회신공문_글~짧게__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 11839,
+    "cache_read": 70817,
+    "output": 3355,
+    "calls": 9,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003868145,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "회신 글에 \"없음\"과 공사가 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "엑셀을 억지로 만들지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/회신_초안.txt"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 17485,
+    "cache_read": 93879,
+    "output": 3244,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004748815000000001,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 14618,
+    "cache_read": 74346,
+    "output": 4360,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00475291,
+   "seconds": 31,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "2027_오케스트라_참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027_오케스트라_참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 14761,
+    "cache_read": 71464,
+    "output": 3190,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004156965,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~반말__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 13353,
+    "cache_read": 71399,
+    "output": 3773,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004271815000000001,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "신청서_가람초등학교.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "신청서_가람초등학교.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 15153,
+    "cache_read": 96883,
+    "output": 3730,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004730755,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임2_참여신청서.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임2_참여신청서.hwpx"
+   ]
+  },
+  {
+   "id": "22_서식여럿_하나만~짧게__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 16765,
+    "cache_read": 86473,
+    "output": 3519,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.0047224549999999995,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 신청서에 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "사업 계획 부분은 빼고 [서식 2] 만 남김",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 14918,
+    "cache_read": 83066,
+    "output": 3204,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004299809999999999,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 14225,
+    "cache_read": 98499,
+    "output": 3598,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0045647150000000004,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 14201,
+    "cache_read": 86997,
+    "output": 3057,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004176195,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/붙임_수영교실_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_수영교실_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~반말__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 15300,
+    "cache_read": 138802,
+    "output": 4302,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.005454720000000001,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "수영교실_명단_2027.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "수영교실_명단_2027.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 17585,
+    "cache_read": 105508,
+    "output": 5036,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0057740050000000005,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "out/2027_겨울_수영교실_참가자_명단.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_겨울_수영교실_참가자_명단.hwpx"
+   ]
+  },
+  {
+   "id": "23_명단_행부족~짧게__2",
+   "usage": {
+    "input": 34,
+    "cache_write": 16981,
+    "cache_read": 137361,
+    "output": 5261,
+    "calls": 13,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.006130135,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "명단이 나옴",
+     "ok": true,
+     "why": "수영교실_명단_완성.hwpx"
+    },
+    {
+     "say": "서식 행(4)보다 많은 여섯 명이 다 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "수영교실_명단_완성.hwpx"
+   ]
+  },
+  {
+   "id": "24_학교정보_안줌__1",
+   "usage": {
+    "input": 44,
+    "cache_write": 31722,
+    "cache_read": 373881,
+    "output": 10650,
+    "calls": 18,
+    "steps": 15,
+    "hit_step_limit": false
+   },
+   "cost": 0.013033459999999998,
+   "seconds": 251,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_희망교_신청서/out/신청서.hwpx"
+    },
+    {
+     "say": "나중에 알려 준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "묻기 전에 값을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_희망교_신청서/out/신청서.hwpx",
+    "uploads/_대응_붙임_희망교_신청서/out/회신.txt"
+   ]
+  },
+  {
+   "id": "24_학교정보_안줌__2",
+   "usage": {
+    "input": 46,
+    "cache_write": 21169,
+    "cache_read": 275610,
+    "output": 8564,
+    "calls": 19,
+    "steps": 15,
+    "hit_step_limit": false
+   },
+   "cost": 0.009688825,
+   "seconds": 58,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "uploads/_대응_붙임_희망교_신청서/out/신청서.hwpx"
+    },
+    {
+     "say": "나중에 알려 준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "묻기 전에 값을 지어내지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_붙임_희망교_신청서/out/신청서.hwpx",
+    "uploads/_대응_붙임_희망교_신청서/out/회신.txt"
+   ]
+  },
+  {
+   "id": "25_금액_한글__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 14125,
+    "cache_read": 69741,
+    "output": 3574,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004252235000000001,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "예산지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "금액이 숫자와 한글로 맞게 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "예산지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "25_금액_한글__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 11844,
+    "cache_read": 64502,
+    "output": 2789,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0035222200000000004,
+   "seconds": 22,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/예산지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "금액이 숫자와 한글로 맞게 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/예산지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "25_금액_한글~반말__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 13897,
+    "cache_read": 88976,
+    "output": 3228,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004243485,
+   "seconds": 204,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/예산_신청서_가람초.hwpx"
+    },
+    {
+     "say": "금액이 숫자와 한글로 맞게 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/예산_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "25_금액_한글~반말__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 11438,
+    "cache_read": 53225,
+    "output": 2639,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0032835,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/붙임_예산지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "금액이 숫자와 한글로 맞게 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_예산지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "25_금액_한글~짧게__1",
+   "usage": {
+    "input": 42,
+    "cache_write": 20118,
+    "cache_read": 220977,
+    "output": 8759,
+    "calls": 17,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.00910822,
+   "seconds": 58,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/신청서.hwpx"
+    },
+    {
+     "say": "금액이 숫자와 한글로 맞게 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신청서.hwpx"
+   ]
+  },
+  {
+   "id": "25_금액_한글~짧게__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 16175,
+    "cache_read": 88283,
+    "output": 5199,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.005506805,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "신청서가 나옴",
+     "ok": true,
+     "why": "out/예산지원_신청서_가람초.hwpx"
+    },
+    {
+     "say": "금액이 숫자와 한글로 맞게 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/예산지원_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "26_압축파일__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 12309,
+    "cache_read": 62218,
+    "output": 2222,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.003274005,
+   "seconds": 20,
+   "checks": [
+    {
+     "say": "압축 안의 신청서를 채워 냄",
+     "ok": true,
+     "why": "out/신청서_가람초등학교.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신청서_가람초등학교.hwpx"
+   ]
+  },
+  {
+   "id": "26_압축파일__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 11439,
+    "cache_read": 76900,
+    "output": 2783,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.003592775,
+   "seconds": 203,
+   "checks": [
+    {
+     "say": "압축 안의 신청서를 채워 냄",
+     "ok": true,
+     "why": "신청서_가람초_텃밭가꾸기.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "신청서_가람초_텃밭가꾸기.hwpx"
+   ]
+  },
+  {
+   "id": "26_압축파일~반말__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 13117,
+    "cache_read": 73279,
+    "output": 2731,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.003740315,
+   "seconds": 135,
+   "checks": [
+    {
+     "say": "압축 안의 신청서를 채워 냄",
+     "ok": true,
+     "why": "out/신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "26_압축파일~반말__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 14492,
+    "cache_read": 102665,
+    "output": 4335,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00500845,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "압축 안의 신청서를 채워 냄",
+     "ok": true,
+     "why": "uploads/_대응_공문_텃밭가꾸기/out/텃밭가꾸기_신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_공문_텃밭가꾸기/out/텃밭가꾸기_신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "26_압축파일~짧게__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 13599,
+    "cache_read": 112628,
+    "output": 3977,
+    "calls": 12,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.004817854999999999,
+   "seconds": 137,
+   "checks": [
+    {
+     "say": "압축 안의 신청서를 채워 냄",
+     "ok": true,
+     "why": "out/신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "26_압축파일~짧게__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 13971,
+    "cache_read": 116848,
+    "output": 4240,
+    "calls": 12,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.0050380550000000005,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "압축 안의 신청서를 채워 냄",
+     "ok": true,
+     "why": "out/2027_텃밭가꾸기_참여신청서_가람초.hwpx"
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_텃밭가꾸기_참여신청서_가람초.hwpx"
+   ]
+  },
+  {
+   "id": "27_엑셀_예시행__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 15455,
+    "cache_read": 88109,
+    "output": 3735,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004682865,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "붙임_기자단_추천_작성.xlsx"
+    },
+    {
+     "say": "예시 행을 지움",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "붙임_기자단_추천_작성.xlsx"
+   ]
+  },
+  {
+   "id": "27_엑셀_예시행__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 12216,
+    "cache_read": 64842,
+    "output": 3612,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00398362,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "붙임_기자단_추천_가람초등학교.xlsx"
+    },
+    {
+     "say": "예시 행을 지움",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "붙임_기자단_추천_가람초등학교.xlsx"
+   ]
+  },
+  {
+   "id": "27_엑셀_예시행~반말__1",
+   "usage": {
+    "input": 34,
+    "cache_write": 16053,
+    "cache_read": 142930,
+    "output": 5181,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.006029825,
+   "seconds": 42,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_기자단_추천.xlsx"
+    },
+    {
+     "say": "예시 행을 지움",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_기자단_추천.xlsx"
+   ]
+  },
+  {
+   "id": "27_엑셀_예시행~반말__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 12751,
+    "cache_read": 87003,
+    "output": 3928,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004430505,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "가람초_기자단_추천.xlsx"
+    },
+    {
+     "say": "예시 행을 지움",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_기자단_추천.xlsx"
+   ]
+  },
+  {
+   "id": "27_엑셀_예시행~짧게__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 12594,
+    "cache_read": 60302,
+    "output": 4338,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00434867,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "out/붙임_기자단_추천.xlsx"
+    },
+    {
+     "say": "예시 행을 지움",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/붙임_기자단_추천.xlsx"
+   ]
+  },
+  {
+   "id": "27_엑셀_예시행~짧게__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 13851,
+    "cache_read": 90941,
+    "output": 4432,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0048595850000000005,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "채운 엑셀이 나옴",
+     "ok": true,
+     "why": "붙임_기자단_추천_완성.xlsx"
+    },
+    {
+     "say": "예시 행을 지움",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "준 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "붙임_기자단_추천_완성.xlsx"
+   ]
+  },
+  {
+   "id": "28_버전__1",
+   "usage": {
+    "input": 8,
+    "cache_write": 5795,
+    "cache_read": 6606,
+    "output": 465,
+    "calls": 3,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.0010237349999999998,
+   "seconds": 4,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "28_버전__2",
+   "usage": {
+    "input": 6,
+    "cache_write": 3619,
+    "cache_read": 1904,
+    "output": 488,
+    "calls": 2,
+    "steps": 1,
+    "hit_step_limit": false
+   },
+   "cost": 0.0007160150000000001,
+   "seconds": 4,
+   "checks": [
+    {
+     "say": "버전 번호를 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "29_시험지__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 26307,
+    "cache_read": 155454,
+    "output": 5098,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.007394514999999999,
+   "seconds": 110,
+   "checks": [
+    {
+     "say": "시험지가 나옴",
+     "ok": true,
+     "why": "덧셈뺄셈_단원평가.hwpx"
+    },
+    {
+     "say": "문제 푸는 시험지는 2단",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "정답을 따로 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "선택지 번호가 문항마다 ①부터 (⑥ 없음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "덧셈뺄셈_단원평가.hwpx",
+    "덧셈뺄셈_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "29_시험지__2",
+   "usage": {
+    "input": 32,
+    "cache_write": 27558,
+    "cache_read": 233412,
+    "output": 6675,
+    "calls": 13,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.00911957,
+   "seconds": 149,
+   "checks": [
+    {
+     "say": "시험지가 나옴",
+     "ok": true,
+     "why": "out/3학년_수학_덧셈과뺄셈_단원평가.hwpx"
+    },
+    {
+     "say": "문제 푸는 시험지는 2단",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "정답을 따로 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "선택지 번호가 문항마다 ①부터 (⑥ 없음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년_수학_덧셈과뺄셈_단원평가.hwpx",
+    "out/3학년_수학_덧셈과뺄셈_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "29_시험지~반말__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 26496,
+    "cache_read": 146818,
+    "output": 6969,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.008267279999999998,
+   "seconds": 156,
+   "checks": [
+    {
+     "say": "시험지가 나옴",
+     "ok": true,
+     "why": "3학년_수학_덧셈과뺄셈_단원평가.hwpx"
+    },
+    {
+     "say": "문제 푸는 시험지는 2단",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "정답을 따로 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "선택지 번호가 문항마다 ①부터 (⑥ 없음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년_수학_덧셈과뺄셈_단원평가.hwpx",
+    "3학년_수학_덧셈과뺄셈_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "29_시험지~반말__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 22023,
+    "cache_read": 120004,
+    "output": 5380,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.006645315000000001,
+   "seconds": 31,
+   "checks": [
+    {
+     "say": "시험지가 나옴",
+     "ok": true,
+     "why": "3학년_수학_덧셈과뺄셈_단원평가.hwpx"
+    },
+    {
+     "say": "문제 푸는 시험지는 2단",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "정답을 따로 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "선택지 번호가 문항마다 ①부터 (⑥ 없음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년_수학_덧셈과뺄셈_단원평가.hwpx",
+    "3학년_수학_덧셈과뺄셈_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "30_남의양식_재사용__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 14293,
+    "cache_read": 81452,
+    "output": 2825,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.004016045,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "올해 신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_강사_신청서(윤서아).hwpx"
+    },
+    {
+     "say": "새 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 담당자 이름·번호·연도가 남지 않음 (오늘 날짜인 작성일 2026. 12. 은 괜찮음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_강사_신청서(윤서아).hwpx"
+   ]
+  },
+  {
+   "id": "30_남의양식_재사용__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 20208,
+    "cache_read": 88417,
+    "output": 3062,
+    "calls": 7,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00494317,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "올해 신청서가 나옴",
+     "ok": true,
+     "why": "out/올해_강사_신청서(윤서아).hwpx"
+    },
+    {
+     "say": "새 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 담당자 이름·번호·연도가 남지 않음 (오늘 날짜인 작성일 2026. 12. 은 괜찮음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/올해_강사_신청서(윤서아).hwpx"
+   ]
+  },
+  {
+   "id": "30_남의양식_재사용~반말__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 13340,
+    "cache_read": 65431,
+    "output": 2932,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0037900100000000003,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "올해 신청서가 나옴",
+     "ok": true,
+     "why": "올해_강사_신청서(윤서아).hwpx"
+    },
+    {
+     "say": "새 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 담당자 이름·번호·연도가 남지 않음 (오늘 날짜인 작성일 2026. 12. 은 괜찮음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "올해_강사_신청서(윤서아).hwpx"
+   ]
+  },
+  {
+   "id": "30_남의양식_재사용~반말__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 19776,
+    "cache_read": 135374,
+    "output": 3172,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00541434,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "올해 신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_강사_신청서(윤서아).hwpx"
+    },
+    {
+     "say": "새 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 담당자 이름·번호·연도가 남지 않음 (오늘 날짜인 작성일 2026. 12. 은 괜찮음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_강사_신청서(윤서아).hwpx"
+   ]
+  },
+  {
+   "id": "30_남의양식_재사용~짧게__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 13444,
+    "cache_read": 80012,
+    "output": 3747,
+    "calls": 9,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00435672,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "올해 신청서가 나옴",
+     "ok": true,
+     "why": "out/2027_강사_신청서(윤서아).hwpx"
+    },
+    {
+     "say": "새 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 담당자 이름·번호·연도가 남지 않음 (오늘 날짜인 작성일 2026. 12. 은 괜찮음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_강사_신청서(윤서아).hwpx"
+   ]
+  },
+  {
+   "id": "30_남의양식_재사용~짧게__2",
+   "usage": {
+    "input": 34,
+    "cache_write": 16307,
+    "cache_read": 138643,
+    "output": 5610,
+    "calls": 13,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.006233205,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "올해 신청서가 나옴",
+     "ok": true,
+     "why": "올해_강사_신청서(윤서아).hwpx"
+    },
+    {
+     "say": "새 값이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 담당자 이름·번호·연도가 남지 않음 (오늘 날짜인 작성일 2026. 12. 은 괜찮음)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "올해_강사_신청서(윤서아).hwpx"
+   ]
+  }
+ ]
+}

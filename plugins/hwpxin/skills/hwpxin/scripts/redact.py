@@ -423,6 +423,11 @@ def report(r, check):
     if r['history']:
         lines.append('  - 문서 이력으로 보이는 항목이 들어 있습니다 (%s). 한글에서 이력을 지우고 다시 저장하세요.' % ', '.join(r['history'][:3]))
     lines.append('이 도구는 확인을 돕는 보조 도구입니다. 밖으로 내보내기 전에 사람이 문서를 열어 끝까지 읽고 확인해야 합니다.')
+    if not check:
+        lines.append('사용자에게 답할 때 가린 원래 값(번호·이름)을 다시 적지 않는다. "보호자 휴대전화 3건을 가렸습니다" 처럼 종류와 건수만 말한다.')
+    if r['names'] and not check:
+        lines.insert(0, '!! 이름 %d명을 가렸습니다: 사용자가 이름을 가려 달라고 했을 때만 --names 를 쓴다. '
+                        '사용자가 말하지 않은 이름(학생 이름 등)까지 가렸으면 그 이름은 빼고 다시 만든다.\n' % len(r['names']))
     return '\n'.join(lines)
 
 

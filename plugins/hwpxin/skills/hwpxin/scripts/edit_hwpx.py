@@ -1255,6 +1255,21 @@ def fill_xlsx(source, ops, facts, values, out):
         raise SystemExit(1)
 
 
+MASKED = re.compile(r'\d{2,4}\s*-\s*[*●Xx×]{2,}|[*●Xx×]{3,}\s*-\s*\d{3,4}|\d{6}\s*-\s*\d?[*●Xx×]{5,}')
+NUMBER = re.compile(r'\d{2,4}-\d{3,4}-\d{4}|\d{6}-\d{7}')
+
+
+def hand_masked(ops):
+    """편집 명령이 전화·주민번호를 ****·●● 로 바꾸는 것인지 (가리기를 손으로 한 것)."""
+    for op in ops or []:
+        if not isinstance(op, dict):
+            continue
+        new = ' '.join(str(v) for k, v in op.items() if k in ('text', 'cells', 'runs', 'rows', 'items'))
+        if MASKED.search(new) or (NUMBER.search(str(op.get('find', ''))) and re.search(r'[*●Xx×]{3,}', new)):
+            return True
+    return False
+
+
 def main():
     H.setup_io()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1311,6 +1326,9 @@ def main():
     note = H.many_forms_note(doc, spec.get('ops'))
     if note:
         print('\n' + note)
+    if hand_masked(spec.get('ops')):
+        print('\n!! 번호를 손으로 가린 명령이 있습니다. 개인정보 가리기는 redact.py 로 한다 (문서 안 미리보기 글자와 문서 정보까지 지운다). '
+              '이 파일은 버리고 redact.py 로 다시 만든다. 사용자에게 답할 때 가린 원래 번호를 다시 적지 않는다.')
     if order_note:
         print('\n' + order_note)
     if ed.kept_seal:

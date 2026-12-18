@@ -147,9 +147,22 @@ def find(doc, word, width):
         print('  없음')
 
 
+PRIVATE = (('휴대전화', re.compile(r'(?<!\d)01[016789]\s*-\s*\d{3,4}\s*-\s*\d{4}(?!\d)')),
+           ('주민등록번호', re.compile(r'(?<!\d)\d{6}\s*-\s*[1-8]\d{6}(?!\d)')))
+
+
 def warn_dates(texts):
-    """받은 문서 안의 틀린 요일·금액 한글 표기를 맨 위에 알린다. 업무 폴더 없이 읽기만 해도 놓치지 않게."""
+    """받은 문서 안의 틀린 요일·금액 한글 표기와 개인 번호를 맨 위에 알린다. 업무 폴더 없이 읽기만 해도 놓치지 않게."""
     from facts import verify_text
+    texts = list(texts)
+    found = []
+    for kind, rx in PRIVATE:
+        n = sum(len(rx.findall(t or '')) for t in texts)
+        if n:
+            found.append('%s %d건' % (kind, n))
+    if found:
+        print('!! 개인 번호가 든 문서입니다 (%s): 사용자에게 답할 때 이 번호들을 옮겨 적지 않는다 (요약·표·예시에도). '
+              '가릴 때는 redact.py 를 쓴다.\n' % ', '.join(found))
     out = []
     for t in texts:
         for w in verify_text(t or ''):
