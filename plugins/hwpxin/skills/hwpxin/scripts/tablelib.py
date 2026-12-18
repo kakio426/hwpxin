@@ -1221,7 +1221,8 @@ def align_cells(doc, cells, horizontal=None, vertical=None):
 # ---------------------------------------------------------------- 글자 크기·자간·장평·줄 간격
 
 SHAPE_RANGE = {'size': (1, 4096, '글자 크기(pt)'), 'spacing': (-50, 50, '자간(%)'),
-               'ratio': (50, 200, '장평(%)'), 'line': (0, 500, '줄 간격(%)')}
+               'ratio': (50, 200, '장평(%)'), 'line': (0, 500, '줄 간격(%)'),
+               'before': (0, 100, '문단 위 간격(pt)'), 'after': (0, 100, '문단 아래 간격(pt)')}
 
 
 def shape_value(key, v):
@@ -1250,7 +1251,7 @@ def _shaped(key, cur, want, force=False):
     lo, hi, label = SHAPE_RANGE[key]
     rel, n = want
     new = max(lo, min(hi, cur + n if rel else n))
-    if not force and new < cur and new < SHAPE_FLOOR[key](cur) - 0.001:
+    if not force and key in SHAPE_FLOOR and new < cur and new < SHAPE_FLOOR[key](cur) - 0.001:
         raise H.EditError('%s (지금 %g → %g). 이 글은 모양을 줄여서 넣기에는 너무 깁니다. 글을 줄이거나 칸·줄 수를 늘리는 쪽을 사용자에게 권하고, '
                           '사용자가 그래도 줄이라고 하면 "force": true 를 더합니다.' % (SHAPE_WHY[key], cur, new))
     return new
@@ -1278,48 +1279,188 @@ def char_with_shape(doc, cp_id, size=None, spacing=None, ratio=None, force=False
     return _header_add(doc, 'charPr', 'charProperties', x)
 
 
-def para_with_line(doc, pp_id, line, force=False):
-    """pp_id 문단 모양에서 줄 간격만 '글자에 따라 line %' 로 바꾼 문단 모양 번호 (같은 것이 있으면 빌린다)."""
+def para_with_shape(doc, pp_id, line=None, before=None, after=None, force=False):
+    """pp_id 문단 모양에서 줄 간격('글자에 따라 line %')과 문단 위·아래 간격(pt)만 바꾼 문단 모양 번호 (같은 것이 있으면 빌린다)."""
     header = doc.files['Contents/header.xml'].decode('utf-8')
     m = re.search(r'<hh:paraPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:paraPr>' % re.escape(str(pp_id)), header, re.S)
     if not m:
         raise H.EditError('문단 모양 %s 을 찾지 못했습니다.' % pp_id)
-    def fix(t):
-        tag = t.group(0)
-        percent = H.attr(tag, 'type', 'PERCENT') == 'PERCENT'
-        if line[0] and not percent:
-            raise H.EditError('이 문단의 줄 간격은 %% 가 아니라 고정 값이어서 더하거나 뺄 수 없습니다. 줄 간격을 숫자로 적어 주세요 (예: 160).')
-        new = _shaped('line', int(H.attr(tag, 'value', '160')) if percent else 160, line, force or not percent)
-        tag = re.sub(r'\btype="[^"]*"', 'type="PERCENT"', tag)
-        return re.sub(r'\bvalue="[^"]*"', 'value="%d"' % round(new), tag)
-    x = re.sub(r'<hh:lineSpacing\b[^>]*/>', fix, m.group(0))
+    x = m.group(0)
+    if line is not None:
+        def fix(t):
+            tag = t.group(0)
+            percent = H.attr(tag, 'type', 'PERCENT') == 'PERCENT'
+            if line[0] and not percent:
+                raise H.EditError('이 문단의 줄 간격은 %% 가 아니라 고정 값이어서 더하거나 뺄 수 없습니다. 줄 간격을 숫자로 적어 주세요 (예: 160).')
+            new = _shaped('line', int(H.attr(tag, 'value', '160')) if percent else 160, line, force or not percent)
+            tag = re.sub(r'\btype="[^"]*"', 'type="PERCENT"', tag)
+            return re.sub(r'\bvalue="[^"]*"', 'value="%d"' % round(new), tag)
+        x = re.sub(r'<hh:lineSpacing\b[^>]*/>', fix, x)
+    for key, tag, want in (('before', 'prev', before), ('after', 'next', after)):
+        if want is None:
+            continue
+        # 새 단위를 아는 한글용(1pt = 100)과 그 밖(1pt = 200) 두 벌이 함께 적힌다. 한 벌뿐이면 200.
+        scales = [100, 200] if len(re.findall(r'<hc:%s\b[^>]*/>' % tag, x)) == 2 else [200, 200]
+        def gap(t):
+            k = scales.pop(0) if scales else 200
+            return re.sub(r'\bvalue="(-?\d+)"', lambda v: 'value="%d"' % round(_shaped(key, int(v.group(1)) / float(k), want, force) * k), t.group(0), count=1)
+        x = re.sub(r'<hc:%s\b[^>]*/>' % tag, gap, x)
     if x == m.group(0):
         return str(pp_id)
     return _header_add(doc, 'paraPr', 'paraProperties', x)
 
 
-def shape_paras(doc, paras, size=None, spacing=None, ratio=None, line=None, force=False):
-    """문단들(표·글상자 속은 빼고 그 문단 자신의 글자)의 글자 크기·자간·장평·줄 간격을 바꾼다. 바뀐 문단 수."""
-    chars, lines, n = {}, {}, 0
+def relayout(p):
+    """줄 배치 기록을 지워 한글이 다시 계산하게 한다 (글자를 고친 것으로 치지는 않는다)."""
+    p.parts = [H.LINESEG_RE.sub('', x) if isinstance(x, str) else x for x in p.parts]
+
+
+def shape_paras(doc, paras, size=None, spacing=None, ratio=None, line=None, before=None, after=None, force=False):
+    """문단들(표·글상자 속은 빼고 그 문단 자신의 글자)의 글자 크기·자간·장평·줄 간격·문단 위아래 간격을 바꾼다. 바뀐 문단 수."""
+    chars, pps, n = {}, {}, 0
     def swap(m):
         old = m.group(1)
         if old not in chars:
             chars[old] = char_with_shape(doc, old, size, spacing, ratio, force)
         return m.group(0).replace('charPrIDRef="%s"' % old, 'charPrIDRef="%s"' % chars[old])
     for p in paras:
-        before, opened = list(p.parts), p.open
+        before_parts, opened = list(p.parts), p.open
         if size is not None or spacing is not None or ratio is not None:
             p.parts = [re.sub(r'<hp:run\b[^>]*\bcharPrIDRef="(\d+)"', swap, x) if isinstance(x, str) else x for x in p.parts]
         pp = H.attr(p.open, 'paraPrIDRef')
-        if line is not None and pp is not None:
-            if pp not in lines:
-                lines[pp] = para_with_line(doc, pp, line, force)
-            if lines[pp] != pp:
-                p.open = H.set_attr(p.open, 'hp:p', 'paraPrIDRef', lines[pp])
-        if p.parts != before or p.open != opened:
-            p._changed()                         # 줄 배치 기록을 지워 한글이 다시 계산하게 한다
+        if (line is not None or before is not None or after is not None) and pp is not None:
+            if pp not in pps:
+                pps[pp] = para_with_shape(doc, pp, line, before, after, force)
+            if pps[pp] != pp:
+                p.open = H.set_attr(p.open, 'hp:p', 'paraPrIDRef', pps[pp])
+        if p.parts != before_parts or p.open != opened:
+            relayout(p)
             n += 1
     return n
+
+
+# ---------------------------------------------------------------- 칸 안 여백, 쪽 여백
+
+MM = 283.465
+SIDES = {'위': 'top', '아래': 'bottom', '왼쪽': 'left', '오른쪽': 'right', '머리말': 'header', '꼬리말': 'footer',
+         'top': 'top', 'bottom': 'bottom', 'left': 'left', 'right': 'right', 'header': 'header', 'footer': 'footer'}
+SIDE_KO = {'top': '위', 'bottom': '아래', 'left': '왼쪽', 'right': '오른쪽', 'header': '머리말', 'footer': '꼬리말'}
+PAD_FLOOR = {'left': 1.0, 'right': 1.0, 'top': 0.3, 'bottom': 0.3}      # mm. 이보다 좁으면 글자가 선에 붙는다
+
+
+def side_values(v, sides, label, hi):
+    """여백 값(숫자 하나면 네 변 모두, 아니면 {"위": 2, …})을 {'top': (상대인지, mm), …} 로."""
+    if not isinstance(v, dict):
+        v = {k: v for k in ('top', 'bottom', 'left', 'right')}
+    out = {}
+    for k, x in v.items():
+        side = SIDES.get(str(k).lower())
+        if side not in sides:
+            raise H.EditError('%s 에 쓸 수 없는 이름 %r. 쓸 수 있는 이름: %s' % (label, k, ', '.join(SIDE_KO[x] for x in sides)))
+        rel = isinstance(x, str) and x.strip()[:1] in ('+', '-')
+        try:
+            n = float(str(x).strip())
+        except ValueError:
+            raise H.EditError('%s 의 %s 은 숫자(mm)여야 합니다 (받은 값: %r).' % (label, k, x))
+        if isinstance(x, bool) or (not rel and not 0 <= n <= hi):
+            raise H.EditError('%s 의 %s 은 0~%g mm 사이입니다 (받은 값: %r).' % (label, k, hi, x))
+        out[side] = (rel, n)
+    return out
+
+
+def _side(cur, want, hi):
+    rel, n = want
+    return max(0, min(int(hi * MM), int(round(cur + n * MM if rel else n * MM))))
+
+
+def pad_cells(table, cells, pad, whole=False, force=False):
+    """칸 안 여백(mm)을 바꾼다. whole 이면 표의 기본 안 여백도 함께. 위·아래를 줄인 만큼 칸 높이도 줄인다 (글이 더 필요하면 한글이 다시 늘린다)."""
+    tag = re.search(r'<hp:inMargin\b[^>]*>', table.prefix)
+    base = {k: int(H.attr(tag.group(0), k, '0') or 0) for k in PAD_FLOOR} if tag else {'left': 510, 'right': 510, 'top': 141, 'bottom': 141}
+    saved, n = {}, 0
+    for c in cells:
+        own = re.search(r'<hp:tc\b[^>]*\bhasMargin="1"', c.prefix) and re.search(r'<hp:cellMargin\b[^>]*>', c.suffix)
+        cur = {k: int(H.attr(own.group(0), k, '0') or 0) for k in PAD_FLOOR} if own else dict(base)
+        cur = {k: (base[k] if v > 100000 else v) for k, v in cur.items()}
+        new = dict(cur)
+        for k, want in pad.items():
+            new[k] = _side(cur[k], want, 50)
+            if not force and new[k] < cur[k] and new[k] < int(PAD_FLOOR[k] * MM):
+                raise H.EditError('칸 안의 %s 여백을 %g mm 아래로 줄이면 글자가 선에 붙습니다 (지금 %.1f → %.1f mm). 사용자가 그래도 줄이라고 하면 "force": true 를 더합니다.'
+                                  % (SIDE_KO[k], PAD_FLOOR[k], cur[k] / MM, new[k] / MM))
+        if new == cur:
+            continue
+        if not re.search(r'<hp:cellMargin\b', c.suffix):
+            continue
+        c.prefix = H.set_attr(c.prefix, 'hp:tc', 'hasMargin', 1)
+        for k in PAD_FLOOR:
+            c.put('hp:cellMargin', k, new[k])
+        d = (cur['top'] + cur['bottom']) - (new['top'] + new['bottom'])
+        if d > 0 and c.height:
+            set_height(c, c.height - d)
+            if c.rowspan == 1:
+                saved[c.row] = min(saved.get(c.row, d), d)
+        if (new['left'], new['right']) != (cur['left'], cur['right']):
+            for p in H.walk_paras(c):
+                relayout(p)
+        n += 1
+    if whole and tag:
+        for k, want in pad.items():
+            table.prefix = H.set_attr(table.prefix, 'hp:inMargin', k, _side(base[k], want, 50))
+        table_height(table, -sum(saved.values()))
+    return n
+
+
+def page_margins(doc, sec, margin, fit=True, force=False):
+    """구역의 쪽 여백(mm)을 바꾼다. 글 너비가 줄어 넘치게 된 표는 fit 이면 비율대로 줄인다. (바꿨는지, 줄인 표 수)"""
+    first = sec.paras[0]
+    for k, part in enumerate(first.parts):
+        m = isinstance(part, str) and re.search(r'<hp:pagePr\b[^>]*>\s*<hp:margin\b[^>]*>', part)
+        if m:
+            break
+    else:
+        raise H.EditError('이 구역의 첫 문단에 쪽 설정이 없습니다.')
+    tag = re.search(r'<hp:margin\b[^>]*>', m.group(0)).group(0)
+    cur = {s: int(H.attr(tag, s, '0') or 0) for s in ('top', 'bottom', 'left', 'right', 'header', 'footer')}
+    new = dict(cur)
+    for s, want in margin.items():
+        new[s] = _side(cur[s], want, 100)
+    if new == cur:
+        return False, 0
+    if not force:
+        for name, a, b in (('왼쪽', 'left', None), ('오른쪽', 'right', None), ('위(위 + 머리말)', 'top', 'header'), ('아래(아래 + 꼬리말)', 'bottom', 'footer')):
+            was, now = cur[a] + (cur[b] if b else 0), new[a] + (new[b] if b else 0)
+            if now < was and now < int(10 * MM) - 5:
+                raise H.EditError('쪽의 %s 여백을 10 mm 아래로 줄이면 인쇄할 때 글이 잘릴 수 있습니다 (지금 %.0f → %.0f mm). 이 문서는 여백을 줄여서 맞추기에는 너무 깁니다. '
+                                  '사용자가 그래도 줄이라고 하면 "force": true 를 더합니다.' % (name, was / MM, now / MM))
+    out = m.group(0)
+    for s in cur:
+        out = H.set_attr(out, 'hp:margin', s, new[s])
+    first.parts[k] = part[:m.start()] + out + part[m.end():]
+    scaled = 0
+    if (new['left'], new['right']) != (cur['left'], cur['right']):
+        width = int(H.attr(re.match(r'<hp:pagePr\b[^>]*>', m.group(0)).group(0), 'width', '0') or 0) - int(H.attr(tag, 'gutter', '0') or 0)
+        limit = width - new['left'] - new['right']
+        col = re.search(r'<hp:colPr\b[^>]*\bcolCount="(\d+)"[^>]*>', first.own())
+        if col and int(col.group(1)) > 1:
+            cnt = int(col.group(1))
+            limit = (limit - int(H.attr(col.group(0), 'sameGap', '0') or 0) * (cnt - 1)) // cnt
+        for p in sec.paras:
+            relayout(p)
+            for t in (p.tables if fit else ()):
+                sz = re.search(r'<hp:sz\b[^>]*>', t.prefix)
+                w = int(H.attr(sz.group(0), 'width', '0') or 0) if sz else 0
+                if w > limit > 0 and not getattr(t, 'deleted', False):
+                    f = (limit - 300) / float(w)
+                    t.prefix = H.set_attr(t.prefix, 'hp:sz', 'width', int(w * f))
+                    for r in t.rows:
+                        for c in r.cells:
+                            c.put('hp:cellSz', 'width', int(c.width * f))
+                            reflow_text(c)
+                    if t.colw:
+                        t.colw = [int(v * f) for v in t.colw]
+                    scaled += 1
+    return True, scaled
 
 
 # ---------------------------------------------------------------- 오른쪽 점선 탭

@@ -503,6 +503,37 @@ def main():
         expect(os.path.exists(os.path.join(tmp, 'sh4.hwpx')) and shape_of(H.Document(os.path.join(tmp, 'sh4.hwpx')), 'p12')[1] == {'-20'},
                '사용자가 그래도 줄이라고 하면(force) 줄이고, 한계 안의 값과 늘리는 값은 그냥 된다')
 
+        print('13-2. 문단 간격·칸 안 여백·쪽 여백')
+        dump(os.path.join(tmp, 'pg.json'), {'ops': [{'op': 'shape', 'at': ['p3', 'p4'], 'before': 3, 'after': '+2'},
+                                                   {'op': 'shape', 'at': 'p16.t0', 'pad': {'위': 0.3, '아래': 0.3}},
+                                                   {'op': 'shape', 'at': 'p18.t0.r1', 'pad': 2},
+                                                   {'op': 'page', 'margin': {'왼쪽': 30, '오른쪽': 30, '위': 15}}]})
+        gp = os.path.join(tmp, 'pg.hwpx')
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'pg.json'), '--source', SAMPLE, '-o', gp)
+        if os.path.exists(gp):
+            g0, g1 = H.Document(SAMPLE), H.Document(gp)
+            def gaps(doc):
+                hdr = doc.files['Contents/header.xml'].decode('utf-8')
+                l = re.search(r'<hh:paraPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:paraPr>' % H.attr(doc.find('p3').open, 'paraPrIDRef'), hdr, re.S).group(0)
+                return re.findall(r'<hc:(prev|next) value="(\d+)"', l)
+            expect(gaps(g1) == [('prev', '300'), ('next', '200'), ('prev', '600'), ('next', '400')] and 'p3 ' not in out.split('손대지')[0],
+                   '문단 위·아래 간격을 pt 로 바꾼다 (두 벌의 단위에 맞춰)')
+            expect(any('p3 ' in ln for ln in out.splitlines()), '모양만 바꾼 문단은 글자를 고친 것으로 치지 않는다 (손대지 않은 곳 목록에 남는다)')
+            mg = lambda c: [int(H.attr(re.search(r'<hp:cellMargin\b[^>]*>', c.suffix).group(0), k)) for k in ('left', 'right', 'top', 'bottom')]
+            c0, c1 = g0.find('p16.t0.r1.c0'), g1.find('p16.t0.r1.c0')
+            expect(mg(c1) == [510, 510, 85, 85] and 'hasMargin="1"' in c1.prefix and c1.height == c0.height - 112,
+                   '표의 칸 안 여백에서 위·아래만 줄이고 칸 높이도 그만큼 줄인다')
+            expect(mg(g1.find('p18.t0.r1.c0')) == [567] * 4 and 'hasMargin="0"' in g1.find('p18.t0.r2.c0').prefix, '행 하나의 칸 안 여백만 바꾼다')
+            tag = re.search(r'<hp:margin\b[^>]*>', g1.sections[0].paras[0].own()).group(0)
+            tw = lambda d: int(H.attr(re.search(r'<hp:sz\b[^>]*>', d.find('p16.t0').prefix).group(0), 'width'))
+            expect([H.attr(tag, k) for k in ('left', 'right', 'top', 'bottom')] == ['8504', '8504', '4252', '2834'], '쪽 여백을 적은 변만 바꾼다')
+            expect(tw(g1) < tw(g0) and tw(g1) <= 59528 - 2 * 8504 and not lint_hwpx(gp), '글 너비가 줄어 넘치게 된 표는 비율대로 줄이고 구조 검수를 통과한다')
+        for bad, word in (({'op': 'page', 'margin': {'왼쪽': 5}}, '10 mm'), ({'op': 'page', 'margin': {'위': 2}}, '10 mm'),
+                          ({'op': 'shape', 'at': 'p16.t0', 'pad': {'왼쪽': 0.2}}, '선에 붙습니다'), ({'op': 'shape', 'at': 'p3', 'pad': 1}, '표, 행, 열, 칸')):
+            dump(os.path.join(tmp, 'pg2.json'), {'ops': [bad]})
+            out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'pg2.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'pg2.hwpx'), ok=(1,))
+            expect(word in out and not os.path.exists(os.path.join(tmp, 'pg2.hwpx')), '지나치게 줄이는 여백과 잘못 쓴 곳은 막고 이유를 댄다 (%s)' % word)
+
         print('14. 다른 문서 가져오기')
         dump(os.path.join(tmp, 'm.json'), {'ops': [{'op': 'import', 'source': 't.hwpx', 'from': 'p16', 'to': 'p19', 'after': 'p18',
                                                    'page_break': True, 'ops': [{'op': 'set', 'at': 'p16.x0.p0', 'text': '가져온 제목'}]}]})

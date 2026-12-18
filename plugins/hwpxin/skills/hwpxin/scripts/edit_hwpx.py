@@ -40,7 +40,7 @@ class Editor:
         self.kept_seal, self.restyled = [], []
         self.cloned, self.renumbered = [], []
         self.made_tables = []
-        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
+        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'page': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
 
     def val(self, v):
         return self.facts.resolve(v)
@@ -427,20 +427,51 @@ class Editor:
         return cells
 
     def op_shape(self, op, where):
-        """글자 모양: 문단·칸·행·열·표의 글자 크기(size)·자간(spacing)·장평(ratio)·줄 간격(line)."""
-        want = {k: T.shape_value(k, op[k]) for k in ('size', 'spacing', 'ratio', 'line') if op.get(k) is not None}
-        if not want:
-            raise H.EditError('%s: shape 에는 size(글자 크기 pt), spacing(자간 %%), ratio(장평 %%), line(줄 간격 %%) 가운데 하나는 있어야 합니다.' % where)
+        """모양: 문단·칸·행·열·표의 글자 크기(size)·자간(spacing)·장평(ratio)·줄 간격(line)·문단 위아래 간격(before, after), 칸 안 여백(pad)."""
+        want = {k: T.shape_value(k, op[k]) for k in ('size', 'spacing', 'ratio', 'line', 'before', 'after') if op.get(k) is not None}
+        pad = T.side_values(op['pad'], ('top', 'bottom', 'left', 'right'), 'pad(칸 안 여백)', 50) if op.get('pad') is not None else None
+        if not want and not pad:
+            raise H.EditError('%s: shape 에는 size(글자 크기 pt), spacing(자간 %%), ratio(장평 %%), line(줄 간격 %%), before·after(문단 위·아래 간격 pt), pad(칸 안 여백 mm) 가운데 하나는 있어야 합니다.' % where)
+        force = bool(op.get('force'))
         targets = op['at'] if isinstance(op.get('at'), list) else [None]
         paras = []
         for a in targets:
             node = self.target(op) if a is None else self.doc.find(a)
             if isinstance(node, H.Para):
+                if pad:
+                    raise H.EditError('%s: 칸 안 여백(pad)은 표, 행, 열, 칸에만 씁니다.' % where)
                 paras.append(node)
-            else:
-                for c in self.cells_of(node, op, where, 'shape'):
-                    paras.extend(H.flatten(c.paras))
-        T.shape_paras(self.doc, paras, force=bool(op.get('force')), **want)
+                continue
+            cells = self.cells_of(node, op, where, 'shape')
+            for c in cells:
+                paras.extend(H.flatten(c.paras))
+            if pad:
+                T.pad_cells(self.table_of(cells[0]), cells, pad, whole=isinstance(node, H.Table) and not int(op.get('head', 0) or 0), force=force)
+        if want:
+            T.shape_paras(self.doc, paras, force=force, **want)
+
+    def op_page(self, op, where):
+        """쪽 여백(mm). 구역을 적지 않으면 모든 구역에."""
+        if not isinstance(op.get('margin'), dict) or not op['margin']:
+            raise H.EditError('%s: page 에는 margin 이 있어야 합니다 (예: {"위": 15, "아래": 15}). 이름은 위, 아래, 왼쪽, 오른쪽, 머리말, 꼬리말.' % where)
+        margin = T.side_values(op['margin'], ('top', 'bottom', 'left', 'right', 'header', 'footer'), 'margin(쪽 여백)', 100)
+        secs = self.doc.sections
+        if 'section' in op:
+            i = int(str(op['section']).lstrip('s') or 0)
+            if not 0 <= i < len(secs):
+                raise H.EditError('%s: 구역 %s 이 없습니다 (구역은 %d개).' % (where, op['section'], len(secs)))
+            secs = [secs[i]]
+        done = 0
+        for sec in secs:
+            try:
+                T.page_margins(self.doc, sec, margin, fit=op.get('fit', True), force=bool(op.get('force')))
+            except H.EditError as e:
+                if 'section' in op or len(secs) == 1 or '쪽 설정이 없습니다' not in str(e):
+                    raise
+                continue
+            done += 1
+        if not done:
+            raise H.EditError('%s: 쪽 설정을 찾지 못했습니다.' % where)
 
     def op_import(self, op, where):
         """다른 한글 문서의 문단들을 가져와 붙인다. 가져오기 전에 그 문서에 ops 를 먼저 적용할 수 있다."""
@@ -966,7 +997,7 @@ class Editor:
             where = 'ops[%d]' % i
             kind = op.get('op')
             if kind not in self.count:
-                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
+                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, page, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
             allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
                        'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow'},
                        'merge': {'op', 'from', 'to'},
@@ -975,7 +1006,8 @@ class Editor:
                        'pick': {'op', 'at', 'near', 'side', 'choose'},
                        'sort': {'op', 'from', 'to', 'by', 'desc', 'renumber'},
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
-                       'shape': {'op', 'at', 'near', 'side', 'head', 'size', 'spacing', 'ratio', 'line', 'force'},
+                       'shape': {'op', 'at', 'near', 'side', 'head', 'size', 'spacing', 'ratio', 'line', 'before', 'after', 'pad', 'force'},
+                       'page': {'op', 'margin', 'section', 'fit', 'force'},
                        'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off', 'whole'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
