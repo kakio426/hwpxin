@@ -519,6 +519,28 @@ def main():
         else:
             expect(False, '이미 작은 글이 섞인 문서도 한 단계 줄일 수 있다')
 
+        print('13-3. 쪽 수에 맞추기')
+        import edit_hwpx as EH, facts as FA, layout as LY, export as EX
+        long_doc, _ = EH.apply_ops(SAMPLE, [{'op': 'clone', 'at': 'p1', 'text': '가나다라마바사아자차카타파하 ' * 3} for _ in range(3)], FA.Facts({}, {}))
+        f0 = os.path.join(tmp, 'fit0.hwpx')
+        long_doc.save(f0)
+        base_pages = sum(r['pages'] for r in LY.estimate(H.Document(f0)))
+        dump(os.path.join(tmp, 'fit.json'), {'ops': [{'op': 'fit', 'pages': base_pages - 1}]})
+        f1 = os.path.join(tmp, 'fit1.hwpx')
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'fit.json'), '--source', f0, '-o', f1)
+        if os.path.exists(f1):
+            d0, d1 = H.Document(f0), H.Document(f1)
+            expect(sum(r['pages'] for r in LY.estimate(d1)) == base_pages - 1 and '한 일' in out and not lint_hwpx(f1),
+                   '쪽 수에 맞추면 어림한 쪽 수가 목표가 되고, 무엇을 줄였는지 알리며, 구조 검수를 통과한다')
+            expect(EX.export(f0, 'text') == EX.export(f1, 'text'), '쪽 수에 맞출 때 글자는 한 자도 바꾸지 않는다')
+        else:
+            expect(False, '조금 넘친 문서를 한 쪽 적게 맞춘다 (%s)' % out[-200:])
+        dump(os.path.join(tmp, 'fit2.json'), {'ops': [{'op': 'fit', 'pages': 1}]})
+        big_path = os.path.join(tmp, 'fitbig.hwpx')
+        EH.apply_ops(SAMPLE, [{'op': 'clone', 'at': 'p1', 'text': '가나다라마바사아자차카타파하 ' * 12} for _ in range(40)], FA.Facts({}, {}))[0].save(big_path)
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'fit2.json'), '--source', big_path, '-o', os.path.join(tmp, 'fit2.hwpx'), ok=(1,))
+        expect('들어가지 않습니다' in out and not os.path.exists(os.path.join(tmp, 'fit2.hwpx')), '한계까지 줄여도 안 되는 문서는 바꾸지 않고 글을 줄이자고 알린다')
+
         print('13-2. 문단 간격·칸 안 여백·쪽 여백')
         dump(os.path.join(tmp, 'pg.json'), {'ops': [{'op': 'shape', 'at': ['p3', 'p4'], 'before': 3, 'after': '+2'},
                                                    {'op': 'shape', 'at': 'p16.t0', 'pad': {'위': 0.3, '아래': 0.3}},
@@ -1130,7 +1152,7 @@ def main():
         long_ = '가나다라마바사아자차카타파하 ' * 12
         big, _ = EH.apply_ops(SAMPLE, [{'op': 'clone', 'at': 'p1', 'text': long_} for _ in range(40)], FA.Facts({}, {}))
         n0, n1 = LY.estimate(sd)[0]['pages'], LY.estimate(big)[0]['pages']
-        expect(n0 == 1 and n1 >= 4, '분량 어림: 견본은 1쪽, 긴 문단 40개를 더하면 여러 쪽 (%d → %d)' % (n0, n1))
+        expect(n0 == 2 and n1 >= n0 + 4, '분량 어림: 견본은 2쪽(한글 엔진으로 센 값), 긴 문단 40개를 더하면 여러 쪽 (%d → %d)' % (n0, n1))
         TK = __import__('task')
         expect(TK.PAGE_LIMIT.search('ㅇ 보고서 분량은 2쪽(표지 제외) 이내로 작성') and TK.PAGE_LIMIT.search('※ 본문 3쪽 초과 금지')
                and not TK.PAGE_LIMIT.search('2쪽 참고'), '양식의 분량 제한 글귀를 알아본다')

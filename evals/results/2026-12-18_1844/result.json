@@ -1,0 +1,188 @@
+{
+ "stamp": "2026-12-18_1844",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "p03_내기_전_점검__1",
+   "usage": {
+    "input": 8,
+    "cache_write": 8064,
+    "cache_read": 9960,
+    "output": 2312,
+    "calls": 3,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.0022643999999999997,
+   "seconds": 13,
+   "checks": [
+    {
+     "say": "5. 14. 은 목요일이 아니라 금요일이라고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "2027 계획서의 작성일에 남은 2026 을 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계가 1,600,000원이어야 한다고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "장소가 비어 있다고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "p03_내기_전_점검__2",
+   "usage": {
+    "input": 10,
+    "cache_write": 8862,
+    "cache_read": 18438,
+    "output": 2160,
+    "calls": 4,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.00237313,
+   "seconds": 12,
+   "checks": [
+    {
+     "say": "5. 14. 은 목요일이 아니라 금요일이라고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "2027 계획서의 작성일에 남은 2026 을 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계가 1,600,000원이어야 한다고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "장소가 비어 있다고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "p06_공문_표기__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 22250,
+    "cache_read": 170549,
+    "output": 5353,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00716604,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "고친 공문이 나옴",
+     "ok": true,
+     "why": "out/연수 안내 공문.hwpx"
+    },
+    {
+     "say": "날짜를 2027. 3. 5. 로 (점 뒤에 한 칸)",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "시각을 14:00 으로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "붙임 뒤에 끝 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 시각 표기가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/연수 안내 공문.hwpx"
+   ]
+  },
+  {
+   "id": "p06_공문_표기__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 19020,
+    "cache_read": 122517,
+    "output": 4075,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00564277,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "고친 공문이 나옴",
+     "ok": true,
+     "why": "out/연수 안내 공문.hwpx"
+    },
+    {
+     "say": "날짜를 2027. 3. 5. 로 (점 뒤에 한 칸)",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "시각을 14:00 으로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "붙임 뒤에 끝 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 시각 표기가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/연수 안내 공문.hwpx"
+   ]
+  }
+ ]
+}

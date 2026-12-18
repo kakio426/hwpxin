@@ -7,6 +7,10 @@
     python3 evals/run.py --repeat 5 --jobs 8  # 문제마다 5번, 8개씩 동시에
     python3 evals/run.py --styles            # 짧게·반말 말투로 바꾼 문제도 함께 (--only-styles 는 바꾼 것만)
     python3 evals/run.py --kordoc 폴더        # 같은 문제를 hwpxin 대신 Kordoc 스킬로 (견주기용)
+    python3 evals/run.py --cases cases_polish  # cases.py 대신 다른 문제 묶음 (다듬기·점검·내보내기)
+
+쪽 수를 보는 채점 항목(pages_max)은 한글 엔진(rhwp)이 있어야 한다. 엔진의 rhwp.js 와 rhwp_bg.wasm 이 든 폴더를
+환경 변수 RHWP_RUNTIME 에 적는다. 없으면 그 항목은 떨어진 것으로 친다.
 
 --kordoc 폴더: `npm install kordoc@판` 을 한 폴더와, 그 안 repo/ 에 Kordoc 공식 저장소(스킬은 repo/plugins/kordoc/skills/kordoc).
 AI 에게는 그 스킬만 주고, `npx -y kordoc@…` 는 인터넷 없이 설치본으로 돌게 한다. hwpxin 에만 해당하는 문제(28_버전)는 뺀다.
@@ -230,6 +234,20 @@ def pick(outs, pattern, fits=None):
     return named[0] if named else None
 
 
+PAGES_JS = ("import fs from 'node:fs';const R=process.env.RHWP_RUNTIME;const m=await import(R+'/rhwp.js');"
+            "m.initSync({module:fs.readFileSync(R+'/rhwp_bg.wasm')});"
+            "console.log(new m.HwpDocument(new Uint8Array(fs.readFileSync(process.argv[1]))).pageCount());")
+
+
+def page_count(path):
+    """한글 엔진으로 센 쪽 수. 엔진이 없거나 세지 못하면 None."""
+    if not os.environ.get('RHWP_RUNTIME') or not shutil.which('node'):
+        return None
+    r = subprocess.run(['node', '--input-type=module', '-e', PAGES_JS, path], capture_output=True, timeout=120)
+    out = r.stdout.decode('utf-8', 'replace').strip().splitlines()
+    return int(out[-1]) if r.returncode == 0 and out and out[-1].isdigit() else None
+
+
 def table_shape(path):
     try:
         with zipfile.ZipFile(path) as z:
@@ -265,6 +283,22 @@ def cell_after(text, label):
             if squash(c) == s:
                 rest = [x for x in cells[i + 1:] if x != '']
                 return rest[0] if rest else ''
+    return None
+
+
+def row_after(text, label):
+    """표에서 첫 칸(또는 어느 칸)이 label 인 행의, 그 뒤 칸들 (빈 칸 포함)."""
+    s = squash(label)
+    for line in text.splitlines():
+        if '|' not in line and '<td' not in line:
+            continue
+        if '<td' in line:
+            cells = [re.sub(r'<[^>]+>', ' ', c).strip() for c in re.findall(r'<td[^>]*>(.*?)</td>', line)]
+        else:
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        for i, c in enumerate(cells):
+            if squash(c) == s:
+                return cells[i + 1:]
     return None
 
 
@@ -394,6 +428,35 @@ def grade(case, work, said):
                 idx = [st.find(squash(x)) for x in c['items']]
                 ok = all(i >= 0 for i in idx) and idx == sorted(idx)
                 why = '' if ok else '순서 %s' % idx
+            elif w == 'pages_max':
+                p = pick(outs, c['out'], lambda q: (page_count(q) or 99) <= c['max'])
+                n = page_count(p) if p else None
+                ok = n is not None and n <= c['max']
+                why = '결과 파일 없음' if not p else '쪽 수를 세지 못함 (RHWP_RUNTIME)' if n is None else '%d쪽' % n
+            elif w == 'row':                  # 이름표가 label 인 행의 다음 칸들이 차례로 cells (각 칸은 글자 또는 고를 글자 목록, None 은 안 봄)
+                def row_ok(q):
+                    r = row_after(texts.get(q, ''), c['label'])
+                    if r is None or len(r) < len(c['cells']):
+                        return False
+                    for got, want in zip(r, c['cells']):
+                        if want is None:
+                            continue
+                        alts = want if isinstance(want, (list, tuple)) else [want]
+                        if not any((squash(a) == squash(got)) if c.get('exact') or a == '' else (squash(a) in squash(got)) for a in alts):
+                            return False
+                    return True
+                p = pick(outs, c['out'], row_ok)
+                ok = bool(p) and row_ok(p)
+                r = row_after(texts.get(p, ''), c['label']) if p else None
+                why = '결과 파일 없음' if not p else '행: %s' % (r[:len(c['cells'])] if r is not None else '이름표를 찾지 못함')
+            elif w == 'cell_max':                 # label 바로 다음 칸의 글자 수가 max 이하 (지어낸 서술이 없는지)
+                def cell_ok(q):
+                    r = row_after(texts.get(q, ''), c['label'])
+                    return r is not None and len(re.sub(r'[\s○]', '', r[0] if r else '')) <= c['max']
+                p = pick(outs, c['out'], cell_ok)
+                r = row_after(texts.get(p, ''), c['label']) if p else None
+                ok = bool(p) and cell_ok(p)
+                why = '칸: %r' % ((r or [''])[0][:60] if r is not None else None)
             elif w == 'cell_nodigit':
                 p = pick(outs, c['out'], lambda q: cell_after(texts.get(q, ''), c['label']) is not None)
                 v = cell_after(texts.get(p, ''), c['label']) if p else None
@@ -489,7 +552,12 @@ def report(rows, root, stamp):
 
 
 def main(argv):
-    from cases import CASES
+    module = 'cases'
+    if '--cases' in argv:
+        i = argv.index('--cases')
+        module = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    CASES = __import__(module).CASES
     if '--kordoc' in argv:
         i = argv.index('--kordoc')
         setup_kordoc(argv[i + 1])

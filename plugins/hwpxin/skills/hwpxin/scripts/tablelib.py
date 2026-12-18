@@ -1259,6 +1259,8 @@ def _shaped(key, cur, want, force=False):
     lo, hi, label = SHAPE_RANGE[key]
     rel, n = want
     new = max(lo, min(hi, cur * n / 100.0 if rel == 'pct' else cur + n if rel else n))
+    if force == 'clamp' and key in SHAPE_FLOOR and new < cur:
+        return max(new, min(cur, SHAPE_FLOOR[key](cur)))      # 한계에서 멈춘다 (쪽 수에 맞출 때)
     if not force and key in SHAPE_FLOOR and new < cur and new < SHAPE_FLOOR[key](cur) - 0.001:
         raise H.EditError('%s (지금 %g → %g). 이 글은 모양을 줄여서 넣기에는 너무 깁니다. 글을 줄이거나 칸·줄 수를 늘리는 쪽을 사용자에게 권하고, '
                           '사용자가 그래도 줄이라고 하면 "force": true 를 더합니다.' % (SHAPE_WHY[key], cur, new))

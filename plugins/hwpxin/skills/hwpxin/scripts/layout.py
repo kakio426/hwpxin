@@ -141,33 +141,37 @@ class _Styles:
                                        'ltype': ls.group(1) if ls else 'PERCENT', 'lval': int(ls.group(2)) if ls else 160}
 
 
+CHAR_K = {'space': 0.3, 'alnum': 0.55, 'punct': 0.4, 'gp': 0.5, 'wide': 1.0}     # 글자 높이에 대한 너비의 비
+
+
 def _char_w(c, h, ratio, spacing):
     o = ord(c)
     if c == ' ':
-        k = 0.5
+        k = CHAR_K['space']
     elif o < 0x80:
-        k = 0.55 if c.isalnum() else 0.4
+        k = CHAR_K['alnum'] if c.isalnum() else CHAR_K['punct']
     elif 0x2000 <= o <= 0x206F:
-        k = 0.5
+        k = CHAR_K['gp']
     else:
-        k = 1.0
+        k = CHAR_K['wide']
     return h * (k * ratio / 100.0 + spacing / 100.0)
 
 
 _RUN = re.compile(r'<hp:run\b[^>]*\bcharPrIDRef="(\d+)"[^>]*>(.*?)</hp:run>|<hp:run\b[^>]*\bcharPrIDRef="(\d+)"[^>]*/>', re.S)
 
 
-def _para_height(p, width, st, use_saved=True):
-    """문단 하나의 높이 (HWPUNIT). 표가 든 문단은 표 높이도 더한다."""
-    pp = st.para.get(H.attr(p.open, 'paraPrIDRef') or '', {'left': 0, 'right': 0, 'indent': 0, 'prev': 0, 'next': 0, 'ltype': 'PERCENT', 'lval': 160})
+def _deep_touched(p):
+    """문단이나 그 안의 표 칸 가운데 고친 곳이 있는가."""
+    return p.touched or any(_deep_touched(q) for t in p.tables for r in t.rows for c in r.cells for q in c.paras)
+
+
+_NOPP = {'left': 0, 'right': 0, 'indent': 0, 'prev': 0, 'next': 0, 'ltype': 'PERCENT', 'lval': 160}
+
+
+def _count_lines(p, width, st, pp=None):
+    """글자 너비로 어림한 (줄 수, 가장 큰 글자 높이)."""
+    pp = pp or st.para.get(H.attr(p.open, 'paraPrIDRef') or '', _NOPP)
     own = p.own()
-    saved = SEG.findall(own) if use_saved and not p.touched else []
-    tables = sum(_table_height(t, st) for t in p.tables)
-    if saved:
-        first = _num(saved[0], 'vertpos')
-        last = saved[-1]
-        h = _num(last, 'vertpos') + _num(last, 'vertsize') + max(0, _num(last, 'spacing')) - first
-        return max(h, tables) + pp['prev'] + pp['next']
     avail = max(width - pp['left'] - pp['right'], 2000)
     hmax, total, line_w, lines = 0, 0.0, 0.0, 1
     first_avail = avail - max(pp['indent'], 0)
@@ -180,11 +184,37 @@ def _para_height(p, width, st, use_saved=True):
             hmax = max(hmax, h)
         for c in H.unesc(text):
             w = _char_w(c, h, ratio, spacing)
-            if line_w + w > cur_avail:
+            if line_w + w > cur_avail and c != ' ':        # 줄 끝의 빈칸은 줄을 넘기지 않는다
                 lines += 1
                 line_w = 0.0
                 cur_avail = avail - max(-pp['indent'], 0)        # 내어쓰기면 둘째 줄부터 좁다
             line_w += w
+    return lines, hmax
+
+
+def _para_height(p, width, st, use_saved=True):
+    """문단 하나의 높이 (HWPUNIT). 표가 든 문단은 표 높이도 더한다."""
+    return _para_metrics(p, width, st, use_saved)[0]
+
+
+def _para_metrics(p, width, st, use_saved=True):
+    """(높이, 꼬리). 꼬리는 마지막 줄 아래의 줄 간격과 문단 아래 간격으로, 쪽이나 칸의 끝에서는 자리를 차지하지 않는다."""
+    pp = st.para.get(H.attr(p.open, 'paraPrIDRef') or '', {'left': 0, 'right': 0, 'indent': 0, 'prev': 0, 'next': 0, 'ltype': 'PERCENT', 'lval': 160})
+    own = p.own()
+    saved = SEG.findall(own) if use_saved and not p.touched else []
+    tables = sum(_table_height(t, st) for t in p.tables)
+    inline = all('treatAsChar="1"' in t.prefix for t in p.tables)
+    if saved:
+        first = _num(saved[0], 'vertpos')
+        last = saved[-1]
+        tail = max(0, _num(last, 'spacing'))
+        h = _num(last, 'vertpos') + _num(last, 'vertsize') + tail - first
+        if p.tables and inline and not _deep_touched(p):
+            tables = 0                                   # 손대지 않은 글자처럼 놓인 표는 한글이 적어 둔 줄 높이가 맞다
+        elif tables > h:
+            tail = 0
+        return max(h, tables) + pp['prev'] + pp['next'], tail + pp['next']
+    lines, hmax = _count_lines(p, width, st, pp)
     hmax = hmax or 1000
     if pp['ltype'] == 'PERCENT':
         lh = hmax * pp['lval'] / 100.0
@@ -193,7 +223,13 @@ def _para_height(p, width, st, use_saved=True):
     else:
         lh = hmax + pp['lval']
     text_h = lh * lines if (p.text().strip() or not p.tables) else 0
-    return int(max(text_h, tables) + pp['prev'] + pp['next'])
+    tail = max(0, lh - hmax) if pp['ltype'] == 'PERCENT' else 0
+    if tables > text_h:
+        if inline:
+            tables += tail                               # 글자처럼 놓인 표도 한 줄이라 아래에 줄 간격이 붙는다
+        else:
+            tail = 0
+    return int(max(text_h, tables) + pp['prev'] + pp['next']), int(tail + pp['next'])
 
 
 def _cell_margins(cell, table):
@@ -213,7 +249,8 @@ def _row_heights(t, st):
         hs = [0]
         for c in r.cells:
             l, rr, tp, bt = _cell_margins(c, t)
-            need = sum(_para_height(q, c.width - l - rr, st) for q in c.paras) + tp + bt
+            ms = [_para_metrics(q, c.width - l - rr, st) for q in c.paras]
+            need = sum(m[0] for m in ms) - (ms[-1][1] if ms else 0) + tp + bt      # 칸의 마지막 줄 아래 간격은 칸 높이에 들지 않는다
             need = max(need, c.height if not any(q.touched for q in c.paras) else 0)
             if c.rowspan == 1:
                 hs.append(max(need, c.height if not any(q.touched for q in c.paras) else min(c.height, need)))
@@ -255,6 +292,15 @@ def estimate(doc):
         used, pages, starts, gaps, alone = 0, 1, [], [], []
         recent = []
         heights = {}
+        full_width, full_body = width, body
+        lay = {'cols': 1, 'col': 0, 'base': 0}            # 단 수, 지금 단, 이 쪽에서 단을 바꾸기 전에 쓴 높이
+        def advance():
+            """다음 단으로. 마지막 단이었으면 다음 쪽으로 (쪽이 늘었으면 True)."""
+            lay['col'] += 1
+            if lay['col'] < lay['cols']:
+                return False
+            lay['col'], lay['base'] = 0, 0
+            return True
         def carried():
             # 다음 문단과 묶인(keepWithNext) 문단들은 함께 다음 쪽으로 간다
             out_ = []
@@ -279,17 +325,34 @@ def estimate(doc):
                 continue
             if recent and len(recent) > 3:
                 recent.pop(0)
-            if (H.attr(p.open, 'pageBreak') == '1') and used > 0:
+            cp = re.search(r'<hp:colPr\b([^>]*)>', p.own())
+            if cp:                                       # 단 설정 (구역 처음이나 중간에서 바뀐다)
+                n = max(1, _num(cp.group(1), 'colCount', 1))
+                if n != lay['cols'] or lay['cols'] > 1:
+                    lay['base'] += used if lay['cols'] == 1 or lay['col'] == 0 else (full_body - lay['base'])
+                    lay['cols'], lay['col'], used = n, 0, 0
+                    width = int((full_width - _num(cp.group(1), 'sameGap') * (n - 1)) / n)
+            body = max(full_body - lay['base'], 1)
+            if (H.attr(p.open, 'pageBreak') == '1') and (used > 0 or lay['col'] > 0 or lay['base'] > 0):
                 pages += 1
                 starts.append(p.addr)
-                used = 0
-            h = _para_height(p, width, st)
-            heights[id(p)] = h
-            if used + h <= body or used == 0:
-                used += h
-                while used > body:                       # 한 쪽보다 큰 것
+                used, lay['col'], lay['base'] = 0, 0, 0
+                body = full_body
+            elif H.attr(p.open, 'columnBreak') == '1' and used > 0:
+                if advance():
                     pages += 1
+                    starts.append(p.addr)
+                    body = full_body
+                used = 0
+            h, tail = _para_metrics(p, width, st)
+            heights[id(p)] = h
+            if used + h - tail <= body or used == 0:
+                used += h
+                while used - tail > body:                # 한 쪽(단)보다 큰 것
                     used -= body
+                    if advance():
+                        pages += 1
+                    body = max(full_body - lay['base'], 1)
                 recent.append(p)
                 continue
             splittable = p.tables and all(H.attr(t.prefix, 'pageBreak') in ('CELL', 'TABLE') for t in p.tables)
@@ -298,7 +361,8 @@ def estimate(doc):
                 for rh in rows:
                     if used + rh > body and used > 0:
                         mh = 0
-                        if rh == rows[0]:
+                        turned = advance()
+                        if rh == rows[0] and turned:
                             moved = carried()
                             mh = sum(heights[id(q)] for q in moved)
                             if moved and mh < used:
@@ -306,10 +370,22 @@ def estimate(doc):
                             else:
                                 mh = 0
                             newpage(p)
-                        pages += 1
-                        starts.append(p.addr)
+                        if turned:
+                            pages += 1
+                            starts.append(p.addr)
+                        body = max(full_body - lay['base'], 1)
                         used = mh
                     used += rh
+                continue
+            turned = advance()
+            if not turned:                               # 같은 쪽의 다음 단으로
+                used = h
+                while used - tail > body:
+                    used -= body
+                    if advance():
+                        pages += 1
+                    body = max(full_body - lay['base'], 1)
+                recent.append(p)
                 continue
             moved = carried()
             mh = sum(heights[id(q)] for q in moved)
@@ -322,9 +398,12 @@ def estimate(doc):
             recent = moved[::-1] + [p]
             pages += 1
             starts.append((moved[-1] if moved else p).addr)
+            body = full_body
             used = mh + h
-            while used > body:
-                pages += 1
+            while used - tail > body:
                 used -= body
+                if advance():
+                    pages += 1
+        body = full_body
         out.append({'section': s.index, 'pages': pages, 'starts': starts, 'gaps': gaps, 'alone': alone, 'last_fill': round(used / float(body), 2)})
     return out

@@ -40,7 +40,7 @@ class Editor:
         self.kept_seal, self.restyled = [], []
         self.cloned, self.renumbered = [], []
         self.made_tables = []
-        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'page': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
+        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'page': 0, 'fit': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
 
     def val(self, v):
         return self.facts.resolve(v)
@@ -473,6 +473,94 @@ class Editor:
             done += 1
         if not done:
             raise H.EditError('%s: 쪽 설정을 찾지 못했습니다.' % where)
+
+    def op_fit(self, op, where):
+        """쪽 수에 맞추기: 모양을 덜 건드리는 것부터 조금씩 줄이며 쪽 수를 어림해, 목표 쪽 수가 되면 멈춘다.
+        글자는 한 자도 바꾸지 않는다. 한계까지 줄여도 안 되면 아무것도 바꾸지 않고 알린다."""
+        import layout as LY
+        try:
+            target = int(op.get('pages'))
+        except (TypeError, ValueError):
+            target = 0
+        if isinstance(op.get('pages'), bool) or target < 1:
+            raise H.EditError('%s: fit 에는 pages 가 있어야 합니다 (맞출 쪽 수, 예: {"op": "fit", "pages": 1}).' % where)
+        doc = self.doc
+
+        def count():
+            est = LY.estimate(doc)
+            return sum(r['pages'] for r in est), (est[-1]['last_fill'] if est else 0)
+
+        def body():
+            return [p for sec in doc.sections if not sec.deleted for p in H.flatten(sec.paras) if isinstance(p, H.Para)]
+
+        def holders():
+            for p in body():                             # 표가 든 문단의 줄 기록은 표 높이가 바뀌면 맞지 않는다
+                if p.tables:
+                    T.relayout(p)
+
+        def gaps():
+            return T.shape_paras(doc, body(), before=('pct', 50), after=('pct', 50))
+
+        def margins():
+            done = 0
+            for sec in doc.sections:
+                if sec.deleted:
+                    continue
+                m = re.search(r'<hp:margin\b[^>]*>', sec.xml())
+                if not m:
+                    continue
+                cur = {k: int(H.attr(m.group(0), k, '0') or 0) / T.MM for k in ('top', 'bottom', 'header', 'footer')}
+                want = {}
+                for side, other in (('top', 'header'), ('bottom', 'footer')):
+                    new = max(cur[side] - 5, 10 - cur[other], 0)
+                    if new < cur[side] - 0.05:
+                        want[side] = (False, round(new, 1))
+                try:
+                    done += bool(want and T.page_margins(doc, sec, want)[0])
+                except H.EditError:
+                    pass
+            return done
+
+        def pads():
+            done = 0
+            for p in body():
+                for t in p.tables:
+                    tag = re.search(r'<hp:inMargin\b[^>]*>', t.prefix)
+                    if tag and max(int(H.attr(tag.group(0), k, '0') or 0) for k in ('top', 'bottom')) > 90:
+                        cells = [c for r in H.flatten(t.rows) for c in H.flatten(r.cells)]
+                        T.pad_cells(t, cells, {'top': (False, 0.3), 'bottom': (False, 0.3)}, whole=True)
+                        done += 1
+            holders()
+            return done
+
+        def lines():
+            return T.shape_paras(doc, body(), line=(True, -5), force='clamp')
+
+        def sizes():
+            return T.shape_paras(doc, body(), size=('pct', 95), force='clamp')
+
+        def narrow():
+            return T.shape_paras(doc, body(), spacing=(True, -5), ratio=(True, -5), force='clamp')
+
+        steps = [('문단 위·아래 간격을 절반으로 줄임', gaps), ('쪽의 위·아래 여백을 5mm 줄임', margins), ('표 칸의 위·아래 여백을 0.3mm 로 줄임', pads),
+                 ] + [('줄 간격을 5 줄임', lines)] * 6 + [
+                 ('문단 위·아래 간격을 다시 절반으로 줄임', gaps), ('본문 글자 크기를 5% 줄임', sizes), ('본문 글자 크기를 5% 더 줄임', sizes),
+                 ('본문 자간과 장평을 5 줄임', narrow)]
+        before, _ = count()
+        now, fill, did = before, 0, []
+        for label, step in steps:
+            if now <= target:
+                break
+            if step():
+                did.append(label)
+                now, fill = count()
+        same = collections.Counter(did)                  # 같은 일을 여러 번 했으면 한 줄로 ("줄 간격을 5 줄임 (4번)")
+        did = ['%s (%d번)' % (d, same[d]) if same[d] > 1 else d for d in dict.fromkeys(did)]
+        if now > target:
+            raise H.EditError('%s: 모양을 한계까지 줄여도 %d쪽에 들어가지 않습니다 (어림으로 %d쪽, 마지막 쪽이 %d%% 참. 지금은 %d쪽). '
+                              '글자 크기와 간격을 더 줄이면 읽기 어려워집니다. 글을 줄이거나 %d쪽으로 두자고 사용자에게 권합니다. 문서는 바꾸지 않았습니다.'
+                              % (where, target, now, round(fill * 100), before, now))
+        self.fit_report = {'목표 쪽 수': target, '고치기 전(어림)': before, '고친 뒤(어림)': now, '한 일': did or ['이미 들어가 있어 바꾸지 않음']}
 
     def op_import(self, op, where):
         """다른 한글 문서의 문단들을 가져와 붙인다. 가져오기 전에 그 문서에 ops 를 먼저 적용할 수 있다."""
@@ -998,7 +1086,7 @@ class Editor:
             where = 'ops[%d]' % i
             kind = op.get('op')
             if kind not in self.count:
-                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, page, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
+                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, page, fit, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
             allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
                        'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow', 'keep_number'},
                        'merge': {'op', 'from', 'to'},
@@ -1009,6 +1097,7 @@ class Editor:
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
                        'shape': {'op', 'at', 'near', 'side', 'head', 'size', 'spacing', 'ratio', 'line', 'before', 'after', 'pad', 'force'},
                        'page': {'op', 'margin', 'section', 'fit', 'force'},
+                       'fit': {'op', 'pages'},
                        'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off', 'whole'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
@@ -1195,7 +1284,10 @@ def main():
     stale = [(ad, t) for ad, t in left if STALE.search(t)]
     print(json.dumps({'out': os.path.abspath(a.out), 'ops': ed.count, 'unfilled': facts.unfilled,
                       'unused_facts': sorted(set(values) - facts.used),
-                      'untouched': len(left), 'untouched_with_numbers': len(stale)}, ensure_ascii=False, indent=1))
+                      'untouched': len(left), 'untouched_with_numbers': len(stale),
+                      **({'fit': ed.fit_report} if getattr(ed, 'fit_report', None) else {})}, ensure_ascii=False, indent=1))
+    if getattr(ed, 'fit_report', None):
+        print('쪽 수는 화면 없이 어림한 값입니다 (여섯 번에 한 번쯤 한 쪽 차이가 납니다). 사용자에게 무엇을 줄였는지 알리고, 한글에서 열어 쪽 수를 확인해 달라고 합니다.')
     note = H.many_forms_note(doc, spec.get('ops'))
     if note:
         print('\n' + note)
