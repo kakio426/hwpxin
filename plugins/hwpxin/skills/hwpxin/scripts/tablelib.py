@@ -1355,6 +1355,70 @@ def shape_paras(doc, paras, size=None, spacing=None, ratio=None, line=None, befo
     return n
 
 
+# ---------------------------------------------------------------- 글이 줄어든 칸의 높이
+
+def _tables(doc):
+    """문서의 모든 표를 (표가 든 문단, 표) 로. 바깥 표가 안의 표보다 먼저 나온다."""
+    out = []
+    for sec in doc.sections:
+        if getattr(sec, 'deleted', False):
+            continue
+        for top in H.flatten(sec.paras):
+            for p in H.walk_paras(top):
+                out.extend((p, t) for t in p.tables if not getattr(t, 'deleted', False))
+    return out
+
+
+def cell_needs(doc):
+    """칸마다 지금 글이 차지하는 높이 {id(칸): 높이}. 글을 고치기 전에 재 두었다가 shrink_cells 에 준다."""
+    import layout as LY
+    st = LY._Styles(doc)
+    return {id(c): LY.cell_need(c, t, st) for _, t in _tables(doc) for r in H.flatten(t.rows) for c in H.flatten(r.cells)}
+
+
+def shrink_cells(doc, before):
+    """글을 줄인 칸이 든 행의 높이를, 글이 줄어든 만큼 줄인다 (줄인 행 수).
+
+    한글은 칸에 적힌 높이를 가장 작은 높이로 쓰므로, 글만 줄이면 칸이 빈 채로 남아 쪽 수가 줄지 않는다.
+    글이 줄어든 행만 그 행의 글 높이까지 줄인다. 글이 늘었거나 그대로인 행, 손대지 않은 행은 건드리지 않는다."""
+    import layout as LY
+    st = LY._Styles(doc)
+    done, shrunk = 0, set()
+    for holder, t in reversed(_tables(doc)):             # 안의 표부터
+        try:
+            L = Layout(t)
+        except H.EditError:
+            continue
+        cut = 0
+        for i in range(L.nrows):
+            cells = [c for c in L.cells if L.pos[id(c)][0] == i and c.rowspan == 1]
+            if not cells or any(id(c) not in before for c in cells):
+                continue                                  # 새로 생긴 칸이 든 행은 견줄 값이 없다
+            def edited(c):
+                return (any(getattr(q, 'deleted', False) for q in c.paras)
+                        or any(q.touched or any(id(x) in shrunk for x in q.tables) for p0 in H.flatten(c.paras) for q in H.walk_paras(p0)))
+            if not any(edited(c) for c in cells):
+                continue
+            h0 = max(c.height for c in cells)
+            n0 = max(before[id(c)] for c in cells)
+            n1 = max(LY.cell_need(c, t, st) for c in cells)
+            new = max(min(h0, n1), 282)                   # 글을 줄인 행은 글 높이까지 (한글은 글이 더 필요하면 다시 늘린다)
+            d = h0 - new
+            if n1 >= n0 or d < 50:
+                continue
+            for c in L.cells:
+                top, _, bottom, _ = L.span(c)
+                if top <= i <= bottom and c.height - d >= 282:
+                    set_height(c, c.height - d if c.rowspan > 1 else min(c.height, new))
+            cut += d
+            done += 1
+        if cut:
+            table_height(t, -cut)
+            shrunk.add(id(t))
+            relayout(holder)
+    return done
+
+
 # ---------------------------------------------------------------- 칸 안 여백, 쪽 여백
 
 MM = 283.465

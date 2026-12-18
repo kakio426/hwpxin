@@ -93,7 +93,7 @@ def _short(p):
 def _text(p):
     t = p.text()
     if not t.strip():
-        t = ' '.join(c.text() for tb in p.tables for r in tb.rows for c in r.cells)
+        t = ' '.join(c.text() for tb in p.tables for r in H.flatten(tb.rows) for c in H.flatten(r.cells))
     return t
 
 
@@ -102,7 +102,7 @@ def _is_heading_like(p):
     t = _text(p).strip()
     if not t or len(t) > 40 or len(_lines(p)) > 1:
         return False
-    if p.tables and any(len(tb.rows) > 1 for tb in p.tables):
+    if p.tables and any(len(H.flatten(tb.rows)) > 1 for tb in p.tables):
         return False
     return not t.endswith(('.', '다', ')'))
 
@@ -160,9 +160,15 @@ def _char_w(c, h, ratio, spacing):
 _RUN = re.compile(r'<hp:run\b[^>]*\bcharPrIDRef="(\d+)"[^>]*>(.*?)</hp:run>|<hp:run\b[^>]*\bcharPrIDRef="(\d+)"[^>]*/>', re.S)
 
 
+def _cell_touched(c):
+    """칸의 문단을 고쳤거나 지웠는가 (지운 문단은 높이에 들지 않는다)."""
+    return any(q.touched for q in H.flatten(c.paras)) or any(getattr(q, 'deleted', False) for q in c.paras)
+
+
 def _deep_touched(p):
     """문단이나 그 안의 표 칸 가운데 고친 곳이 있는가."""
-    return p.touched or any(_deep_touched(q) for t in p.tables for r in t.rows for c in r.cells for q in c.paras)
+    return p.touched or any(_cell_touched(c) or any(_deep_touched(q) for q in H.flatten(c.paras))
+                            for t in p.tables for r in H.flatten(t.rows) for c in H.flatten(r.cells))
 
 
 _NOPP = {'left': 0, 'right': 0, 'indent': 0, 'prev': 0, 'next': 0, 'ltype': 'PERCENT', 'lval': 160}
@@ -242,18 +248,25 @@ def _cell_margins(cell, table):
     return _num(a, 'left', 510), _num(a, 'right', 510), _num(a, 'top', 141), _num(a, 'bottom', 141)
 
 
+def cell_need(c, t, st):
+    """칸의 글이 차지하는 높이 (칸 안 여백 포함). 칸의 마지막 줄 아래 간격은 들지 않는다."""
+    l, rr, tp, bt = _cell_margins(c, t)
+    ms = [_para_metrics(q, c.width - l - rr, st) for q in H.flatten(c.paras)]
+    return sum(m[0] for m in ms) - (ms[-1][1] if ms else 0) + tp + bt
+
+
 def _row_heights(t, st):
     rows = []
     span_need = []
-    for i, r in enumerate(t.rows):
+    for i, r in enumerate(H.flatten(t.rows)):
         hs = [0]
-        for c in r.cells:
+        for c in H.flatten(r.cells):
             l, rr, tp, bt = _cell_margins(c, t)
-            ms = [_para_metrics(q, c.width - l - rr, st) for q in c.paras]
+            ms = [_para_metrics(q, c.width - l - rr, st) for q in H.flatten(c.paras)]
             need = sum(m[0] for m in ms) - (ms[-1][1] if ms else 0) + tp + bt      # 칸의 마지막 줄 아래 간격은 칸 높이에 들지 않는다
-            need = max(need, c.height if not any(q.touched for q in c.paras) else 0)
+            need = max(need, c.height)                   # 칸에 적힌 높이는 가장 작은 높이다 (글을 줄여도 칸은 그대로 남는다)
             if c.rowspan == 1:
-                hs.append(max(need, c.height if not any(q.touched for q in c.paras) else min(c.height, need)))
+                hs.append(need)
             else:
                 span_need.append((i, c.rowspan, need))
         rows.append(max(hs))
@@ -314,7 +327,7 @@ def estimate(doc):
             # 다음 쪽으로 넘어간 것 바로 앞이 제목(짧은 글, 한 줄짜리 제목 표)이면 쪽 끝에 홀로 남는다
             heads = []
             for q in reversed(recent):
-                short = len(q.text().strip()) <= 20 and (not q.tables or all(len(t.rows) == 1 for t in q.tables))
+                short = len(q.text().strip()) <= 20 and (not q.tables or all(len(H.flatten(t.rows)) == 1 for t in q.tables))
                 if not short:
                     break
                 heads.append(q)

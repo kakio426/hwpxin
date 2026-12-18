@@ -490,6 +490,10 @@ class Editor:
             est = LY.estimate(doc)
             return sum(r['pages'] for r in est), (est[-1]['last_fill'] if est else 0)
 
+        def fits(now, fill):
+            # 어림이 한 쪽쯤 틀릴 수 있어, 마지막 쪽이 꽉 찬 것으로 나오면 한 단계 더 줄인다
+            return now < target or (now == target and fill <= 0.98)
+
         def body():
             return [p for sec in doc.sections if not sec.deleted for p in H.flatten(sec.paras) if isinstance(p, H.Para)]
 
@@ -542,25 +546,39 @@ class Editor:
         def narrow():
             return T.shape_paras(doc, body(), spacing=(True, -5), ratio=(True, -5), force='clamp')
 
-        steps = [('문단 위·아래 간격을 절반으로 줄임', gaps), ('쪽의 위·아래 여백을 5mm 줄임', margins), ('표 칸의 위·아래 여백을 0.3mm 로 줄임', pads),
+        def cells():
+            n = T.shrink_cells(doc, getattr(self, 'needs', None) or {})
+            self.needs = T.cell_needs(doc)
+            return n
+
+        steps = [('글을 줄인 표 칸의 높이를 글이 줄어든 만큼 줄임', cells), ('문단 위·아래 간격을 절반으로 줄임', gaps), ('쪽의 위·아래 여백을 5mm 줄임', margins), ('표 칸의 위·아래 여백을 0.3mm 로 줄임', pads),
                  ] + [('줄 간격을 5 줄임', lines)] * 6 + [
                  ('문단 위·아래 간격을 다시 절반으로 줄임', gaps), ('본문 글자 크기를 5% 줄임', sizes), ('본문 글자 크기를 5% 더 줄임', sizes),
                  ('본문 자간과 장평을 5 줄임', narrow)]
         before, _ = count()
-        now, fill, did = before, 0, []
-        for label, step in steps:
-            if now <= target:
+        now, fill, did = count()[0], count()[1], []
+        if cells():                                      # 글을 줄인 칸은 쪽 수와 상관없이 먼저 줄인다 (안 그러면 칸이 빈 채로 남는다)
+            did.append(steps[0][0])
+            now, fill = count()
+        for label, step in steps[1:]:
+            if fits(now, fill):
                 break
             if step():
                 did.append(label)
                 now, fill = count()
         same = collections.Counter(did)                  # 같은 일을 여러 번 했으면 한 줄로 ("줄 간격을 5 줄임 (4번)")
         did = ['%s (%d번)' % (d, same[d]) if same[d] > 1 else d for d in dict.fromkeys(did)]
-        if now > target:
+        if now > target and not op.get('best'):
             raise H.EditError('%s: 모양을 한계까지 줄여도 %d쪽에 들어가지 않습니다 (어림으로 %d쪽, 마지막 쪽이 %d%% 참. 지금은 %d쪽). '
-                              '글자 크기와 간격을 더 줄이면 읽기 어려워집니다. 글을 줄이거나 %d쪽으로 두자고 사용자에게 권합니다. 문서는 바꾸지 않았습니다.'
+                              '글자 크기와 간격을 더 줄이면 읽기 어려워집니다. 글을 줄이거나 %d쪽으로 두자고 사용자에게 권합니다. 문서는 바꾸지 않았습니다. '
+                              '넘치는 양이 마지막 쪽의 10%% 아래면 어림이 틀렸을 수 있으니, "best": true 를 더해 줄일 수 있는 만큼 줄인 문서를 만들고 한글에서 쪽 수를 봐 달라고 합니다.'
                               % (where, target, now, round(fill * 100), before, now))
         self.fit_report = {'목표 쪽 수': target, '고치기 전(어림)': before, '고친 뒤(어림)': now, '한 일': did or ['이미 들어가 있어 바꾸지 않음']}
+        if now == target and fill > 0.98 and did:
+            self.fit_report['아슬아슬함'] = ('어림으로는 %d쪽이지만 마지막 쪽이 꽉 찼습니다. 한글에서는 한두 줄이 다음 쪽으로 넘어갈 수 있습니다. '
+                                        '글을 두세 줄 더 줄일 수 있으면 줄이고, 아니면 사용자에게 이것을 알립니다.' % now)
+        if now > target:
+            self.fit_report['못 맞춤'] = '한계까지 줄였지만 어림으로는 %d쪽이고 마지막 쪽이 %d%% 찹니다. 사용자에게 이것을 알리고 한글에서 쪽 수를 봐 달라고 합니다.' % (now, round(fill * 100))
 
     def op_import(self, op, where):
         """다른 한글 문서의 문단들을 가져와 붙인다. 가져오기 전에 그 문서에 ops 를 먼저 적용할 수 있다."""
@@ -1082,6 +1100,8 @@ class Editor:
             raise H.EditError('%s: 지운 곳에는 글자를 넣을 수 없습니다.' % where)
 
     def run(self, ops):
+        if any(isinstance(op, dict) and op.get('op') == 'fit' for op in ops):
+            self.needs = T.cell_needs(self.doc)          # 글을 줄인 칸의 높이를 fit 에서 줄이려고 고치기 전의 높이를 재 둔다
         for i, op in enumerate(ops):
             where = 'ops[%d]' % i
             kind = op.get('op')
@@ -1097,7 +1117,7 @@ class Editor:
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
                        'shape': {'op', 'at', 'near', 'side', 'head', 'size', 'spacing', 'ratio', 'line', 'before', 'after', 'pad', 'force'},
                        'page': {'op', 'margin', 'section', 'fit', 'force'},
-                       'fit': {'op', 'pages'},
+                       'fit': {'op', 'pages', 'best'},
                        'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off', 'whole'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},

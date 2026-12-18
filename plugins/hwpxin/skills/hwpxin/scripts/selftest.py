@@ -548,6 +548,24 @@ def main():
         out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'fit2.json'), '--source', big_path, '-o', os.path.join(tmp, 'fit2.hwpx'), ok=(1,))
         expect('들어가지 않습니다' in out and not os.path.exists(os.path.join(tmp, 'fit2.hwpx')), '한계까지 줄여도 안 되는 문서는 바꾸지 않고 글을 줄이자고 알린다')
 
+        import tablelib as TL
+        tall, _ = EH.apply_ops(SAMPLE, [{'op': 'set', 'at': 'p16.t0.r1.c1', 'text': '첫째 줄\n둘째 줄\n셋째 줄\n넷째 줄'}], FA.Facts({}, {}))
+        row = tall.find('p16.t0.r1')
+        for c in H.flatten(row.cells):
+            TL.set_height(c, 9000)
+        tp = os.path.join(tmp, 'tall.hwpx')
+        tall.save(tp)
+        td = H.Document(tp)
+        need0 = TL.cell_needs(td)
+        other = td.find('p16.t0.r2.c0').height
+        ed = EH.Editor(td, FA.Facts({}, {}))
+        ed.run([{'op': 'set', 'at': 'p16.t0.r1.c1', 'text': '한 줄'}])
+        kept = td.find('p16.t0.r1.c1').height
+        n = TL.shrink_cells(td, need0)
+        expect(kept == 9000 and n == 1 and td.find('p16.t0.r1.c1').height < 4000 and td.find('p16.t0.r1.c0').height == td.find('p16.t0.r1.c1').height
+               and td.find('p16.t0.r2.c0').height == other,
+               '글을 줄인 칸이 든 행만 글 높이까지 줄이고 (같은 행의 칸은 함께), 손대지 않은 행은 그대로 둔다')
+
         print('13-2. 문단 간격·칸 안 여백·쪽 여백')
         dump(os.path.join(tmp, 'pg.json'), {'ops': [{'op': 'shape', 'at': ['p3', 'p4'], 'before': 3, 'after': '+2'},
                                                    {'op': 'shape', 'at': 'p16.t0', 'pad': {'위': 0.3, '아래': 0.3}},
