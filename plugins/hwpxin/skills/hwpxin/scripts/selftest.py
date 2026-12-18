@@ -464,6 +464,45 @@ def main():
             expect(horiz(ad.find('p12')) == 'CENTER' and not lint_hwpx(ap), '본문 문단을 가운데로 맞추고 구조 검수를 통과한다')
             expect(hdr.count('<hh:paraPr ') == int(re.search(r'<hh:paraProperties itemCnt="(\d+)"', hdr).group(1)), '문단 모양을 더하면 개수도 맞춘다')
 
+        print('13-1. 글자 크기·자간·장평·줄 간격')
+        dump(os.path.join(tmp, 'sh.json'), {'ops': [{'op': 'shape', 'at': 'p12', 'size': 11, 'spacing': -5, 'ratio': 95, 'line': 150},
+                                                   {'op': 'shape', 'at': 'p16.t0', 'head': 1, 'size': '-1'},
+                                                   {'op': 'shape', 'at': ['p13', 'p14'], 'line': '-10'}]})
+        sp = os.path.join(tmp, 'sh.hwpx')
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh.json'), '--source', SAMPLE, '-o', sp)
+        if os.path.exists(sp):
+            def shape_of(doc, at):
+                hdr = doc.files['Contents/header.xml'].decode('utf-8')
+                p = doc.find(at)
+                c = re.search(r'<hh:charPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:charPr>' % re.search(r'charPrIDRef="(\d+)"', p.own()).group(1), hdr, re.S).group(0)
+                l = re.search(r'<hh:paraPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:paraPr>' % H.attr(p.open, 'paraPrIDRef'), hdr, re.S).group(0)
+                return (int(re.search(r'height="(\d+)"', c).group(1)), set(re.findall(r'"(-?\d+)"', re.search(r'<hh:spacing\b[^>]*/>', c).group(0))),
+                        set(re.findall(r'"(\d+)"', re.search(r'<hh:ratio\b[^>]*/>', c).group(0))), set(re.findall(r'<hh:lineSpacing type="(\w+)" value="(\d+)"', l)), c)
+            s0, s1 = H.Document(SAMPLE), H.Document(sp)
+            got = shape_of(s1, 'p12')
+            expect(got[:4] == (1100, {'-5'}, {'95'}, {('PERCENT', '150')}), '문단의 글자 크기·자간·장평·줄 간격을 적은 값으로 바꾼다 (자간·장평은 모든 언어에)')
+            strip = lambda c: re.sub(r'\bid="\d+"|\bheight="\d+"|<hh:(spacing|ratio)\b[^>]*/>', '', c)
+            expect(strip(got[4]) == strip(shape_of(s0, 'p12')[4]), '글꼴·굵게·색 같은 다른 글자 모양은 그대로 둔다')
+            expect(shape_of(s1, 'p16.t0.r1.c0.p0')[0] == shape_of(s0, 'p16.t0.r1.c0.p0')[0] - 100
+                   and shape_of(s1, 'p16.t0.r0.c0.p0')[0] == shape_of(s0, 'p16.t0.r0.c0.p0')[0], '표의 글자를 머리 행만 빼고 한 단계 줄인다')
+            before = int(list(shape_of(s0, 'p13')[3])[0][1])
+            expect(shape_of(s1, 'p13')[3] == {('PERCENT', str(before - 10))}, '줄 간격을 지금 값에서 줄인다')
+            hdr = s1.files['Contents/header.xml'].decode('utf-8')
+            expect(hdr.count('<hh:charPr ') == int(re.search(r'<hh:charProperties itemCnt="(\d+)"', hdr).group(1)) and not lint_hwpx(sp),
+                   '글자 모양을 더하면 개수도 맞추고 구조 검수를 통과한다')
+        dump(os.path.join(tmp, 'sh2.json'), {'ops': [{'op': 'shape', 'at': 'p12', 'spacing': -80}]})
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh2.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'sh2.hwpx'), ok=(1,))
+        expect('-50~50' in out, '범위를 벗어난 자간은 이유를 대고 바꾸지 않는다')
+        for bad, word in (({'spacing': -20}, '자간'), ({'ratio': 70}, '장평'), ({'size': 6}, '80%'), ({'line': 100}, '줄 간격')):
+            dump(os.path.join(tmp, 'sh3.json'), {'ops': [dict({'op': 'shape', 'at': 'p12'}, **bad)]})
+            out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh3.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'sh3.hwpx'), ok=(1,))
+            expect(word in out and '너무 깁니다' in out and not os.path.exists(os.path.join(tmp, 'sh3.hwpx')), '지나치게 줄이는 값은 막고 글이 너무 길다고 알린다 (%s)' % word)
+        dump(os.path.join(tmp, 'sh4.json'), {'ops': [{'op': 'shape', 'at': 'p12', 'spacing': -20, 'force': True},
+                                                    {'op': 'shape', 'at': 'p16.t0', 'line': '+10', 'spacing': -10}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'sh4.json'), '--source', SAMPLE, '-o', os.path.join(tmp, 'sh4.hwpx'))
+        expect(os.path.exists(os.path.join(tmp, 'sh4.hwpx')) and shape_of(H.Document(os.path.join(tmp, 'sh4.hwpx')), 'p12')[1] == {'-20'},
+               '사용자가 그래도 줄이라고 하면(force) 줄이고, 한계 안의 값과 늘리는 값은 그냥 된다')
+
         print('14. 다른 문서 가져오기')
         dump(os.path.join(tmp, 'm.json'), {'ops': [{'op': 'import', 'source': 't.hwpx', 'from': 'p16', 'to': 'p19', 'after': 'p18',
                                                    'page_break': True, 'ops': [{'op': 'set', 'at': 'p16.x0.p0', 'text': '가져온 제목'}]}]})

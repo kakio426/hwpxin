@@ -40,7 +40,7 @@ class Editor:
         self.kept_seal, self.restyled = [], []
         self.cloned, self.renumbered = [], []
         self.made_tables = []
-        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
+        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
 
     def val(self, v):
         return self.facts.resolve(v)
@@ -396,12 +396,16 @@ class Editor:
         h = T.ALIGN[str(h).lower()] if h is not None else None
         v = T.VALIGN[str(v).lower()] if v is not None else None
         node = self.target(op)
-        head = int(op.get('head', 0) or 0)
         if isinstance(node, H.Para):
             if v:
                 raise H.EditError('%s: 세로 정렬(valign)은 표의 칸에만 씁니다.' % where)
             T.align_paras(self.doc, [node], h)
             return
+        T.align_cells(self.doc, self.cells_of(node, op, where, 'align'), h, v)
+
+    def cells_of(self, node, op, where, kind):
+        """칸·행·열·표 주소가 가리키는 칸들. 열과 표는 head 로 위에서 몇 행을 뺀다."""
+        head = int(op.get('head', 0) or 0)
         if isinstance(node, H.Cell):
             cells = [node]
         elif isinstance(node, H.Row):
@@ -417,10 +421,26 @@ class Editor:
                     c for c in L.cells if L.span(c)[1] == j and L.span(c)[3] == j]
                 cells = [c for c in pick if id(c) in L.pos and L.pos[id(c)][0] >= head]
         else:
-            raise H.EditError('%s: align 은 문단, 칸, 행, 열(k), 표(t) 에 씁니다.' % where)
+            raise H.EditError('%s: %s 은 문단, 칸, 행, 열(k), 표(t) 에 씁니다.' % (where, kind))
         if not cells:
-            raise H.EditError('%s: 정렬할 칸이 없습니다.' % where)
-        T.align_cells(self.doc, cells, h, v)
+            raise H.EditError('%s: 바꿀 칸이 없습니다.' % where)
+        return cells
+
+    def op_shape(self, op, where):
+        """글자 모양: 문단·칸·행·열·표의 글자 크기(size)·자간(spacing)·장평(ratio)·줄 간격(line)."""
+        want = {k: T.shape_value(k, op[k]) for k in ('size', 'spacing', 'ratio', 'line') if op.get(k) is not None}
+        if not want:
+            raise H.EditError('%s: shape 에는 size(글자 크기 pt), spacing(자간 %%), ratio(장평 %%), line(줄 간격 %%) 가운데 하나는 있어야 합니다.' % where)
+        targets = op['at'] if isinstance(op.get('at'), list) else [None]
+        paras = []
+        for a in targets:
+            node = self.target(op) if a is None else self.doc.find(a)
+            if isinstance(node, H.Para):
+                paras.append(node)
+            else:
+                for c in self.cells_of(node, op, where, 'shape'):
+                    paras.extend(H.flatten(c.paras))
+        T.shape_paras(self.doc, paras, force=bool(op.get('force')), **want)
 
     def op_import(self, op, where):
         """다른 한글 문서의 문단들을 가져와 붙인다. 가져오기 전에 그 문서에 ops 를 먼저 적용할 수 있다."""
@@ -946,7 +966,7 @@ class Editor:
             where = 'ops[%d]' % i
             kind = op.get('op')
             if kind not in self.count:
-                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
+                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
             allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
                        'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow'},
                        'merge': {'op', 'from', 'to'},
@@ -955,6 +975,7 @@ class Editor:
                        'pick': {'op', 'at', 'near', 'side', 'choose'},
                        'sort': {'op', 'from', 'to', 'by', 'desc', 'renumber'},
                        'align': {'op', 'at', 'near', 'side', 'align', 'valign', 'head'},
+                       'shape': {'op', 'at', 'near', 'side', 'head', 'size', 'spacing', 'ratio', 'line', 'force'},
                        'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off', 'whole'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
@@ -968,7 +989,7 @@ class Editor:
             extra = set(op) - allowed
             if extra:
                 raise H.EditError('%s: %s 에 쓸 수 없는 키 %s. 쓸 수 있는 키: %s' % (where, kind, sorted(extra), ', '.join(sorted(allowed - {'op'}))))
-            if kind in ('set', 'clone', 'replace', 'check', 'pick', 'split', 'align') and 'at' not in op and not (kind in ('set', 'replace', 'check', 'pick', 'align') and 'near' in op):
+            if kind in ('set', 'clone', 'replace', 'check', 'pick', 'split', 'align', 'shape') and 'at' not in op and not (kind in ('set', 'replace', 'check', 'pick', 'align', 'shape') and 'near' in op):
                 raise H.EditError('%s: at 이 없습니다 (set 은 near 로 이름표를 줘도 됩니다).' % where)
             try:
                 getattr(self, 'op_' + kind)(op, where)

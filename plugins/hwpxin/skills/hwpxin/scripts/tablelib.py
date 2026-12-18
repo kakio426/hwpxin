@@ -1218,6 +1218,110 @@ def align_cells(doc, cells, horizontal=None, vertical=None):
     return n
 
 
+# ---------------------------------------------------------------- 글자 크기·자간·장평·줄 간격
+
+SHAPE_RANGE = {'size': (1, 4096, '글자 크기(pt)'), 'spacing': (-50, 50, '자간(%)'),
+               'ratio': (50, 200, '장평(%)'), 'line': (0, 500, '줄 간격(%)')}
+
+
+def shape_value(key, v):
+    """명령에 적힌 값을 (상대인지, 숫자) 로. 숫자는 그 값으로, "+1"·"-5" 같은 글자는 지금 값에 더한다."""
+    lo, hi, label = SHAPE_RANGE[key]
+    rel = isinstance(v, str) and v.strip()[:1] in '+-' and v.strip() != ''
+    try:
+        n = float(str(v).strip())
+    except ValueError:
+        raise H.EditError('%s 은 숫자여야 합니다 (받은 값: %r).' % (label, v))
+    if isinstance(v, bool) or (not rel and not lo <= n <= hi):
+        raise H.EditError('%s 은 %s~%s 사이입니다 (받은 값: %r).' % (label, lo, hi, v))
+    return rel, n
+
+
+# 이보다 더 줄이면 글이 눈에 띄게 찌그러지거나 읽기 어렵다. 사용자가 그래도 좋다고 했을 때만("force") 넘는다.
+SHAPE_FLOOR = {'spacing': lambda cur: -10, 'ratio': lambda cur: 90,
+               'size': lambda cur: max(8, cur * 0.8), 'line': lambda cur: max(100, cur - 30)}
+SHAPE_WHY = {'spacing': '자간을 -10% 보다 더 좁히면 글자가 붙어 보입니다',
+             'ratio': '장평을 90% 보다 더 줄이면 글자가 홀쭉해 보입니다',
+             'size': '글자를 지금 크기의 80% 아래나 8pt 아래로 줄이면 읽기 어렵습니다',
+             'line': '줄 간격을 지금보다 30 넘게 줄이거나 100% 아래로 줄이면 줄이 붙어 보입니다'}
+
+
+def _shaped(key, cur, want, force=False):
+    lo, hi, label = SHAPE_RANGE[key]
+    rel, n = want
+    new = max(lo, min(hi, cur + n if rel else n))
+    if not force and new < cur and new < SHAPE_FLOOR[key](cur) - 0.001:
+        raise H.EditError('%s (지금 %g → %g). 이 글은 모양을 줄여서 넣기에는 너무 깁니다. 글을 줄이거나 칸·줄 수를 늘리는 쪽을 사용자에게 권하고, '
+                          '사용자가 그래도 줄이라고 하면 "force": true 를 더합니다.' % (SHAPE_WHY[key], cur, new))
+    return new
+
+
+def char_with_shape(doc, cp_id, size=None, spacing=None, ratio=None, force=False):
+    """cp_id 글자 모양에서 크기·자간·장평만 바꾼 글자 모양 번호 (같은 것이 있으면 빌린다). 자간·장평은 일곱 언어 모두."""
+    header = doc.files['Contents/header.xml'].decode('utf-8')
+    m = re.search(r'<hh:charPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:charPr>' % re.escape(str(cp_id)), header, re.S)
+    if not m:
+        raise H.EditError('글자 모양 %s 을 찾지 못했습니다.' % cp_id)
+    x = m.group(0)
+    if size is not None:
+        def height(h):
+            return '%s%d%s' % (h.group(1), round(_shaped('size', int(h.group(2)) / 100.0, size, force) * 100), h.group(3))
+        x = re.sub(r'^(<hh:charPr\b[^>]*?\bheight=")(\d+)(")', height, x)
+    for key, tag, want in (('spacing', 'spacing', spacing), ('ratio', 'ratio', ratio)):
+        if want is None:
+            continue
+        def each(t):
+            return re.sub(r'(="\s*)(-?\d+)(")', lambda a: '%s%d%s' % (a.group(1), round(_shaped(key, int(a.group(2)), want, force)), a.group(3)), t.group(0))
+        x = re.sub(r'<hh:%s\b[^>]*/>' % tag, each, x, count=1)
+    if x == m.group(0):
+        return str(cp_id)
+    return _header_add(doc, 'charPr', 'charProperties', x)
+
+
+def para_with_line(doc, pp_id, line, force=False):
+    """pp_id 문단 모양에서 줄 간격만 '글자에 따라 line %' 로 바꾼 문단 모양 번호 (같은 것이 있으면 빌린다)."""
+    header = doc.files['Contents/header.xml'].decode('utf-8')
+    m = re.search(r'<hh:paraPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:paraPr>' % re.escape(str(pp_id)), header, re.S)
+    if not m:
+        raise H.EditError('문단 모양 %s 을 찾지 못했습니다.' % pp_id)
+    def fix(t):
+        tag = t.group(0)
+        percent = H.attr(tag, 'type', 'PERCENT') == 'PERCENT'
+        if line[0] and not percent:
+            raise H.EditError('이 문단의 줄 간격은 %% 가 아니라 고정 값이어서 더하거나 뺄 수 없습니다. 줄 간격을 숫자로 적어 주세요 (예: 160).')
+        new = _shaped('line', int(H.attr(tag, 'value', '160')) if percent else 160, line, force or not percent)
+        tag = re.sub(r'\btype="[^"]*"', 'type="PERCENT"', tag)
+        return re.sub(r'\bvalue="[^"]*"', 'value="%d"' % round(new), tag)
+    x = re.sub(r'<hh:lineSpacing\b[^>]*/>', fix, m.group(0))
+    if x == m.group(0):
+        return str(pp_id)
+    return _header_add(doc, 'paraPr', 'paraProperties', x)
+
+
+def shape_paras(doc, paras, size=None, spacing=None, ratio=None, line=None, force=False):
+    """문단들(표·글상자 속은 빼고 그 문단 자신의 글자)의 글자 크기·자간·장평·줄 간격을 바꾼다. 바뀐 문단 수."""
+    chars, lines, n = {}, {}, 0
+    def swap(m):
+        old = m.group(1)
+        if old not in chars:
+            chars[old] = char_with_shape(doc, old, size, spacing, ratio, force)
+        return m.group(0).replace('charPrIDRef="%s"' % old, 'charPrIDRef="%s"' % chars[old])
+    for p in paras:
+        before, opened = list(p.parts), p.open
+        if size is not None or spacing is not None or ratio is not None:
+            p.parts = [re.sub(r'<hp:run\b[^>]*\bcharPrIDRef="(\d+)"', swap, x) if isinstance(x, str) else x for x in p.parts]
+        pp = H.attr(p.open, 'paraPrIDRef')
+        if line is not None and pp is not None:
+            if pp not in lines:
+                lines[pp] = para_with_line(doc, pp, line, force)
+            if lines[pp] != pp:
+                p.open = H.set_attr(p.open, 'hp:p', 'paraPrIDRef', lines[pp])
+        if p.parts != before or p.open != opened:
+            p._changed()                         # 줄 배치 기록을 지워 한글이 다시 계산하게 한다
+            n += 1
+    return n
+
+
 # ---------------------------------------------------------------- 오른쪽 점선 탭
 
 TAB_PR = ('<hh:tabPr id="%(id)s" autoTabLeft="0" autoTabRight="0"><hp:switch>'
