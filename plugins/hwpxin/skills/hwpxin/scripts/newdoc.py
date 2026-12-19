@@ -1636,27 +1636,39 @@ def write(s, mk, out_path):
 
 
 def one_sheet(s, look, mk, path, tight):
-    """가정통신문은 절취선과 회신서까지 한 장에 담는다. 여백을 먼저 줄이고, 모자라면 간격과 글자를 줄인다.
-    그래도 한 장이 안 되면 줄이지 않은 문서를 그대로 두고 알린다."""
+    """가정통신문은 절취선과 회신서까지 한 장이 보통이다. 여백을 먼저 줄이고, 모자라면 간격과 글자를 줄인다.
+    내용이 많아 한 장이 안 되면 두 장, 그것도 안 되면 세 장처럼, 들어가는 가장 적은 장수로 둔다."""
     import hwpxlib
     import layout
-    count = lambda: sum(r['pages'] for r in layout.estimate(hwpxlib.Document(path)))
-    if count() <= 1:
+    est = lambda: layout.estimate(hwpxlib.Document(path))[0]
+    natural = est()['pages']
+    if natural <= 1:
         return {}
     with open(path, 'rb') as f:
         plain = f.read()
-    did = []
-    if tight:
-        write(s, compose(dict(s, margins=tight), look), path)
-        did.append('위아래 여백을 10mm 로 줄임')
-        if count() <= 1:
-            return {'sheet': did}
-    out = fit_pages(path, 1)
-    if out['pages'] <= 1:
-        return {'sheet': did + out['fit']['한 일'], 'close': out['fit'].get('아슬아슬함')}
-    with open(path, 'wb') as f:
-        f.write(plain)
-    return {'sheet': []}
+    did, close, goal = [], None, natural
+    for goal in range(1, natural):
+        did, close = [], None
+        if tight:
+            write(s, compose(dict(s, margins=tight), look), path)
+            did.append('위아래 여백을 10mm 로 줄임')
+        if est()['pages'] > goal:
+            out = fit_pages(path, goal)
+            did += out['fit']['한 일']
+            close = out['fit'].get('아슬아슬함')
+        if est()['pages'] <= goal:
+            break
+        with open(path, 'wb') as f:                               # 억지로 줄인 것은 버린다
+            f.write(plain)
+        did, close, goal = [], None, natural
+    last = s['blocks'][-1]
+    now = est()
+    if now['pages'] > 1 and last[0] == 'reply' and not last[1]['page'] and 'p%d' % (len(mk.out) - 1) in now['starts']:
+        s = dict(s, blocks=s['blocks'][:-1] + [(last[0], dict(last[1], page=True)) + tuple(last[2:])])
+        mk = compose(s, look)                                     # 회신서가 새 쪽 맨 위에 오면 절취선이 필요 없다
+        write(s, mk, path)
+        return one_sheet(s, look, mk, path, tight)
+    return {'sheet': did, 'close': close}
 
 
 def fit_pages(path, pages):
@@ -1723,11 +1735,9 @@ def main():
     if info['lost']:
         print('제목 "%s" 은 문서에 찍히지 않았습니다 (자유 문서는 본문에 적은 것만 찍습니다). 보여야 하면 본문 맨 위에 {"p": …} 로 적으세요.' % info['lost'])
     if info.get('sheet'):
-        print('한 장에 담으려고 한 일:', '; '.join(info['sheet']))
+        print('장수를 줄이려고 한 일:', '; '.join(info['sheet']))
         if info.get('close'):
             print(info['close'])
-    elif 'sheet' in info:
-        print('확인: 가정통신문은 보통 회신서까지 한 장인데, 글자를 한계까지 줄여도 넘쳐서 줄이지 않고 그대로 두었습니다. 내용을 줄일지 사용자에게 물어보세요.')
     if info.get('fit'):
         print('쪽 수에 맞추려고 한 일:', '; '.join(info['fit']['한 일']))
         for k in ('아슬아슬함', '못 맞춤'):

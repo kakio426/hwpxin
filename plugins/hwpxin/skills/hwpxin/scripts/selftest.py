@@ -791,10 +791,10 @@ def main():
         letter = ''.join(texts(os.path.join(tmp, '통신문2.hwpx')))
         expect('절 취 선' not in letter and pages(os.path.join(tmp, '통신문2.hwpx')) == 2 and '가정통신문' in letter and '가람초등학교장' in letter,
                '통신명을 모르면 "가정통신문" 으로 두고, 회신서를 새 쪽에 두라면 절취선을 긋지 않는다')
-        gt['body'] = [{'p': '가나다라마바사 아자차카타파하 ' * 20}] * 25 + [{'reply': True}]
+        gt['body'] = [{'p': '가나다라마바사 아자차카타파하 ' * 20}] * 12 + [{'reply': True}]
         dump(os.path.join(tmp, '통신문3.json'), gt)
-        out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '통신문3.json'), '-o', os.path.join(tmp, '통신문3.hwpx'))
-        expect('그대로 두었습니다' in out and '한 장에 담으려고' not in out, '한 장에 안 되는 가정통신문은 줄이지 않고 알린다')
+        run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '통신문3.json'), '-o', os.path.join(tmp, '통신문3.hwpx'))
+        expect(pages(os.path.join(tmp, '통신문3.hwpx')) == 2, '내용이 많은 가정통신문은 두 장으로 만든다')
         form = texts(made['신청서'])
         expect(any('(서명)' in t for t in form) and form[-1].endswith('귀하'), '신청서 끝에 확인 글·날짜·서명·받는 사람을 둔다')
         notice = [t for t in texts(made['공문']) if t.strip()]
