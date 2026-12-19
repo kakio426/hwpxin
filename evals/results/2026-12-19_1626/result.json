@@ -1,0 +1,805 @@
+{
+ "stamp": "2026-12-19_1626",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "K01_원의넓이수행평가__1",
+   "usage": {
+    "input": 44,
+    "cache_write": 54817,
+    "cache_read": 705749,
+    "output": 24353,
+    "calls": 20,
+    "steps": 18,
+    "hit_step_limit": false
+   },
+   "cost": 0.026090514999999998,
+   "seconds": 135,
+   "checks": [
+    {
+     "say": "수식 2개 이상",
+     "ok": true,
+     "why": "23개"
+    },
+    {
+     "say": "문항과 채점기준",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 코드나 표시 글자가 그대로 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표",
+     "ok": true,
+     "why": "6개"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "원의넓이_수행평가지.hwpx"
+   ]
+  },
+  {
+   "id": "K01_원의넓이수행평가__2",
+   "usage": {
+    "input": 48,
+    "cache_write": 55073,
+    "cache_read": 827866,
+    "output": 16190,
+    "calls": 22,
+    "steps": 20,
+    "hit_step_limit": false
+   },
+   "cost": 0.023262585,
+   "seconds": 82,
+   "checks": [
+    {
+     "say": "수식 2개 이상",
+     "ok": true,
+     "why": "11개"
+    },
+    {
+     "say": "문항과 채점기준",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 코드나 표시 글자가 그대로 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표",
+     "ok": true,
+     "why": "6개"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "원의넓이_수행평가지.hwpx"
+   ]
+  },
+  {
+   "id": "K01_원의넓이수행평가__3",
+   "usage": {
+    "input": 50,
+    "cache_write": 55951,
+    "cache_read": 800307,
+    "output": 19633,
+    "calls": 23,
+    "steps": 21,
+    "hit_step_limit": false
+   },
+   "cost": 0.024818444999999998,
+   "seconds": 119,
+   "checks": [
+    {
+     "say": "수식 2개 이상",
+     "ok": true,
+     "why": "5개"
+    },
+    {
+     "say": "문항과 채점기준",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "수식 코드나 표시 글자가 그대로 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표",
+     "ok": true,
+     "why": "6개"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/가람초_원의넓이_수행평가지.hwpx",
+    "out/가람초_원의넓이_정답표.hwpx",
+    "work/draft.hwpx",
+    "work/rubric.hwpx"
+   ]
+  },
+  {
+   "id": "K02_이름표__1",
+   "usage": {
+    "input": 52,
+    "cache_write": 50189,
+    "cache_read": 769685,
+    "output": 17705,
+    "calls": 24,
+    "steps": 22,
+    "hit_step_limit": false
+   },
+   "cost": 0.022828175,
+   "seconds": 111,
+   "checks": [
+    {
+     "say": "이름",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "두 쪽",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "이름 26pt 이상",
+     "ok": true,
+     "why": "가장 큰 글자 48pt"
+    },
+    {
+     "say": "점선 테두리",
+     "ok": true,
+     "why": "4개"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "1학년1반_이름표.hwpx"
+   ]
+  },
+  {
+   "id": "K02_이름표__2",
+   "usage": {
+    "input": 34,
+    "cache_write": 56462,
+    "cache_read": 507753,
+    "output": 17583,
+    "calls": 15,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.02093018,
+   "seconds": 98,
+   "checks": [
+    {
+     "say": "이름",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "두 쪽",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "이름 26pt 이상",
+     "ok": true,
+     "why": "가장 큰 글자 50pt"
+    },
+    {
+     "say": "점선 테두리",
+     "ok": true,
+     "why": "4개"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "1학년1반_책상이름표.hwpx"
+   ]
+  },
+  {
+   "id": "K02_이름표__3",
+   "usage": {
+    "input": 36,
+    "cache_write": 45837,
+    "cache_read": 438823,
+    "output": 18179,
+    "calls": 16,
+    "steps": 14,
+    "hit_step_limit": false
+   },
+   "cost": 0.019210955000000002,
+   "seconds": 170,
+   "checks": [
+    {
+     "say": "이름",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "두 쪽",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "이름 26pt 이상",
+     "ok": true,
+     "why": "가장 큰 글자 54pt"
+    },
+    {
+     "say": "점선 테두리",
+     "ok": true,
+     "why": "4개"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "1학년1반_책상이름표.hwpx"
+   ]
+  },
+  {
+   "id": "K03_업무분장표__1",
+   "usage": {
+    "input": 16,
+    "cache_write": 23108,
+    "cache_read": 75976,
+    "output": 3496,
+    "calls": 6,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.00539786,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "세로로 합친 칸 8개",
+     "ok": true,
+     "why": "8개"
+    },
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027학년도_가람초등학교_업무분장표.hwpx"
+   ]
+  },
+  {
+   "id": "K03_업무분장표__2",
+   "usage": {
+    "input": 18,
+    "cache_write": 20706,
+    "cache_read": 92139,
+    "output": 3333,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.005177940000000001,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "세로로 합친 칸 8개",
+     "ok": true,
+     "why": "8개"
+    },
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_2027_업무분장표.hwpx"
+   ]
+  },
+  {
+   "id": "K03_업무분장표__3",
+   "usage": {
+    "input": 26,
+    "cache_write": 28225,
+    "cache_read": 217766,
+    "output": 7448,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.009432385,
+   "seconds": 201,
+   "checks": [
+    {
+     "say": "세로로 합친 칸 8개",
+     "ok": true,
+     "why": "8개"
+    },
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_2027_업무분장표.hwpx"
+   ]
+  },
+  {
+   "id": "K04_그래프시험지__1",
+   "usage": {
+    "input": 32,
+    "cache_write": 35208,
+    "cache_read": 318798,
+    "output": 10444,
+    "calls": 14,
+    "steps": 12,
+    "hit_step_limit": false
+   },
+   "cost": 0.01281418,
+   "seconds": 61,
+   "checks": [
+    {
+     "say": "한글 차트 두 개",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "2단",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "차트 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/가람초_4학년_수학_꺾은선그래프_단원평가.hwpx",
+    "out/가람초_4학년_수학_꺾은선그래프_정답.hwpx"
+   ]
+  },
+  {
+   "id": "K04_그래프시험지__2",
+   "usage": {
+    "input": 34,
+    "cache_write": 33892,
+    "cache_read": 307567,
+    "output": 12909,
+    "calls": 15,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.01377007,
+   "seconds": 75,
+   "checks": [
+    {
+     "say": "한글 차트 두 개",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "2단",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "차트 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_4학년_꺾은선그래프_단원평가.hwpx",
+    "가람초_4학년_꺾은선그래프_단원평가_정답.hwpx"
+   ]
+  },
+  {
+   "id": "K04_그래프시험지__3",
+   "usage": {
+    "input": 40,
+    "cache_write": 39861,
+    "cache_read": 464783,
+    "output": 13000,
+    "calls": 18,
+    "steps": 16,
+    "hit_step_limit": false
+   },
+   "cost": 0.016134455,
+   "seconds": 99,
+   "checks": [
+    {
+     "say": "한글 차트 두 개",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "2단",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "차트 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_4학년_수학_꺾은선그래프_단원평가.hwpx",
+    "가람초_4학년_수학_꺾은선그래프_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "K05_전담시간표가로__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 27174,
+    "cache_read": 152831,
+    "output": 5516,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00768526,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "가로 용지",
+     "ok": true,
+     "why": "NARROWLY 59528×84188"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "가로로 합친 요일 칸 5개",
+     "ok": true,
+     "why": "5개"
+    },
+    {
+     "say": "과학 시간이 제자리",
+     "ok": true,
+     "why": "행: ['', '', '', '', '', '', '3-1', '3-2', '4-1', '4-2', '', '']"
+    },
+    {
+     "say": "교사",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/가람초_2027_1학기_전담시간표.hwpx"
+   ]
+  },
+  {
+   "id": "K05_전담시간표가로__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 27072,
+    "cache_read": 133956,
+    "output": 6841,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00814606,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "가로 용지",
+     "ok": true,
+     "why": "NARROWLY 59528×84188"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "가로로 합친 요일 칸 5개",
+     "ok": true,
+     "why": "5개"
+    },
+    {
+     "say": "과학 시간이 제자리",
+     "ok": true,
+     "why": "행: ['', '', '', '', '', '', '3-1', '3-2', '4-1', '4-2', '', '']"
+    },
+    {
+     "say": "교사",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": false,
+     "why": "남음: .json"
+    }
+   ],
+   "outputs": [
+    "out/가람초_전담시간표_2027_1학기.hwpx"
+   ]
+  },
+  {
+   "id": "K05_전담시간표가로__3",
+   "usage": {
+    "input": 36,
+    "cache_write": 35348,
+    "cache_read": 389205,
+    "output": 12690,
+    "calls": 16,
+    "steps": 14,
+    "hit_step_limit": false
+   },
+   "cost": 0.014659150000000001,
+   "seconds": 235,
+   "checks": [
+    {
+     "say": "가로 용지",
+     "ok": true,
+     "why": "NARROWLY 59528×84188"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "가로로 합친 요일 칸 5개",
+     "ok": true,
+     "why": "5개"
+    },
+    {
+     "say": "과학 시간이 제자리",
+     "ok": true,
+     "why": "행: ['', '', '', '', '', '', '3-1', '3-2', '4-1', '4-2', '', '']"
+    },
+    {
+     "say": "교사",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_3-6학년_전담시간표_2027-1학기.hwpx"
+   ]
+  },
+  {
+   "id": "K06_급식통신문__1",
+   "usage": {
+    "input": 26,
+    "cache_write": 33045,
+    "cache_read": 231793,
+    "output": 10203,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.011552655,
+   "seconds": 53,
+   "checks": [
+    {
+     "say": "한글 차트",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "차트 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "급식만족도_가정통신문.hwpx",
+    "급식만족도_가정통신문_최종.hwpx"
+   ]
+  },
+  {
+   "id": "K06_급식통신문__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 32464,
+    "cache_read": 228644,
+    "output": 11204,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.011949040000000001,
+   "seconds": 71,
+   "checks": [
+    {
+     "say": "한글 차트",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "차트 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "급식만족도_결과_가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "K06_급식통신문__3",
+   "usage": {
+    "input": 24,
+    "cache_write": 32270,
+    "cache_read": 206617,
+    "output": 7813,
+    "calls": 10,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.01000882,
+   "seconds": 46,
+   "checks": [
+    {
+     "say": "한글 차트",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "차트 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": false,
+     "why": "2쪽"
+    },
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "급식만족도_결과_가정통신문.hwpx"
+   ]
+  }
+ ]
+}

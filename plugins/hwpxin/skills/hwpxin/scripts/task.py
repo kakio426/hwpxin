@@ -56,7 +56,7 @@ class XlsxDoc:
             if p.addr == addr:
                 return p
         raise ValueError('%s: 값이 있는 칸이 아닙니다. read_hwpx.py 로 칸 주소를 확인하세요.' % addr)
-from edit_hwpx import apply_ops, all_paras, untouched, plain_text, STALE
+from edit_hwpx import apply_ops, finish_objects, all_paras, untouched, plain_text, STALE
 import tablelib as T
 from lint import lint_hwpx, RAW
 
@@ -745,6 +745,7 @@ def cmd_build(a):
                     fx = F.Facts(values, meta)
                     doc, ed = apply_ops(source, ops, fx, keep, base_dir=task.dir)
             doc.save(out)
+            finish_objects(ed, ops, out)
             tdoc, _ = apply_ops(source, ops, F.Facts(values, meta, mark=True), keep, base_dir=task.dir)
             for sec in tdoc.sections:               # 저장할 때와 같은 정리(구역 설정·머리말 옮기기)를 거치게 한다
                 if not sec.deleted:

@@ -14,6 +14,7 @@ XML 을 파서로 다시 직렬화하지 않는다. 원본 문자열을 문단·
 주소의 번호는 언제나 원본 기준이다. 복제하거나 지워도 다른 주소는 변하지 않는다.
 """
 import copy
+import os
 import random
 import re
 import zipfile
@@ -645,6 +646,15 @@ def mark_deletions(paras, skip=(), depth=0):
                 mark_deletions(part.paras, skip, 99 if gone else 0)
         if depth or 'hp:delete' in p.own():
             depth = p._final()[1]
+
+
+def tell_private_spec(spec, out):
+    """원고(JSON)는 작업용이라고 일러 준다. 교사가 받는 폴더에 남거나 답에 이름이 나오지 않게."""
+    if spec == '-':
+        return
+    near = os.path.dirname(os.path.abspath(spec)) == os.path.dirname(os.path.abspath(out))
+    print('원고(%s)는 작업용입니다.%s 사용자에게는 한글 파일만 알립니다.' % (
+        os.path.basename(spec), ' 결과와 같은 폴더에 있으니 전하기 전에 치우세요.' if near else ''))
 
 
 def walk_paras(node):

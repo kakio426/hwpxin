@@ -1,0 +1,16 @@
+{
+  "preset": "자유",
+  "title": "주간학습안내",
+  "쪽수": 1,
+  "여백": {
+    "위": 15,
+    "아래": 15,
+    "왼쪽": 15,
+    "오른쪽": 15
+  },
+  "body": [
+    {"p": "주간학습안내", "size": 26, "bold": true, "align": "center", "font": "돋움"},
+    {"table": {"rows": [["5월 10일 ~ 5월 14일 (11주)", "가람초등학교 5학년"]], "widths": [1, 1], "align": ["left", "right"], "border": "없음", "size": 11, "font": "돋움"}},
+    {"table": {"head": ["", "월 (10일)", "화 (11일)", "수 (12일)", "목 (13일)", "금 (14일)"], "fill": true, "font": "돋움", "size": 10, "widths": [1, 2, 2, 2, 2, 2], "align": ["center", "center", "center", "center", "center", "center"], "rows": [[{"text": "1교시", "rows": 3, "bold": true}, {"text": "국어", "bold": true}, {"text": "수학", "bold": true}, {"text": "창체", "bold": true}, {"text": "영어", "bold": true}, {"text": "국어", "bold": true}], ["토의 주제를 정할 수 있다 (1/2)", "약수를 구해 볼까요", "현장체험학습 (생태 공원)", "길 묻고 답하기 (1/2)", "토의를 할 수 있다 (1/2)"], [{"text": "120-123쪽", "size": 9}, {"text": "30-31쪽", "size": 9}, {"text": "-", "size": 9}, {"text": "44-45쪽", "size": 9}, {"text": "124-127쪽", "size": 9}], [{"text": "2교시", "rows": 3, "bold": true}, {"text": "수학", "bold": true}, {"text": "과학", "bold": true}, {"text": "창체", "bold": true}, {"text": "사회", "bold": true}, {"text": "수학", "bold": true}], ["배수를 구해 볼까요", "태양계 행성 알아보기", "현장체험학습 (생태 공원)", "인권의 뜻 알아보기", "공약수를 구해 볼까요"], [{"text": "32-33쪽", "size": 9}, {"text": "52-53쪽", "size": 9}, {"text": "-", "size": 9}, {"text": "60-63쪽", "size": 9}, {"text": "34-35쪽", "size": 9}], [{"text": "3교시", "rows": 3, "bold": true}, {"text": "사회", "bold": true}, {"text": "국어", "bold": true}, {"text": "창체", "bold": true}, {"text": "음악", "bold": true}, {"text": "국어", "bold": true}], ["생활 속 인권 찾기", "토의 주제를 정할 수 있다 (2/2)", "현장체험학습 (생태 공원)", "노랫말 살려 부르기", "토의를 할 수 있다 (2/2)"], [{"text": "64-67쪽", "size": 9}, {"text": "120-123쪽", "size": 9}, {"text": "-", "size": 9}, {"text": "28-29쪽", "size": 9}, {"text": "124-127쪽", "size": 9}], [{"text": "4교시", "rows": 3, "bold": true}, {"text": "체육", "bold": true}, {"text": "도덕", "bold": true}, {"text": "국어", "bold": true}, {"text": "과학", "bold": true}, {"text": "체육", "bold": true}], ["이어달리기", "정직한 생활", "글쓰기 계획 세우기", "행성의 크기 비교", "공 주고받기"], [{"text": "40-41쪽", "size": 9}, {"text": "22-25쪽", "size": 9}, {"text": "128-131쪽", "size": 9}, {"text": "54-55쪽", "size": 9}, {"text": "42-43쪽", "size": 9}], [{"text": "5교시", "rows": 3, "bold": true}, {"text": "미술", "bold": true}, {"text": "실과", "bold": true}, {"text": "", "bold": true}, {"text": "영어", "bold": true}, {"text": "창체", "bold": true}], ["생활용품 꾸미기 (1/2)", "바느질 도구 알기", "", "길 묻고 답하기 (2/2)", "동아리 활동"], [{"text": "36-37쪽", "size": 9}, {"text": "48-49쪽", "size": 9}, {"text": "", "size": 9}, {"text": "46-47쪽", "size": 9}, {"text": "-", "size": 9}], [{"text": "가정\n통신", "bold": true}, {"text": "★ 수요일 현장체험학습 준비물: 도시락, 물, 편한 신발\n★ 체험학습 동의서는 5월 11일(화)까지 보내 주세요.\n★ 학교 사정에 따라 시간표가 바뀔 수 있습니다.", "cols": 5, "align": "left"}]]}}
+  ]
+}

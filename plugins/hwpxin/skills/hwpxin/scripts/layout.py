@@ -174,28 +174,63 @@ def _deep_touched(p):
 _NOPP = {'left': 0, 'right': 0, 'indent': 0, 'prev': 0, 'next': 0, 'ltype': 'PERCENT', 'lval': 160}
 
 
+_PIECE = re.compile(r'<hp:t(?:\s[^>/]*)?>(.*?)</hp:t>|<hp:(equation|chart|pic)\b.*?</hp:\2>', re.S)
+
+
+def _object_size(xml):
+    """글자처럼 놓인 수식·차트·그림의 (너비, 높이). 글자처럼 놓이지 않았으면 None."""
+    m = re.search(r'<hp:sz\b([^>]*)>', xml)
+    return (_num(m.group(1), 'width'), _num(m.group(1), 'height')) if m and 'treatAsChar="1"' in xml else None
+
+
 def _count_lines(p, width, st, pp=None):
-    """글자 너비로 어림한 (줄 수, 가장 큰 글자 높이)."""
+    """글자 너비로 어림한 (줄 수, 가장 큰 글자 높이, 글자보다 큰 개체 때문에 더 높아진 만큼)."""
     pp = pp or st.para.get(H.attr(p.open, 'paraPrIDRef') or '', _NOPP)
     own = p.own()
     avail = max(width - pp['left'] - pp['right'], 2000)
     hmax, total, line_w, lines = 0, 0.0, 0.0, 1
     first_avail = avail - max(pp['indent'], 0)
     cur_avail = first_avail
+    tall = [0]
     for m in _RUN.finditer(own):
         cid = m.group(1) or m.group(3)
         h, ratio, spacing = st.char.get(cid, (1000, 100, 0))
-        text = ''.join(re.findall(r'<hp:t>([^<]*)</hp:t>', m.group(2) or ''))
-        if text.strip() or hmax == 0:
+        seq = []
+        for piece in _PIECE.finditer(m.group(2) or ''):
+            if piece.group(2):
+                size = _object_size(piece.group(0))
+                if size:
+                    seq.append(size)
+            else:
+                body = re.sub(r'<hp:tab\b[^>]*/>', '    ', piece.group(1))        # 탭은 빈칸 네 개로 친다
+                for k, part in enumerate(re.split(r'<hp:lineBreak\b[^>]*/>', body)):
+                    seq.extend((['\n'] if k else []) + list(H.unesc(re.sub(r'<[^>]+>', '', part))))
+        if any(not isinstance(c, str) or c.strip() for c in seq) or hmax == 0:
             hmax = max(hmax, h)
-        for c in H.unesc(text):
+        for c in seq:
+            if isinstance(c, tuple):
+                if line_w and line_w + c[0] > cur_avail:
+                    lines += 1
+                    line_w = 0.0
+                    tall.append(0)
+                    cur_avail = avail - max(-pp['indent'], 0)
+                line_w += c[0] + 112
+                tall[-1] = max(tall[-1], c[1])
+                continue
+            if c == '\n':                                  # 강제 줄바꿈
+                lines += 1
+                line_w = 0.0
+                tall.append(0)
+                cur_avail = avail - max(-pp['indent'], 0)
+                continue
             w = _char_w(c, h, ratio, spacing)
             if line_w + w > cur_avail and c != ' ':        # 줄 끝의 빈칸은 줄을 넘기지 않는다
                 lines += 1
                 line_w = 0.0
+                tall.append(0)
                 cur_avail = avail - max(-pp['indent'], 0)        # 내어쓰기면 둘째 줄부터 좁다
             line_w += w
-    return lines, hmax
+    return lines, hmax, sum(max(0, t - (hmax or 1000)) for t in tall)
 
 
 def _para_height(p, width, st, use_saved=True):
@@ -220,7 +255,7 @@ def _para_metrics(p, width, st, use_saved=True):
         elif tables > h:
             tail = 0
         return max(h, tables) + pp['prev'] + pp['next'], tail + pp['next']
-    lines, hmax = _count_lines(p, width, st, pp)
+    lines, hmax, extra = _count_lines(p, width, st, pp)
     hmax = hmax or 1000
     if pp['ltype'] == 'PERCENT':
         lh = hmax * pp['lval'] / 100.0
@@ -228,7 +263,7 @@ def _para_metrics(p, width, st, use_saved=True):
         lh = max(pp['lval'], hmax) if pp['ltype'] == 'AT_LEAST' else pp['lval']
     else:
         lh = hmax + pp['lval']
-    text_h = lh * lines if (p.text().strip() or not p.tables) else 0
+    text_h = lh * lines + extra if (p.text().strip() or extra or not p.tables) else 0
     tail = max(0, lh - hmax) if pp['ltype'] == 'PERCENT' else 0
     if tables > text_h:
         if inline:
@@ -345,7 +380,7 @@ def estimate(doc, wide_space=False):
         a = mg.group(1) if mg else ''
         width = pw - _num(a, 'left') - _num(a, 'right') - _num(a, 'gutter')
         body = ph - sum(_num(a, k) for k in ('header', 'footer', 'top', 'bottom'))
-        used, pages, starts, gaps, alone = 0, 1, [], [], []
+        used, pages, starts, gaps, alone, carry = 0, 1, [], [], [], []
         recent = []
         heights = {}
         full_width, full_body = width, body
@@ -369,7 +404,7 @@ def estimate(doc, wide_space=False):
         def newpage(p):
             # 다음 쪽으로 넘어간 것 바로 앞이 제목(짧은 글, 한 줄짜리 제목 표)이면 쪽 끝에 홀로 남는다
             heads = []
-            for q in reversed(recent):
+            for q in reversed(recent[-4:]):
                 short = len(q.text().strip()) <= 20 and (not q.tables or all(len(H.flatten(t.rows)) == 1 for t in q.tables))
                 if not short:
                     break
@@ -379,7 +414,7 @@ def estimate(doc, wide_space=False):
         plist = [q for q in H.flatten(s.paras) if isinstance(q, H.Para)]
         before = dict((id(n), q) for q, n in zip(plist, plist[1:]))
         for p in plist:
-            if recent and len(recent) > 3:
+            if len(recent) > 30:
                 recent.pop(0)
             cp = re.search(r'<hp:colPr\b([^>]*)>', p.own())
             if cp:                                       # 단 설정 (구역 처음이나 중간에서 바뀐다)
@@ -403,6 +438,11 @@ def estimate(doc, wide_space=False):
             h, tail = _para_metrics(p, width, st)
             h = _saved_lead(p, before.get(id(p)), st, body) or h
             heights[id(p)] = h
+            wide = [t for t in p.tables if 'treatAsChar="1"' not in t.prefix and _num((re.search(r'<hp:sz\b([^>]*)>', t.prefix) or [0, ''])[1], 'width') > width * 1.2]
+            if lay['cols'] > 1 and lay['col'] == 0 and used == 0 and wide:       # 모든 단에 걸친 머리 표는 오른쪽 단에서도 자리를 차지한다
+                lay['base'] += h
+                recent.append(p)
+                continue
             if used + h - tail <= body or used == 0:
                 used += h
                 while used - tail > body:                # 한 쪽(단)보다 큰 것
@@ -412,8 +452,9 @@ def estimate(doc, wide_space=False):
                     body = max(full_body - lay['base'], 1)
                 recent.append(p)
                 continue
-            # 글자처럼 놓인 표는 한 줄이라 쪽을 넘어 나뉘지 않는다 (통째로 다음 쪽으로 간다)
-            splittable = p.tables and all(H.attr(t.prefix, 'pageBreak') in ('CELL', 'TABLE') and 'treatAsChar="1"' not in t.prefix for t in p.tables)
+            splittable = p.tables and all(H.attr(t.prefix, 'pageBreak') in ('CELL', 'TABLE') for t in p.tables)
+            if splittable and h - tail <= body and all('treatAsChar="1"' in t.prefix for t in p.tables):
+                splittable = False                           # 글자처럼 놓인 표는 한글이 나누지 않고 통째로 넘긴다
             if splittable:
                 rows = [rh for t in p.tables for rh in _row_heights(t, st)]
                 for rh in rows:
@@ -425,6 +466,7 @@ def estimate(doc, wide_space=False):
                             mh = sum(heights[id(q)] for q in moved)
                             if moved and mh < used:
                                 recent = recent[:len(recent) - len(moved)]
+                                carry.append(moved[-1].addr)
                             else:
                                 mh = 0
                             newpage(p)
@@ -436,8 +478,12 @@ def estimate(doc, wide_space=False):
                     used += rh
                 continue
             turned = advance()
-            if not turned:                               # 같은 쪽의 다음 단으로
-                used = h
+            if not turned:                               # 같은 쪽의 다음 단으로 (묶인 앞 문단도 함께)
+                moved = carried()
+                mh = sum(heights[id(q)] for q in moved)
+                if moved and mh < used:
+                    carry.append(moved[-1].addr)
+                used = h + (mh if moved and mh < used else 0)
                 while used - tail > body:
                     used -= body
                     if advance():
@@ -449,6 +495,7 @@ def estimate(doc, wide_space=False):
             mh = sum(heights[id(q)] for q in moved)
             if moved and mh < used:
                 recent = recent[:len(recent) - len(moved)]
+                carry.append(moved[-1].addr)
             else:
                 moved, mh = [], 0
             gaps.append(((moved[-1] if moved else p).addr, round(1 - (used - mh) / float(body), 2)))
@@ -463,5 +510,5 @@ def estimate(doc, wide_space=False):
                 if advance():
                     pages += 1
         body = full_body
-        out.append({'section': s.index, 'pages': pages, 'starts': starts, 'gaps': gaps, 'alone': alone, 'last_fill': round(used / float(body), 2)})
+        out.append({'section': s.index, 'pages': pages, 'starts': starts, 'gaps': gaps, 'alone': alone, 'carry': carry, 'last_fill': round(used / float(body), 2)})
     return out

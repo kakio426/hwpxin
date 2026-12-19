@@ -40,7 +40,8 @@ class Editor:
         self.kept_seal, self.restyled = [], []
         self.cloned, self.renumbered = [], []
         self.made_tables = []
-        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'page': 0, 'fit': 0, 'import': 0, 'image': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
+        self.objects = []                # 저장한 뒤 넣을 차트·그림
+        self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'page': 0, 'fit': 0, 'import': 0, 'image': 0, 'chart': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
 
     def val(self, v):
         return self.facts.resolve(v)
@@ -633,6 +634,36 @@ class Editor:
             self.check_name(name, where)
             self.doc.names[name] = made[-1]
 
+    def op_chart(self, op, where):
+        """차트 넣기: after 문단 아래에 가운데로. {"op": "chart", "after": "p5", "type": "막대", "cat": […], "series": {…}}"""
+        import objects as O
+        try:
+            c = O.check_chart({k: v for k, v in op.items() if k not in ('op', 'after', 'before', 'as')}, where)
+        except O.ObjectError as e:
+            raise H.EditError(str(e))
+        self.put_object(op, where, 'chart', c)
+
+    def put_object(self, op, where, kind, ob):
+        """문단 하나를 새로 만들어 자리 표시를 넣는다. 저장한 뒤 finish_objects 가 개체로 바꾼다."""
+        before = 'before' in op
+        if not before and 'after' not in op:
+            raise H.EditError('%s: 넣을 자리 after(또는 before)에 문단 주소를 적습니다.' % where)
+        anchor = self.doc.find(op['before'] if before else op['after'])
+        if not isinstance(anchor, H.Para):
+            raise H.EditError('%s: after 는 문단 주소입니다.' % where)
+        name = op.get('as')
+        if name is not None:
+            self.check_name(name, where)
+        pp, cp = T._base_style(self.doc)
+        para = H.Para('<hp:p id="0" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="%s"><hp:t>\u27e6%s:%d\u27e7</hp:t></hp:run></hp:p>' % (pp, cp, kind, len(self.objects)))
+        self.objects.append(ob)
+        H.label(para, name or (anchor.addr + '+'))
+        (anchor.before if before else anchor.after).append(para)
+        if name:
+            self.doc.names[name] = para
+        T.shape_paras(self.doc, [para], force=True, **{k: T.shape_value(k, v) for k, v in (('line', 110), ('before', 4), ('after', 4))})
+        T.align_paras(self.doc, [para], 'CENTER')
+
     def op_image(self, op, where):
         """그림 바꾸기·넣기: at 문단의 그림을 file 로 바꾸거나, like 의 그림 문단을 after 에 복제해 바꾼다."""
         import docmerge
@@ -666,6 +697,14 @@ class Editor:
             if op.get('as'):
                 self.check_name(op['as'], where)
                 self.doc.names[op['as']] = para
+        elif 'at' not in op:                                 # 빌릴 그림 문단이 없으면 새로 만든다
+            import objects as O
+            try:
+                O.read_picture(path)
+            except O.ObjectError as e:
+                raise H.EditError('%s: %s' % (where, e))
+            self.put_object(op, where, 'image', {'file': path, 'width': op.get('width') or 80})
+            return
         else:
             para = self.doc.find(op['at'])
             if not isinstance(para, H.Para):
@@ -1104,6 +1143,9 @@ class Editor:
                 raise H.EditError('%s: 칸은 지울 수 없습니다. 비우려면 set 으로 text 를 "" 로 두세요.' % where)
             elif isinstance(n, H.Table):
                 n.deleted = True          # 문단 안의 표 하나만 지운다 (문단의 다른 표·글자는 남는다)
+                for p in (q for s in self.doc.sections for top in s.paras for q in H.walk_paras(top)):
+                    if any(t is n for t in p.tables):
+                        T.relayout(p)     # 지운 표의 높이가 줄 기록에 남으면 쪽 수를 잘못 센다
             else:
                 raise H.EditError('%s: 이것은 지울 수 없습니다.' % where)
 
@@ -1118,7 +1160,7 @@ class Editor:
             where = 'ops[%d]' % i
             kind = op.get('op')
             if kind not in self.count:
-                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, page, fit, import, image, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
+                raise H.EditError('%s: op 는 set, replace, check, pick, clone, fill, keep, delete, merge, split, table, sort, align, shape, page, fit, import, image, chart, columns, tabstop, mark 중 하나입니다 (받은 값: %r).' % (where, kind))
             allowed = {'set': {'op', 'at', 'near', 'side', 'text', 'runs', 'cells', 'keep_style'},
                        'clone': {'op', 'at', 'to', 'after', 'before', 'as', 'text', 'runs', 'cells', 'rows', 'grow', 'keep_number'},
                        'merge': {'op', 'from', 'to'},
@@ -1132,6 +1174,7 @@ class Editor:
                        'fit': {'op', 'pages', 'best'},
                        'mark': {'op', 'at', 'near', 'side', 'find', 'color', 'off', 'whole'},
                        'image': {'op', 'at', 'like', 'after', 'before', 'file', 'width', 'as', 'remove'},
+                       'chart': {'op', 'after', 'before', 'as', 'type', 'cat', 'series', 'title', 'unit', 'size', 'min', 'max', 'step', 'labels', 'colors'},
                        'columns': {'op', 'count', 'section', 'gap', 'line', 'span', 'fit', 'margin'},
                        'tabstop': {'op', 'at', 'pos', 'inset', 'leader'},
                        'import': {'op', 'source', 'from', 'to', 'after', 'before', 'ops', 'page_break', 'column_break', 'as'},
@@ -1234,6 +1277,36 @@ def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
     return doc, ed
 
 
+def finish_objects(ed, ops, path):
+    """저장한 파일에 차트·그림을 넣고, 명령의 글에 적은 $수식$ 을 한글 수식으로 바꾼다. (수식 수, 바꾸지 못한 수식 설명) 을 낸다."""
+    import objects as O
+    found, bad = set(), []
+
+    def look(v, key=None):
+        if isinstance(v, str) and key not in ('op', 'at', 'from', 'to', 'after', 'before', 'find', 'near', 'file', 'source', 'as', 'like'):
+            for m in re.finditer(O.MATH, ed.val(v) or ''):
+                t = m.group(0).strip('$')
+                try:
+                    O.math_box(t)
+                    found.add(t)
+                except O.ObjectError as e:
+                    bad.append(str(e))
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                look(x, k)
+        elif isinstance(v, list):
+            for x in v:
+                look(x, key)
+    look(ops or [])
+    if not found and not ed.objects:
+        return 0, bad
+    limit = T.column_width(ed.doc) - 600
+    for ob in ed.objects:
+        ob.setdefault('limit', limit)
+        ob.setdefault('tall', 60000)
+    return O.embed(os.path.abspath(path), ed.objects, only=found, marks=False), bad
+
+
 def untouched(doc):
     """손대지 않아 원본 글자가 그대로 남은 문단."""
     out = []
@@ -1292,7 +1365,8 @@ def main():
     ap.add_argument('--keep-meta', action='store_true', help='원본의 제목·작성자·날짜 정보를 지우지 않는다')
     ap.add_argument('--max-untouched', type=int, default=200)
     a = ap.parse_args()
-    spec = json.loads(H.read_text_arg(a.ops))
+    import objects
+    spec = objects.load_json(H.read_text_arg(a.ops))
     if isinstance(spec, list):          # 명령 목록만 적은 파일도 받는다
         spec = {'ops': spec}
     source = a.source or spec.get('source')
@@ -1325,6 +1399,7 @@ def main():
             facts = Facts(values, meta)
             doc, ed = apply_ops(source, list(ops or []) + [fix], facts, spec.get('keep_header', True), base_dir=base)
         doc.save(a.out, clean_meta=not a.keep_meta)
+        math, bad_math = finish_objects(ed, spec.get('ops'), a.out)
         left = untouched(doc)
     except (H.EditError, FactError) as e:
         raise SystemExit(str(e))
@@ -1341,6 +1416,10 @@ def main():
     if hand_masked(spec.get('ops')):
         print('\n!! 번호를 손으로 가린 명령이 있습니다. 개인정보 가리기는 redact.py 로 한다 (문서 안 미리보기 글자와 문서 정보까지 지운다). '
               '이 파일은 버리고 redact.py 로 다시 만든다. 사용자에게 답할 때 가린 원래 번호를 다시 적지 않는다.')
+    if math:
+        print('\n글에 적은 $…$ %d개를 한글 수식으로 넣었습니다.' % math)
+    for x in bad_math:
+        print('\n$ 표시를 글자 그대로 두었습니다: ' + x)
     if order_note:
         print('\n' + order_note)
     if ed.kept_seal:
