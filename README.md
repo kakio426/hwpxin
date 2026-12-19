@@ -72,6 +72,19 @@ hwpxin 이라는 한글(.hwpx) 문서 스킬을 설치해 줘. 저장소는 http
 나는 명령어를 모르니, 결과만 쉬운 말로 알려 주고 새 대화를 열어야 하면 그렇게 말해 줘.
 ```
 
+이미 설치해 쓰고 있다면 아래 글로 최신 버전으로 올릴 수 있습니다.
+
+```text
+전에 설치한 hwpxin 이라는 한글(.hwpx) 문서 스킬을 최신 버전으로 업데이트해 줘. 저장소는 https://github.com/kakio426/hwpxin 이야.
+너에게 맞는 방법 하나로 업데이트해 줘.
+- Claude Code 나 Claude 앱이면: claude plugin marketplace update hwpxin 을 실행한 뒤 claude plugin update hwpxin@hwpxin
+- Codex 면: codex plugin marketplace upgrade hwpxin 을 실행한 뒤 codex plugin add hwpxin@hwpxin
+- Antigravity 면: 저장소를 새로 내려받아 agy plugin install (내려받은 폴더)/plugins/hwpxin
+- 다른 방법으로 설치되어 있으면 그 방법에 맞게 새 파일로 바꿔 줘.
+끝나면 설치된 곳의 skills/hwpxin/SKILL.md 에 적힌 버전을 알려 줘.
+나는 명령어를 모르니, 결과와 버전 번호만 쉬운 말로 알려 주고 새 대화를 열거나 다시 켜야 하면 그렇게 말해 줘.
+```
+
 설치한 뒤에는 공문 파일을 주거나 폴더를 알려 주고 말로 부탁하면 됩니다.
 
 세 가지 설치 방법은 모두 실제로 설치해 보고, 설치된 사본으로 자체 시험을 돌려 통과했습니다 (2026-12-10). 저장소 주소로 설치하려면 저장소가 공개되어 있어야 합니다.
