@@ -1131,6 +1131,9 @@ class Editor:
                 raise H.EditError('%s: 칸은 지울 수 없습니다. 비우려면 set 으로 text 를 "" 로 두세요.' % where)
             elif isinstance(n, H.Table):
                 n.deleted = True          # 문단 안의 표 하나만 지운다 (문단의 다른 표·글자는 남는다)
+                for p in (q for s in self.doc.sections for top in s.paras for q in H.walk_paras(top)):
+                    if any(t is n for t in p.tables):
+                        T.relayout(p)     # 지운 표의 높이가 줄 기록에 남으면 쪽 수를 잘못 센다
             else:
                 raise H.EditError('%s: 이것은 지울 수 없습니다.' % where)
 

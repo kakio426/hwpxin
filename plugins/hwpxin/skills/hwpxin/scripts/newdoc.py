@@ -68,7 +68,7 @@ LETTER_MM = {'위': 15, '아래': 15}                               # 가정통�
 LETTER_TIGHT = {'위': 10, '아래': 10, '머리말': 0, '꼬리말': 0}     # 한 장에 안 들어갈 때 쓰는 여백 (실물에도 있다)
 CELL_PAD = (510, 510, 141, 141)                                   # 칸 안 여백: 왼쪽, 오른쪽, 위, 아래
 
-BLOCKS = ('h1', 'h2', 'p', 'items', 'table', 'chart', 'image', 'gap', 'note', 'pagebreak', 'sign', 'reply', 'attach', 'confirm', 'cards')
+BLOCKS = ('h1', 'h2', 'p', 'items', 'table', 'chart', 'image', 'gap', 'note', 'pagebreak', 'sign', 'reply', 'attach', 'consent', 'confirm', 'cards')
 BESIDE = {'items': ('restart',), 'p': ('size', 'bold', 'align', 'font', 'color'), 'image': ('width', 'caption')}   # 블록과 나란히 적는 이름
 REPLY_ROWS = [['학년 반 번호', '      학년      반      번'], ['학생 이름', ''], ['보호자 이름', ''], ['보호자 연락처', '']]
 REPLY_ROW_MM = 7                                                   # 회신서 칸 높이: 손으로 적을 수 있게
@@ -199,18 +199,18 @@ PRESETS = {
         line=160, body=14, title=('box', 20), meta='line', pagenum=False,
         levels=[L('□', '돋움', 15, True, 0, 12), L('○', '바탕', 14, False, 8, 4), L('-', '바탕', 13, False, 22, 2),
                 L('·', '바탕', 12, False, 34, 1)],
-        base={None: 1, 'h1': 1, 'h2': 2}, p=(8, 0), note=(22, 12), table=11, sign=16),
+        base={None: 1, 'h1': 1, 'h2': 2}, p=(8, 0), note=(22, 12), table=11, sign=16, open=True),
     '개조식': dict(
         line=150, body=12, title=('underline', 16), meta='line', pagenum=False,
         levels=[L('□', '돋움', 13, True, 0, 10), L('○', '바탕', 12, False, 7, 3), L('-', '바탕', 12, False, 19, 1),
                 L('·', '바탕', 11, False, 31, 1)],
-        base={None: 1, 'h1': 1, 'h2': 2}, p=(7, 0), note=(19, 11), table=10.5, sign=14),
+        base={None: 1, 'h1': 1, 'h2': 2}, p=(7, 0), note=(19, 11), table=10.5, sign=14, open=True),
     '계획서': dict(
         line=160, body=12, title=('band', 22), meta='line', pagenum=True,
         levels=[L('Ⅰ.', '돋움', 15, True, 0, 16), L('1.', '바탕', 13, False, 2, 6), L('가.', '바탕', 12, False, 14, 2),
                 L('1)', '바탕', 12, False, 28, 1), L('가)', '바탕', 12, False, 40, 1), L('(1)', '바탕', 12, False, 52, 1),
                 L('(가)', '바탕', 12, False, 64, 1), L('①', '바탕', 12, False, 76, 1), L('㉮', '바탕', 12, False, 88, 1)],
-        base={None: 1, 'h1': 1, 'h2': 2}, p=(2, 12), note=(14, 11), table=11, sign=16),
+        base={None: 1, 'h1': 1, 'h2': 2}, p=(2, 12), note=(14, 11), table=11, sign=16, open=True),
     '회의록': dict(
         line=160, body=12, title=('plain', 22), meta='table', pagenum=False,
         levels=[L('1.', '돋움', 13, True, 0, 12), L('가.', '바탕', 12, True, 8, 4), L('○', '바탕', 12, False, 8, 3),
@@ -243,7 +243,9 @@ PRESETS = {
         base={None: 1, 'h1': 1, 'h2': 2}, p=(0, 0), note=(0, 11), table=11, sign=18),
 }
 BORDERS = {'기본': {}, '점선': dict(outer=('DASH', '0.12'), inner=('DASH', '0.12')), '두줄': dict(outer=('DOUBLE_SLIM', '0.5')),
-           '없음': dict(outer=None, inner=None), '굵게': dict(outer=('SOLID', '0.7'))}
+           '없음': dict(outer=None, inner=None), '굵게': dict(outer=('SOLID', '0.7')),
+           '상자': dict(sides=True), '트임': dict(sides=False)}             # 왼쪽·오른쪽 바깥 선이 있는 표, 없는 표
+CHIP = '#1F3B7B'                                                   # 장 제목 번호 상자의 남색
 FRAMES = {'한줄': ('SOLID', '0.5'), '두줄': ('DOUBLE_SLIM', '1.0'), '굵게': ('SOLID', '1.5')}                # 쪽 둘레 테두리
 META_BARE = ('날짜', '작성일', '부서', '학교명', '기관', '소속')           # 이름표 없이 값만 적는 항목
 META_WIDE = ('참석자', '불참자', '안건', '회의명', '배부처')               # 회의록 표에서 한 줄을 다 쓰는 항목
@@ -386,7 +388,8 @@ class Maker:
         self.flexes = []                                          # [(문단 차례, 무게)]
         self.objects, self.toc, self.toc_pages = [], [], []
         self.book = Book(preset.get('roles'))
-        self.grid = dict(GRID, head=preset.get('head', GRID['head']))
+        self.grid = dict(GRID, head=preset.get('head', GRID['head']), sides=not preset.get('open'))
+        self.chips, self.hold, self.reply_at = False, False, None  # 장 제목을 번호 상자로, 다음 문단과 붙여 둘지, 회신서가 시작하는 문단
         self.m = {k: mm(v) for k, v in margins.items()}
         self.width = self.paper[0] - self.m['왼쪽'] - self.m['오른쪽']        # 글이 놓이는 폭
         self.body_h = self.paper[1] - sum(self.m[k] for k in ('위', '아래', '머리말', '꼬리말'))
@@ -546,7 +549,7 @@ class Maker:
         xml, plain, inline = self.tbl(rows, widths, style, inline, repeat, grow)
         # 문단에 매단 긴 표는 그 문단의 빈 줄이 표 아래에 남는다. 그 줄을 작게 둔다.
         cid = 0 if inline else self.book.char(size=5)
-        pid = self.book.para('CENTER', prev=prev, next=next, line=100)
+        pid = self.book.para('CENTER', prev=prev, next=next, line=100, keep=self.hold)
         self.add('<hp:run charPrIDRef="%d">%s<hp:t/></hp:run>' % (cid, xml), pid, plain)
 
     def fit_words(self, t, ratios, size, nhead):
@@ -661,7 +664,7 @@ class Maker:
         rows = [[cell(head, rspan=2, bare=True), cell([('결', lab, center, 10), ('재', lab, center, 10)], rspan=2, shade=shade)]
                 + [cell([(n, small, center, 10)], shade=shade, min_h=mm(6)) for n in names],
                 [cell([('', small, center, 10)], min_h=mm(14)) for _ in names]]
-        self.put_table(rows, self.split([left, 8] + [each] * len(names)), dict(self.grid, frameless=True), True, next=4)
+        self.put_table(rows, self.split([left, 8] + [each] * len(names)), dict(self.grid, frameless=True, sides=True), True, next=4)
         if meta:
             parts = [v if k in META_BARE else '%s: %s' % (k, v) for k, v in meta.items()]
             self.text(' / '.join(parts), b.char('바탕', min(self.P['body'], 12)), b.para('RIGHT', prev=2, next=6, line=130))
@@ -780,8 +783,19 @@ class Maker:
     def heading(self, text, which):
         i = 0 if which == 'h1' else 1
         mark, cid, pid = self.level(i, True)
-        self.toc.append((i, mark + text, len(self.out)))          # 목차에 실을 제목과 문단 차례
-        self.text(text, cid, pid, mark)
+        if i == 0 and self.chips:
+            num, b = roman(self.counts[0]), self.book
+            self.toc.append((i, num + '. ' + text, len(self.out)))
+            size, one = self.P['levels'][0]['size'], b.para('CENTER', line=120, word='BREAK_WORD')
+            row = [cell([(num, b.char('돋움', size, True, '#FFFFFF'), one, size)], shade=CHIP),
+                   cell([(text, b.char('돋움', size, True), b.para('LEFT', left=4, line=120, word='KEEP_WORD'), size)])]
+            rim = ('SOLID', '0.4', CHIP)
+            self.hold = True
+            self.put_table([row], self.split([11, 159]), dict(outer=rim, inner=None, sides=False), True, prev=14, next=4)
+            self.hold = False
+        else:
+            self.toc.append((i, mark + text, len(self.out)))      # 목차에 실을 제목과 문단 차례
+            self.text(text, cid, pid, mark)
         self.base = self.P['base'][which]
 
     def items(self, items, depth=0):
@@ -862,6 +876,7 @@ class Maker:
         line = '✂ ' + '- ' * n + '절 취 선' + ' -' * n
         center = lambda prev=0, nxt=0: b.para('CENTER', prev=prev, next=nxt, line=130, word='BREAK_WORD')
         right = b.para('RIGHT', prev=6, line=130, word='BREAK_WORD')
+        self.reply_at = len(self.out)
         self.brk = self.brk or r['page']                          # 새 쪽에 둔 회신서는 절취선이 필요 없다
         rows = [] if r['page'] else [[cell([(line, b.char('바탕', 10), center(), 10)], span=2, bare=True)]]
         rows += [[cell([(r['title'], b.char('돋움', 15, True), center(), 15)], span=2, bare=True, min_h=mm(13))]]
@@ -870,6 +885,12 @@ class Maker:
         for k, v in r['rows']:
             rows.append([cell([(k, lab, center(), size)], shade=self.grid['head'], min_h=mm(REPLY_ROW_MM)),
                          cell([(v, val, lp, size)], min_h=mm(REPLY_ROW_MM))])
+        if r['tables']:                                           # 시간표처럼 고르는 표: 앞뒤 묶음과 함께 움직인다
+            self.hold = True
+            self.put_table(rows, self.split([24, 76]), dict(self.grid, frameless=True), True, prev=0 if r['page'] else 14, next=2)
+            for t in r['tables']:
+                self.table(t)
+            self.hold, rows = False, []
         tail = []
         if r['text']:
             tail.append((r['text'], b.char('바탕', body), center(6), body))
@@ -877,7 +898,7 @@ class Maker:
         if r['to']:
             tail.append((r['to'], b.char('돋움', P['sign'] - 4, True), center(8), P['sign'] - 4))
         rows.append([cell(tail, span=2, bare=True, valign='TOP')])
-        self.put_table(rows, self.split([24, 76]), dict(self.grid, frameless=True), True, prev=0 if r['page'] else 14)
+        self.put_table(rows, self.split([24, 76]), dict(self.grid, frameless=True), True, prev=0 if r['page'] or r['tables'] else 14)
 
     def attach(self, a):
         """공문의 붙임: '붙임' 다음 두 칸 띄우고 첨부물 이름. 둘 이상이면 번호를 매기고, 다음 줄은 빈칸(타)으로
@@ -890,6 +911,16 @@ class Maker:
             lead = '붙임  ' if i == 0 else ' ' * max(1, 7 - len(str(i + 1)))
             pid = b.para('JUSTIFY', prev=8 if i == 0 else 1, line=self.P['line'])
             self.text(text, cid, pid, lead + num)
+
+    def consent(self, rows):
+        """개인정보 수집·이용 동의 칸: 제목 줄, 알릴 것 네 가지, 동의 여부."""
+        b, size = self.book, self.P['table']
+        lab, val = b.char('돋움', size, True), b.char('바탕', size)
+        mid, left = b.para('CENTER', line=130, word='BREAK_WORD'), b.para('LEFT', line=130, word='KEEP_WORD')
+        out = [[cell([('개인정보 수집·이용 동의', lab, mid, size)], span=2, shade=self.grid['head'])]]
+        out += [[cell([(k, lab, mid, size)], shade=self.grid['head']), cell([(x, val, left, size) for x in v.split('\n')])] for k, v in rows]
+        out.append([cell([('위와 같이 개인정보를 수집·이용하는 데 동의합니까?      □ 동의함      □ 동의하지 않음', val, mid, size)], span=2, min_h=mm(8))])
+        self.put_table(out, self.split([24, 76]), dict(self.grid, sides=True), True, prev=8, next=4)
 
     def confirm(self, c):
         """신청서·동의서의 끝: 확인 글, 날짜, 신청인 서명, 받는 사람. 테두리 없는 표 하나에 묶어 쪽 경계에서 갈라지지 않게 한다."""
@@ -1122,6 +1153,10 @@ def check_table(t, where, base=None):
     for i, r in enumerate(rows):
         if not merged and len(r) != ncols:
             raise SpecError('%s: %d번째 행의 칸이 %d개인데, 표는 %d칸입니다.' % (where, i + 1, len(r), ncols))
+    for v in (c for r in heads + rows for c in r):
+        said = v.get('text') if isinstance(v, dict) else v
+        if isinstance(said, str) and re.match(r'\s*=\s*([A-Za-z]+\(|[A-Za-z]+\d)', said):
+            raise SpecError('%s: 표에 계산식(%s)을 적으면 글자 그대로 찍힙니다. 셈한 값을 적으세요.' % (where, said.strip()))
     out = {'grid': lay_cells(heads, ncols, where + '의 head', base) + lay_cells(rows, ncols, where, base), 'nhead': len(heads), 'ncols': ncols}
     if t.get('widths') is not None:
         w = t['widths']
@@ -1185,6 +1220,17 @@ def check_attach(a, where):
     return [as_text(x, '%s의 %d번째 첨부물' % (where, i + 1)) for i, x in enumerate(a)]
 
 
+CONSENT = (('목적', '수집·이용 목적'), ('항목', '수집 항목'), ('기간', '보유·이용 기간'), ('거부', '동의를 거부할 권리'))
+
+
+def check_consent(c, where):
+    """개인정보 수집·이용 동의: 개인정보 보호법 제15조 제2항이 알리라고 한 네 가지. 모르는 것은 ○○ 로 남긴다."""
+    c = {} if c is True else c
+    if not isinstance(c, dict) or set(c) - {k for k, _ in CONSENT}:
+        raise SpecError('%s: consent 는 {"목적": "…", "항목": "…", "기간": "…", "거부": "…"} 꼴입니다.' % where)
+    return [(name, as_text(c[k], '%s의 %s' % (where, k)) if c.get(k) else '○○') for k, name in CONSENT]
+
+
 def check_confirm(c, where):
     if c is True:
         c = {}
@@ -1205,14 +1251,14 @@ def check_confirm(c, where):
     return out
 
 
-def check_reply(r, where):
+def check_reply(r, where, base=None):
     if r is True:
         r = {}
     if not isinstance(r, dict):
         raise SpecError('%s: reply 는 {"title": …, "rows": [[…]], "to": …} 꼴이거나 true 여야 합니다.' % where)
-    extra = set(r) - {'title', 'rows', 'text', 'date', 'from', 'to', 'page'}
+    extra = set(r) - {'title', 'rows', 'tables', 'text', 'date', 'from', 'to', 'page'}
     if extra:
-        raise SpecError('%s: 회신서에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 title, rows, text, date, from, to, page 입니다.' % (
+        raise SpecError('%s: 회신서에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 title, rows, tables, text, date, from, to, page 입니다.' % (
             where, ', '.join(sorted(extra))))
     rows = r.get('rows', REPLY_ROWS)
     if not isinstance(rows, list) or not rows or any(not isinstance(x, list) or len(x) != 2 for x in rows):
@@ -1224,6 +1270,10 @@ def check_reply(r, where):
     if not isinstance(r.get('page', False), bool):
         raise SpecError('%s: 회신서의 page 는 true 나 false 입니다 (true 면 새 쪽에 놓고 절취선을 긋지 않습니다).' % where)
     out['page'] = r.get('page', False)
+    tables = r.get('tables', [])
+    if not isinstance(tables, list):
+        raise SpecError('%s: 회신서의 tables 는 표들의 목록입니다.' % where)
+    out['tables'] = [check_table(t, '%s의 %d번째 표' % (where, i + 1), base) for i, t in enumerate(tables)]
     if not out['title'].strip() or not out['from'].strip():
         raise SpecError('%s: 회신서의 title 과 from 은 비울 수 없습니다.' % where)
     return out
@@ -1236,6 +1286,9 @@ def check_whole(spec, meta, preset):
     if paper not in ('세로', '가로'):
         raise SpecError('용지는 "세로" 나 "가로" 입니다 (A4).')
     out['wide'] = paper == '가로'
+    if spec.get('장제목') not in (None, '기본', '상자'):
+        raise SpecError('장제목은 "상자"(번호를 남색 상자에) 나 "기본" 입니다.')
+    out['chips'] = spec.get('장제목') == '상자'
     frame = spec.get('테두리')
     line, color = (frame.get('선', '두줄'), frame.get('색', '#000000')) if isinstance(frame, dict) else (frame, '#000000')
     if frame is not None and (line not in FRAMES or not re.match(r'#[0-9A-Fa-f]{6}$', str(color))):
@@ -1275,7 +1328,7 @@ def check(spec, preset=None, style=None, base=None):
     """원고를 검사해 쓰기 좋은 꼴로 돌려준다. 잘못된 곳이 있으면 SpecError."""
     if not isinstance(spec, dict):
         raise SpecError('원고는 {"preset": …, "title": …, "body": […]} 꼴이어야 합니다.')
-    known = ('preset', 'title', 'meta', 'body', '여백', '쪽번호', 'style', '용지', '테두리', '결재', '표지', '목차', '장새쪽', '쪽수')
+    known = ('preset', 'title', 'meta', 'body', '여백', '쪽번호', 'style', '용지', '테두리', '결재', '표지', '목차', '장새쪽', '장제목', '쪽수')
     extra = set(spec) - set(known)
     if extra:
         raise SpecError('원고에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 %s 입니다.' % (', '.join(sorted(extra)), ', '.join(known)))
@@ -1340,9 +1393,11 @@ def check(spec, preset=None, style=None, base=None):
         elif kind == 'gap':
             blocks.append((kind, v if v == 'auto' else number(v, 0, 250, where, 'gap(mm, 또는 "auto")')))
         elif kind == 'reply':
-            blocks.append((kind, check_reply(v, where)))
+            blocks.append((kind, check_reply(v, where, base)))
         elif kind == 'attach':
             blocks.append((kind, check_attach(v, where)))
+        elif kind == 'consent':
+            blocks.append((kind, check_consent(v, where)))
         elif kind == 'confirm':
             blocks.append((kind, check_confirm(v, where)))
         elif kind == 'cards':
@@ -1527,7 +1582,8 @@ def build(spec, out_path, preset=None, style=None, base=None):
     except O.ObjectError as e:
         raise SpecError(str(e))
     flat = re.sub(r'<[^>]+>|\s', '', ''.join(mk.out))
-    info = dict(over=over, wide=mk.wide, lost=s['title'] if s['preset'] == '자유' and not s.get('cover') and not any(isinstance(b, dict) and (b.get('size') or 0) >= 16 for b in spec.get('body') or []) and re.sub(r'\s', '', esc(s['title'])) not in flat else '', preset=s['preset'], paras=len(mk.out), tables=mk.ntables, objects=len(mk.objects))
+    asks = sorted(set(re.findall(r'연락처|휴대전화|휴대폰|전화번호|생년월일|주소|주민등록번호', flat))) if s['preset'] == '신청서' and '개인정보' not in flat else []
+    info = dict(private=', '.join(asks), over=over, wide=mk.wide, lost=s['title'] if s['preset'] == '자유' and not s.get('cover') and not any(isinstance(b, dict) and (b.get('size') or 0) >= 16 for b in spec.get('body') or []) and re.sub(r'\s', '', esc(s['title'])) not in flat else '', preset=s['preset'], paras=len(mk.out), tables=mk.ntables, objects=len(mk.objects))
     if s.get('pages'):
         info.update(fit_pages(out_path, s['pages']))
     elif look['meta'] == 'letter' and not any(k == 'pagebreak' or k == 'reply' and v['page'] for k, v in (blk[:2] for blk in s['blocks'])):
@@ -1540,12 +1596,14 @@ def compose(s, look, flex=None, toc_pages=()):
     """검사를 거친 원고 s 를 본문으로 놓는다. flex 는 남는 높이를 나눈 값, toc_pages 는 목차에 적을 쪽 번호."""
     front = s['cover'] is not None or s['toc']
     mk = Maker(look, s['margins'], s['pagenum'] and not front, s['wide'], s['frame'], flex)
+    mk.chips = s['chips']
     if s['cover'] is not None:
         mk.cover(s['title'], s['cover'])
     else:
         mk.title(s['title'], s['meta'], s['approval'])
     if s['toc']:
         shown = Maker(look, s['margins'], False)                  # 제목에 붙을 번호를 미리 매겨 본다
+        shown.chips = s['chips']
         for blk in s['blocks']:
             if blk[0] in ('h1', 'h2'):
                 shown.heading(blk[1], blk[0])
@@ -1663,7 +1721,7 @@ def one_sheet(s, look, mk, path, tight):
         did, close, goal = [], None, natural
     last = s['blocks'][-1]
     now = est()
-    if now['pages'] > 1 and last[0] == 'reply' and not last[1]['page'] and 'p%d' % (len(mk.out) - 1) in now['starts']:
+    if now['pages'] > 1 and last[0] == 'reply' and not last[1]['page'] and 'p%d' % mk.reply_at in now['starts']:
         s = dict(s, blocks=s['blocks'][:-1] + [(last[0], dict(last[1], page=True)) + tuple(last[2:])])
         mk = compose(s, look)                                     # 회신서가 새 쪽 맨 위에 오면 절취선이 필요 없다
         write(s, mk, path)
@@ -1728,10 +1786,14 @@ def main():
         print('쪽 수(어림): %d쪽, 마지막 쪽이 %d%% 참' % (est['pages'], round(est['last_fill'] * 100)))
     except Exception:                                             # 어림은 덤이라 실패해도 문서는 그대로 낸다
         pass
+    import hwpxlib
+    hwpxlib.tell_private_spec(a.spec, a.out)
     if info['wide']:
         print('용지: A4 가로 (파일 안에는 너비 59528, 높이 84188 로 적히는 것이 맞습니다)')
     for pg, mm_over, left in info['over']:
         print('%d번째 장이 한 쪽을 %dmm 넘쳐 빈 자리(gap)를 줄였습니다.%s' % (pg, round(mm_over / 283.465), ' 그래도 %dmm 넘칩니다. 글자 크기를 줄이세요.' % round(left / 283.465) if left > 283 else ''))
+    if info['private']:
+        print('확인: 이 신청서는 개인정보(%s)를 받는데 개인정보 수집·이용 동의 칸이 없습니다. 필요하면 {"consent": …} 를 confirm 앞에 넣고, 보유 기간은 사용자에게 물어보세요.' % info['private'])
     if info['lost']:
         print('제목 "%s" 은 문서에 찍히지 않았습니다 (자유 문서는 본문에 적은 것만 찍습니다). 보여야 하면 본문 맨 위에 {"p": …} 로 적으세요.' % info['lost'])
     if info.get('sheet'):

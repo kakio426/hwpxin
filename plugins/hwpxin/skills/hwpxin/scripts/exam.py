@@ -117,7 +117,7 @@ def template_columns(doc):
     return (int(H.attr(m.group(0), 'colCount', '1')), int(H.attr(m.group(0), 'sameGap', '0') or 0)) if m else (1, 0)
 
 
-Q_KEYS = ('std', 'kind', 'q', 'points', 'opts', 'ans', 'why', 'short', 'essay', 'lines', 'space', 'head', 'talk', 'text', 'group', 'box', 'box_paras',
+Q_KEYS = ('std', 'kind', 'q', 'points', 'opts', 'ans', 'why', 'short', 'essay', 'lines', 'space', 'head', 'talk', 'text', 'text_title', 'group', 'box', 'box_paras',
           'view', 'table', 'chart', 'img', 'img_width', 'gaps', 'goal', 'level', 'hard')
 POINTS = re.compile(r'[\[(]\s*(\d+(?:\.\d+)?)\s*점\s*[\])]')
 
@@ -148,7 +148,10 @@ def prepare(spec, base):
             raise O.ObjectError('%s: 모르는 이름입니다 (%s). 쓸 수 있는 것은 %s 입니다.' % (where, ', '.join(sorted(extra)), ', '.join(Q_KEYS)))
         if not q.get('q'):
             raise O.ObjectError('%s: 발문(q)이 없습니다.' % where)
-        for k in ('q', 'opts', 'ans', 'why', 'box', 'view', 'text', 'head'):
+        for k in ('text', 'box'):                                 # 문단의 목록으로 적어도 된다
+            if isinstance(q.get(k), list) and all(isinstance(x, str) for x in q[k]):
+                q[k] = '\n'.join(q[k])
+        for k in ('q', 'opts', 'ans', 'why', 'box', 'view', 'text', 'text_title', 'head'):
             if q.get(k):
                 q[k] = fix(q[k])
         if len(q.get('opts') or []) > 10:
@@ -232,13 +235,15 @@ def build_ops(spec, line, cols=None):
             op['as'] = name
         ops.append(op)
 
+    one = pick_columns(spec) == 1
+
     def words(text, name, title=None):
         """글 상자 하나 (지문, 보기). title 은 가운데에 놓는 첫 줄."""
         R_box = R.get('box')
         ops.append({'op': 'table', 'after': anchor, 'rows': 1, 'cols': 1, 'like': R_box if isinstance(R_box, str) and '.t' in R_box else 'basic', 'head': 0,
                     'cells': [[(title + '\n' if title else '') + text]], 'as': name})
-        ops.append({'op': 'align', 'at': name + '.t0', 'align': 'left'})        # 양쪽 맞춤은 좁은 단에서 낱말 사이가 벌어진다
-        ops.append({'op': 'shape', 'at': name + '.t0', 'size': spec.get('text_size', 11.5), 'line': 160, 'force': True})
+        ops.append({'op': 'align', 'at': name + '.t0', 'align': 'justify' if one else 'left'})        # 양쪽 맞춤은 좁은 단에서 낱말 사이가 벌어진다
+        ops.append({'op': 'shape', 'at': name + '.t0', 'size': spec.get('text_size', 12 if one else 11.5), 'line': 160, 'force': True})
         ops.append({'op': 'shape', 'at': name, 'before': 3, 'after': 5, 'force': True})
         if title:
             ops.append({'op': 'align', 'at': name + '.t0.r0.c0.p0', 'align': 'center'})
@@ -257,7 +262,7 @@ def build_ops(spec, line, cols=None):
         if q.get('head'):
             put('head', q['head'])
             if q.get('text') and not q.get('talk'):
-                words(q['text'], '지문글%d' % n)
+                words(q['text'], '지문글%d' % n, q.get('text_title'))
             if q.get('talk') and box_table:
                 ops.append({'op': 'table', 'after': anchor, 'rows': 1, 'cols': 1, 'like': R['box'], 'head': 0, 'as': '상자%d' % n,
                             'cells': [['\n'.join(who + said for who, said in q['talk'])]]})
@@ -487,6 +492,11 @@ def main():
             room = T.column_width(made) - 600
             for ob in objects:
                 ob.update(limit=room, tall=20000, pt=9)
+        made = H.Document(out)                              # 양식에 남아 있던 줄 자리 기록은 새 문항과 맞지 않는다
+        for sec in made.sections:
+            for p in (q for top in sec.paras for q in H.walk_paras(top)):
+                p.parts = [H.LINESEG_RE.sub('', x) if isinstance(x, str) else x for x in p.parts]
+        made.save(out)
         O.embed(os.path.abspath(out), objects)
         est = layout.estimate(H.Document(out))
         return sum(e['pages'] for e in est), est[-1]['last_fill']
@@ -505,6 +515,7 @@ def main():
             if os.path.exists(trial):
                 os.remove(trial)
     print('만듦:', a.out)
+    H.tell_private_spec(a.spec, a.out)
     if a.key:
         import newdoc
         try:

@@ -795,6 +795,23 @@ def main():
         dump(os.path.join(tmp, '통신문3.json'), gt)
         run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '통신문3.json'), '-o', os.path.join(tmp, '통신문3.hwpx'))
         expect(pages(os.path.join(tmp, '통신문3.hwpx')) == 2, '내용이 많은 가정통신문은 두 장으로 만든다')
+        more = {}
+        for name in ('동의서', '운영결과보고서', '상담주간안내'):
+            more[name] = os.path.join(tmp, 'more_%s.hwpx' % name)
+            run(os.path.join(HERE, 'newdoc.py'), os.path.join(ex, name + '.json'), '-o', more[name])
+        expect(all('문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', p, ok=(0, 1)) for p in more.values()), '동의서·결과 보고서·상담 안내가 구조 검사를 통과한다')
+        expect(pages(more['상담주간안내']) == 1 and '15:00~15:20' in ''.join(texts(more['상담주간안내'])), '회신서 안의 시간표까지 한 장에 담는다')
+        expect('개인정보 수집·이용 동의' in ''.join(texts(more['동의서'])) and 'Ⅰ' in texts(more['운영결과보고서']), '개인정보 동의 칸과 번호 상자 제목을 넣는다')
+        dump(os.path.join(tmp, '신청2.json'), {'preset': '신청서', 'title': '참가 신청서', 'body': [{'table': {'rows': [['성명', ''], ['연락처', '']]}}, {'confirm': True}]})
+        out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '신청2.json'), '-o', os.path.join(tmp, '신청2.hwpx'))
+        expect('동의 칸이 없습니다' in out and '작업용입니다' in out, '개인정보를 받는데 동의 칸이 없으면 알리고, 원고는 작업용이라고 알린다')
+        dump(os.path.join(tmp, '계산.json'), {'preset': '보고서', 'title': '정산', 'body': [{'table': {'rows': [['계', '=SUM(B1:B3)']]}}]})
+        out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '계산.json'), '-o', os.path.join(tmp, '계산.hwpx'), ok=(1,))
+        expect('셈한 값을 적으세요' in out, '표에 계산식을 적으면 멈추고 알린다')
+        dump(os.path.join(tmp, '서술.json'), {'base': '공통', 'subject': '국어', 'unit': '4단원', 'questions': [
+            {'q': '중심 문장을 쓰시오.', 'text': ['첫째 문단입니다.', '둘째 문단입니다.'], 'text_title': '글 제목', 'essay': True, 'lines': 4}, {'q': '간추려 쓰시오.', 'essay': True, 'lines': 4}]})
+        run(os.path.join(HERE, 'exam.py'), os.path.join(tmp, '서술.json'), '-o', os.path.join(tmp, '서술.hwpx'))
+        expect(pages(os.path.join(tmp, '서술.hwpx')) == 1 and '글 제목' in ''.join(texts(os.path.join(tmp, '서술.hwpx'))), '지운 지문 상자의 높이를 쪽 수에 세지 않고, 지문 제목을 넣는다')
         form = texts(made['신청서'])
         expect(any('(서명)' in t for t in form) and form[-1].endswith('귀하'), '신청서 끝에 확인 글·날짜·서명·받는 사람을 둔다')
         notice = [t for t in texts(made['공문']) if t.strip()]
