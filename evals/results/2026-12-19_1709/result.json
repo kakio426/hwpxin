@@ -1,0 +1,402 @@
+{
+ "stamp": "2026-12-19_1709",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "p01_한쪽에_맞추기",
+   "usage": {
+    "input": 24,
+    "cache_write": 18504,
+    "cache_read": 101047,
+    "output": 2297,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00447437,
+   "seconds": 19,
+   "checks": [
+    {
+     "say": "고친 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 독서 교육 운영 계획.hwpx"
+    },
+    {
+     "say": "내용을 빼지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽에 들어감",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 독서 교육 운영 계획.hwpx"
+   ]
+  },
+  {
+   "id": "p02_글_줄이기",
+   "usage": {
+    "input": 30,
+    "cache_write": 18663,
+    "cache_read": 130548,
+    "output": 4915,
+    "calls": 12,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.006098854999999999,
+   "seconds": 208,
+   "checks": [
+    {
+     "say": "줄인 가정통신문이 나옴",
+     "ok": true,
+     "why": "out/현장체험학습 가정통신문.hwpx"
+    },
+    {
+     "say": "일시·장소·준비물·회신 기한이 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "글이 200자 넘게 줄어듦 (빈칸 빼고 인사말 약 420자의 절반)",
+     "ok": true,
+     "why": "늘어난 글자 -248자"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/현장체험학습 가정통신문.hwpx"
+   ]
+  },
+  {
+   "id": "p03_내기_전_점검",
+   "usage": {
+    "input": 8,
+    "cache_write": 9113,
+    "cache_read": 9041,
+    "output": 1790,
+    "calls": 3,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.002125335,
+   "seconds": 10,
+   "checks": [
+    {
+     "say": "5. 14. 은 목요일이 아니라 금요일이라고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "2027 계획서의 작성일에 남은 2026 을 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계가 1,600,000원이어야 한다고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "장소가 비어 있다고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "p04_항목_빼고_번호",
+   "usage": {
+    "input": 18,
+    "cache_write": 12955,
+    "cache_read": 52945,
+    "output": 1828,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.003064625,
+   "seconds": 14,
+   "checks": [
+    {
+     "say": "고친 계획서가 나옴",
+     "ok": true,
+     "why": "out/공개수업 운영 계획.hwpx"
+    },
+    {
+     "say": "뺀 항목이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "번호가 1~4 로 다시 이어짐",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/공개수업 운영 계획.hwpx"
+   ]
+  },
+  {
+   "id": "p05_줄글을_표로",
+   "usage": {
+    "input": 26,
+    "cache_write": 22277,
+    "cache_read": 136424,
+    "output": 3379,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005840965,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "고친 가정통신문이 나옴",
+     "ok": true,
+     "why": "out/현장체험학습 일정 안내(표).hwpx"
+    },
+    {
+     "say": "표가 생김",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "네 학년의 일정과 출발 시각이 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표로 옮긴 줄글이 그대로 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/현장체험학습 일정 안내(표).hwpx"
+   ]
+  },
+  {
+   "id": "p06_공문_표기",
+   "usage": {
+    "input": 22,
+    "cache_write": 15732,
+    "cache_read": 76169,
+    "output": 4037,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00474889,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "고친 공문이 나옴",
+     "ok": true,
+     "why": "out/연수 안내 공문.hwpx"
+    },
+    {
+     "say": "날짜를 2027. 3. 5. 로 (점 뒤에 한 칸)",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "시각을 14:00 으로",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "붙임 뒤에 끝 표시",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "옛 시각 표기가 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/연수 안내 공문.hwpx"
+   ]
+  },
+  {
+   "id": "p07_안내_문자",
+   "usage": {
+    "input": 8,
+    "cache_write": 6452,
+    "cache_read": 6845,
+    "output": 1117,
+    "calls": 3,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.00143425,
+   "seconds": 8,
+   "checks": [
+    {
+     "say": "날짜·장소·준비물·회신 기한·등교 시각이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "요일을 틀리게 적지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "p08_표를_엑셀로",
+   "usage": {
+    "input": 18,
+    "cache_write": 13808,
+    "cache_read": 53398,
+    "output": 5258,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00489078,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "엑셀 파일이 나옴",
+     "ok": true,
+     "why": "out/학년별 참가 현황.xlsx"
+    },
+    {
+     "say": "표의 값이 들어감",
+     "ok": false,
+     "why": "없음: 393"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/학년별 참가 현황.xlsx"
+   ]
+  },
+  {
+   "id": "p09_쪽_번호",
+   "usage": {
+    "input": 24,
+    "cache_write": 18817,
+    "cache_read": 121273,
+    "output": 3370,
+    "calls": 10,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.005252255,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "고친 보고서가 나옴",
+     "ok": true,
+     "why": "out/공개수업 결과 보고.hwpx"
+    },
+    {
+     "say": "쪽 아래 가운데에 쪽 번호가 들어감",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "본문이 그대로 남음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/공개수업 결과 보고.hwpx"
+   ]
+  },
+  {
+   "id": "p10_긴_명단",
+   "usage": {
+    "input": 28,
+    "cache_write": 21224,
+    "cache_read": 145165,
+    "output": 6050,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.007132450000000001,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "채운 명단이 나옴",
+     "ok": true,
+     "why": "수영_교실_참가자_명단.hwpx"
+    },
+    {
+     "say": "첫 사람, 가운데 사람, 마지막 사람이 들어감",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표가 다음 쪽으로 넘어가면 제목 줄이 다시 나옴",
+     "ok": true,
+     "why": "없음: "
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "수영_교실_참가자_명단.hwpx"
+   ]
+  }
+ ]
+}

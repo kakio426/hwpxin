@@ -1,0 +1,43 @@
+{
+  "preset": "자유",
+  "title": "도서관 행사 상장",
+  "테두리": {
+    "선": "두줄",
+    "색": "#A8A078"
+  },
+  "여백": {
+    "왼쪽": 30,
+    "오른쪽": 30
+  },
+  "body": [
+    {"p": "제 2027-11 호", "size": 16, "align": "left", "font": "궁서"},
+    {"gap": 12},
+    {"p": "상      장", "size": 48, "bold": true, "align": "center", "font": "궁서"},
+    {"gap": 14},
+    {"p": "2학년 1반", "size": 20, "align": "right", "font": "궁서"},
+    {"p": "성명  윤하늘", "size": 20, "align": "right", "font": "궁서"},
+    {"gap": "auto"},
+    {"p": "  위 학생은 2027학년도 도서관 책 읽기 행사에 꾸준히 참여하여 다른 학생의 본보기가 되었기에", "size": 22, "font": "궁서"},
+    {"p": "상장을 수여합니다.", "size": 22, "font": "궁서"},
+    {"gap": "auto"},
+    {"p": "2027년 7월 16일", "size": 20, "align": "center", "font": "궁서"},
+    {"gap": 14},
+    {"p": "가람초등학교장  ○ ○ ○", "size": 28, "bold": true, "align": "center", "font": "궁서"},
+    {"gap": "auto"},
+    {"pagebreak": true},
+    {"p": "제 2027-12 호", "size": 16, "align": "left", "font": "궁서"},
+    {"gap": 12},
+    {"p": "상      장", "size": 48, "bold": true, "align": "center", "font": "궁서"},
+    {"gap": 14},
+    {"p": "6학년 2반", "size": 20, "align": "right", "font": "궁서"},
+    {"p": "성명  정다온", "size": 20, "align": "right", "font": "궁서"},
+    {"gap": "auto"},
+    {"p": "  위 학생은 2027학년도 도서관 책 읽기 행사에 꾸준히 참여하여 다른 학생의 본보기가 되었기에", "size": 22, "font": "궁서"},
+    {"p": "상장을 수여합니다.", "size": 22, "font": "궁서"},
+    {"gap": "auto"},
+    {"p": "2027년 7월 16일", "size": 20, "align": "center", "font": "궁서"},
+    {"gap": 14},
+    {"p": "가람초등학교장  ○ ○ ○", "size": 28, "bold": true, "align": "center", "font": "궁서"},
+    {"gap": "auto"}
+  ]
+}

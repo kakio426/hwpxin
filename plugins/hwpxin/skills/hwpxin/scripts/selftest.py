@@ -777,9 +777,24 @@ def main():
             run(os.path.join(HERE, 'newdoc.py'), os.path.join(ex, name + '.json'), '-o', made[name])
         outs = [run(os.path.join(HERE, 'lint.py'), '--hwpx', p, ok=(0, 1)) for p in made.values()]
         expect(all('문제 0건' in o for o in outs), '틀 일곱 종류로 만든 문서가 구조 검사를 통과한다')
-        expect(len(H.Document(made['가정통신문']).sections) == 1 and '가정통신문' in ''.join(texts(made['가정통신문'])), '만든 문서를 다시 읽는다')
+        expect(len(H.Document(made['가정통신문']).sections) == 1 and '가람통신' in ''.join(texts(made['가정통신문'])), '만든 문서를 다시 읽는다')
         letter = ''.join(texts(made['가정통신문']))
         expect(all(w in letter for w in ('절 취 선', '참가 회신서', '(서명)', '귀하')), '가정통신문 끝에 회신서를 붙인다')
+        import layout as LY0
+        pages = lambda p: sum(r['pages'] for r in LY0.estimate(H.Document(p)))
+        expect(pages(made['가정통신문']) == 1, '가정통신문은 회신서까지 한 장에 담는다')
+        gt = json.load(open(os.path.join(ex, '가정통신문.json'), encoding='utf-8'))
+        gt['meta'] = {'학교명': '가람초등학교', '담당': '교무실'}
+        gt['body'][-1]['reply']['page'] = True
+        dump(os.path.join(tmp, '통신문2.json'), gt)
+        run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '통신문2.json'), '-o', os.path.join(tmp, '통신문2.hwpx'))
+        letter = ''.join(texts(os.path.join(tmp, '통신문2.hwpx')))
+        expect('절 취 선' not in letter and pages(os.path.join(tmp, '통신문2.hwpx')) == 2 and '가정통신문' in letter and '가람초등학교장' in letter,
+               '통신명을 모르면 "가정통신문" 으로 두고, 회신서를 새 쪽에 두라면 절취선을 긋지 않는다')
+        gt['body'] = [{'p': '가나다라마바사 아자차카타파하 ' * 20}] * 25 + [{'reply': True}]
+        dump(os.path.join(tmp, '통신문3.json'), gt)
+        out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '통신문3.json'), '-o', os.path.join(tmp, '통신문3.hwpx'))
+        expect('그대로 두었습니다' in out and '한 장에 담으려고' not in out, '한 장에 안 되는 가정통신문은 줄이지 않고 알린다')
         form = texts(made['신청서'])
         expect(any('(서명)' in t for t in form) and form[-1].endswith('귀하'), '신청서 끝에 확인 글·날짜·서명·받는 사람을 둔다')
         notice = [t for t in texts(made['공문']) if t.strip()]
@@ -854,7 +869,8 @@ def main():
         expect(cols['서술'][0] == '1' and cols['서술'][1] == '1' and '문제 0건' in cols['서술'][2], '서술형만 있는 평가지는 1단')
         key = H.Document(os.path.join(tmp, 'exam_선택_key.hwpx')).sections[0].paras[0].own()
         expect('colCount="1"' in key, '정답표는 1단')
-        opts = [t.strip()[:1] for t in texts(os.path.join(tmp, 'exam_선택.hwpx')) if t.strip() and t.strip()[0] in '①②③④⑤⑥⑦⑧⑨⑩']
+        opts = [c for t in texts(os.path.join(tmp, 'exam_선택.hwpx')) for c in t if c in '①②③④⑤⑥⑦⑧⑨⑩']
+        expect(sum('①' in t and '⑤' in t for t in texts(os.path.join(tmp, 'exam_선택.hwpx'))) == 2, '짧은 보기는 한 줄에 모은다')
         expect(opts == list('①②③④⑤①②③④⑤'), '선택지 번호는 문항마다 ①부터 (앞 문항 번호에 이어 붙지 않음) %s' % ''.join(opts))
         print('21. 서식 복사')
         import restyle as RS
@@ -1204,6 +1220,65 @@ def main():
         fc, cc = prof.cells.get('first'), prof.cells.get('cell')
         expect(not (fc and cc) or any(key(cc) in mt.get('cell', {}) and key(fc) in mt.get('first', {}) for mt in prof._pertable),
                '표의 첫 열 모양은 본문 칸 모양과 함께 쓰인 표에서 고른다 (한 표 안에 글꼴이 섞이지 않게)')
+        # 수식·차트·그림·합친 칸·표지·목차
+        import objects as OB
+        import newdoc as ND
+        expect(OB.load_json(r'{"a": "$\frac{1}{2} \times 3$\n$5"}')['a'] == '$\\frac{1}{2} \\times 3$\n$5', 'JSON 에 \\ 를 하나만 적은 수식도 읽는다')
+        expect(OB.slash_to_math('1/2 + 1 2/3, 2027/4/5')[1] == 2, '빗금 분수를 위아래 분수로 바꾸고 날짜는 건드리지 않는다')
+        mspec, mout, mkey = os.path.join(tmp, 'math.json'), os.path.join(tmp, 'math.hwpx'), os.path.join(tmp, 'math_key.hwpx')
+        mq = [{'q': '1/2 + 1/3 은 얼마입니까?', 'points': 40, 'opts': ['5/6', '2/5'], 'ans': '①', 'why': '통분한다.', 'goal': '덧셈', 'level': '이해', 'hard': '하', 'view': ['ㄱ. 하나', 'ㄴ. 둘']},
+              {'q': '그래프를 보고 답하시오.', 'points': 60, 'essay': True, 'lines': 6, 'ans': '예시', 'goal': '자료', 'level': '적용', 'hard': '상', 'text': '지문 __밑줄__ 글',
+               'chart': {'type': '막대', 'cat': ['3월', '4월'], 'series': [3, 5]}, 'table': {'head': ['월', '수'], 'rows': [[{'text': '합침', 'cols': 2}]]}}]
+        dump(mspec, {'base': '공통', 'subject': '수학', 'unit': '분수', 'grade': '5', 'total': 100, 'questions': mq})
+        said = run(os.path.join(HERE, 'exam.py'), mspec, '-o', mout, '--key', mkey)
+        with zipfile.ZipFile(mout) as z:
+            mx, names = z.read('Contents/section0.xml').decode('utf-8'), z.namelist()
+        expect(mx.count('<hp:equation') == 4 and 'Chart/chart1.xml' in names and '[40점]' in mx and '배점 합계: 100점' in said and '$' not in mx and '\u27e6' not in mx,
+               '시험지에 분수 수식·차트·배점이 들어간다')
+        expect(H.Document(mout).find('p1') is not None and '문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', mout, ok=(0, 1)) and
+               '문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', mkey, ok=(0, 1)), '수식·차트를 넣은 시험지와 정답표의 구조에 문제가 없다')
+        with zipfile.ZipFile(mkey) as z:
+            kx = z.read('Contents/section0.xml').decode('utf-8')
+        expect('이원목적분류표' in kx and 'rowSpan="2"' in kx and '통분한다.' in kx, '정답표에 해설과 제목이 두 줄인 이원목적분류표가 들어간다')
+        dump(mspec, {'base': '공통', 'subject': '수학', 'unit': '분수', 'grade': '5', 'total': 90, 'questions': mq})
+        expect('90점이 되어야' in run(os.path.join(HERE, 'exam.py'), mspec, '-o', mout, ok=(0, 1)), '배점 합이 다르면 멈춘다')
+        dump(mspec, {'base': '공통', 'subject': '사회', 'unit': '지도', 'questions': [{'q': '방향은?', 'opts': ['동쪽', '서쪽', '남쪽', '북쪽', '북동쪽'], 'ans': '①'}, {'q': '방향은?', 'opts': ['동', '서', '남', '북', '북서'], 'ans': '①'}]})
+        run(os.path.join(HERE, 'exam.py'), mspec, '-o', mout)
+        expect(sum('①' in t and '⑤' in t for t in texts(mout)) == 1, '한 줄에 다 들어가지 않는 보기는 모으지 않는다')
+        dump(mspec, {'base': '공통', 'subject': '과학', 'unit': '전기', 'points': 50, 'total': 100, 'questions': [{'q': '가?', 'ans': '1', 'short': True}, {'q': '나?', 'ans': '2', 'short': True}]})
+        run(os.path.join(HERE, 'exam.py'), mspec, '-o', mout)
+        with zipfile.ZipFile(mout) as z:
+            expect(z.read('Contents/section0.xml').decode('utf-8').count('[50점]') == 2, '맨 위에 하나만 적은 배점이 모든 문항에 붙는다')
+        dump(mspec, {'preset': '자유', 'title': '안 찍힌 제목', 'body': [{'gap': 'auto'}] + [{'p': '글', 'size': 15}, {'gap': 60}] * 5 + [{'gap': 'auto'}]})
+        said = run(os.path.join(HERE, 'newdoc.py'), mspec, '-o', mout)
+        expect('쪽 수(어림): 1쪽' in said and '빈 자리(gap)를 줄였습니다' in said and '찍히지 않았습니다' in said, "'auto' 를 쓴 쪽이 넘치면 빈 자리를 줄이고, 찍히지 않은 제목을 알린다")
+        nd = {'preset': '계획서', 'title': '안전 계획', '표지': {'date': '2027. 3.'}, '목차': True, '장새쪽': True, 'body': [
+            {'h1': '목적'}, {'p': '**굵게** 글'}, {'h1': '일정'}, {'table': {'head': [['월', {'text': '행사', 'cols': 2}]], 'rows': [[{'text': '1학기', 'rows': 2}, '가', '나'], ['다', '라']]}}]}
+        ndo = os.path.join(tmp, 'nd.hwpx')
+        ND.build(nd, ndo)
+        with zipfile.ZipFile(ndo) as z:
+            nx = z.read('Contents/section0.xml').decode('utf-8')
+        expect(sum(e['pages'] for e in LY.estimate(H.Document(ndo))) == 4 and '목' in nx and 'rowSpan="2"' in nx and '**' not in nx and '문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', ndo, ok=(0, 1)),
+               '표지·목차·장마다 새 쪽·합친 칸이 든 새 문서 (4쪽)')
+        ND.build({'preset': '자유', 'title': '일정', '용지': '가로', 'body': [{'table': {'rows': [['가', '나']], 'fill': True}}]}, ndo)
+        with zipfile.ZipFile(ndo) as z:
+            expect('landscape="NARROWLY"' in z.read('Contents/section0.xml').decode('utf-8') and sum(e['pages'] for e in LY.estimate(H.Document(ndo))) == 1, '가로 용지 한 쪽을 채우는 표')
+        ND.build({'preset': '자유', 'title': '이름표', 'body': [{'cards': {'items': [['학교', '%d 이름이아주긴학생' % i] for i in range(13)], 'size': [12, 60]}}]}, ndo)
+        with zipfile.ZipFile(ndo) as z:
+            cx = z.read('Contents/section0.xml').decode('utf-8')
+        expect(cx.count('<hp:tc ') == 14 and cx.count('<hp:tbl ') == 2 and sum(e['pages'] for e in LY.estimate(H.Document(ndo))) == 2, '잘라 쓰는 카드 13장이 두 쪽에 들어간다')
+        ND.build({'preset': '자유', 'title': '표', '용지': '가로', 'body': [{'table': {'head': ['이름'] + ['%d교시' % (i % 6 + 1) for i in range(30)], 'rows': [['한지우'] + ['3-1'] * 30], 'widths': [1] * 31}}]}, ndo)
+        cells = H.Document(ndo).find('p0.t0.r1.c1')
+        expect(cells is not None and LY.estimate(H.Document(ndo))[0]['pages'] == 1 and any('교시' in t for t in texts(ndo)), '열이 31개인 시간표')
+        dump(mspec, {'base': '공통', 'subject': '수학', 'unit': '비율', 'points': 50, 'questions': [{'q': '구하시오.', 'space': 45, 'ans': '1'}] * 2})
+        said = run(os.path.join(HERE, 'exam.py'), mspec, '-o', mout)
+        expect('단 수: 1' in said and '문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', mout, ok=(0, 1)), '풀이를 쓸 빈 상자가 있는 서술형 시험지는 1단')
+        ospec, oout = os.path.join(tmp, 'ob.json'), os.path.join(tmp, 'ob.hwpx')
+        dump(ospec, {'source': SAMPLE, 'ops': [{'op': 'chart', 'after': 'p2', 'type': '원', 'cat': ['가', '나'], 'series': [1, 2]}, {'op': 'clone', 'at': 'p1', 'text': '값 $\\frac{3}{4}$ 은 $5 이다'}]})
+        run(os.path.join(HERE, 'edit_hwpx.py'), ospec, '-o', oout)
+        with zipfile.ZipFile(oout) as z:
+            ox = z.read('Contents/section0.xml').decode('utf-8')
+        expect('<hp:chart ' in ox and ox.count('<hp:equation') == 1 and '$5' in ox and '문제 0건' in run(os.path.join(HERE, 'lint.py'), '--hwpx', oout, ok=(0, 1)), '이미 있는 문서에 차트와 수식을 넣고 돈 표시는 그대로 둔다')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n실패 %d건' % len(fails))

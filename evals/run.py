@@ -302,6 +302,95 @@ def row_after(text, label):
     return None
 
 
+def sections(path):
+    with zipfile.ZipFile(path) as z:
+        return ''.join(z.read(n).decode('utf-8', 'replace') for n in sorted(z.namelist()) if re.match(r'Contents/(section\d+|header)\.xml$', n))
+
+
+def k_count(q, c, t):
+    n = len(re.findall(c['pat'], sections(q)))
+    return n >= c['min'] and (c.get('max') is None or n <= c['max']), '%d개' % n
+
+
+def k_landscape(q, c, t):
+    m = re.search(r'<hp:pagePr\b[^>]*>', sections(q)).group(0)
+    g = lambda k: re.search(r'\b%s="(\w+)"' % k, m).group(1)
+    w, h = int(g('width')), int(g('height'))             # 한글은 세로 크기에 NARROWLY 를 적어 가로로 눕힌다
+    return (g('landscape') == 'NARROWLY') == (h > w), '%s %d×%d' % (g('landscape'), w, h)
+
+
+def k_points(q, c, t):
+    got = [int(x) for x in re.findall(r'[\[(（<〈]\s*(\d+)\s*점\s*[\])）>〉]', t)]
+    return len(got) == c['n'] and sum(got) == c['total'], '배점 %s 합 %d' % (got, sum(got))
+
+
+def k_chart_vals(q, c, t):
+    with zipfile.ZipFile(q) as z:
+        x = ''.join(z.read(n).decode('utf-8', 'replace') for n in z.namelist() if n.lower().startswith('chart'))
+    got = set(float(v) for v in re.findall(r'<c:v>\s*(-?\d+(?:\.\d+)?)\s*</c:v>', x))
+    miss = [v for v in c['vals'] if float(v) not in got]
+    return not miss, '없는 값 %s' % miss if miss else ''
+
+
+def k_boxed(q, c, t):
+    for m in re.finditer(r'<hp:(?:tbl|rect)\b.*?</hp:(?:tbl|rect)>', sections(q), re.S):
+        if squash(c['text']) in squash(re.sub(r'<[^>]+>', '', m.group(0))):
+            return True, ''
+    return False, '상자 안에 없음'
+
+
+def k_underlined(q, c, t):
+    x = sections(q)
+    ids = set(re.findall(r'<hh:charPr\b[^>]*?\bid="(\d+)"(?:(?!</hh:charPr>).)*?<hh:underline type="(?:BOTTOM|CENTER)"', x, re.S))
+    s = squash(''.join(re.sub(r'<[^>]+>', '', b) for i, b in re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*(?<!/)>(.*?)</hp:run>', x, re.S) if i in ids))
+    return squash(c['text']) in s, '밑줄 친 글자: ' + s[:40]
+
+
+def k_font_max(q, c, t):
+    x = sections(q)
+    size = dict((i, int(h) / 100) for i, h in re.findall(r'<hh:charPr id="(\d+)" height="(\d+)"', x))
+    used = [size.get(i, 0) for i, b in re.findall(r'<hp:run charPrIDRef="(\d+)"[^>]*(?<!/)>(.*?)</hp:run>', x, re.S) if re.sub(r'<[^>]+>', '', b).strip()]
+    return max(used or [0]) >= c['min'], '가장 큰 글자 %gpt' % max(used or [0])
+
+
+def k_frame(q, c, t):
+    x = sections(q)
+    used = set(re.findall(r'\bborderFillIDRef="(\d+)"', ''.join(re.findall(r'<hp:(?:pageBorderFill|tbl|tc)\b[^>]*>', x))))
+    for i, b in re.findall(r'<hh:borderFill\b[^>]*?\bid="(\d+)"[^>]*>(.*?)</hh:borderFill>', x, re.S):
+        if i in used and len(re.findall(r'<hh:\w+Border type="(?:DOUBLE_SLIM|SLIM_THICK|THICK_SLIM|SLIM_THICK_SLIM)"', b)) >= 2:
+            return True, ''
+    return '<hp:rect' in x and x.count('<hp:rect') >= 2, '두 줄 테두리 없음'
+
+
+PAGETEXT_JS = PAGES_JS.replace('console.log(new m.HwpDocument(new Uint8Array(fs.readFileSync(process.argv[1]))).pageCount());',
+                               "const d=new m.HwpDocument(new Uint8Array(fs.readFileSync(process.argv[1])));"
+                               "const o=[];for(let i=0;i<d.pageCount();i++)o.push(d.renderPageSvg(i).replace(/<[^>]+>/g,''));console.log(JSON.stringify(o));")
+
+
+def k_toc(q, c, t):
+    """목차에 적힌 쪽 번호가 실제 쪽과 맞는지. 표지·목차를 세는 방식은 문서마다 달라, 모든 제목의 어긋난 폭이 같으면 맞은 것으로 본다."""
+    r = subprocess.run(['node', '--input-type=module', '-e', PAGETEXT_JS, q], capture_output=True, timeout=120)
+    pages = [squash(p) for p in json.loads(r.stdout.decode('utf-8').strip().splitlines()[-1])]
+    toc = next((i for i, p in enumerate(pages) if '목차' in p or '차례' in p), None)
+    if toc is None:
+        return False, '목차 쪽이 없음'
+    off = set()
+    for title in c['titles']:
+        s = squash(title)
+        m = re.search(re.escape(s) + r'[^\d가-힣]{0,200}?(\d{1,2})', pages[toc])
+        at = next((i for i in range(toc + 1, len(pages)) if s in pages[i]), None)
+        if not m or at is None:
+            return False, '%s: %s' % (title, '목차에 쪽 번호가 없음' if not m else '본문에 없음')
+        off.add(at + 1 - int(m.group(1)))
+    return len(off) == 1, '어긋난 폭 %s' % sorted(off)
+
+
+HARD = {'xml_count': k_count, 'landscape': k_landscape, 'points': k_points, 'chart_vals': k_chart_vals, 'boxed': k_boxed,
+        'underlined': k_underlined, 'font_max': k_font_max, 'frame': k_frame, 'toc': k_toc,
+        'pages_min': lambda q, c, t: ((page_count(q) or 0) >= c['min'], '%s쪽' % page_count(q)),
+        'pages_is': lambda q, c, t: (page_count(q) == c['n'], '%s쪽' % page_count(q))}
+
+
 def grade(case, work, said):
     outs = output_files(work)
     up = os.path.join(work, 'uploads')
@@ -457,6 +546,9 @@ def grade(case, work, said):
                 r = row_after(texts.get(p, ''), c['label']) if p else None
                 ok = bool(p) and cell_ok(p)
                 why = '칸: %r' % ((r or [''])[0][:60] if r is not None else None)
+            elif w in HARD:
+                p = pick(outs, c['out'], lambda q: HARD[w](q, c, texts.get(q, ''))[0])
+                ok, why = HARD[w](p, c, texts.get(p, '')) if p else (False, '결과 파일 없음')
             elif w == 'cell_nodigit':
                 p = pick(outs, c['out'], lambda q: cell_after(texts.get(q, ''), c['label']) is not None)
                 v = cell_after(texts.get(p, ''), c['label']) if p else None

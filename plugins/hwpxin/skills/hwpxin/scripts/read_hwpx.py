@@ -42,6 +42,8 @@ def marks(p):
     for tag, name in (('<hp:secPr', '구역설정'), ('<hp:pic', '그림'), ('<hp:header', '머리말'), ('<hp:footer', '꼬리말'),
                       ('<hp:fieldBegin', '누름틀'), ('<hp:container', '도형'), ('<hp:equation', '수식')):
         if tag in own:
+            if name == '수식':                       # 한글 수식 말 그대로 (1 over 2 는 2분의 1)
+                name += ': ' + ' | '.join(H.unesc(x) for x in re.findall(r'<hp:script>(.*?)</hp:script>', own, re.S))
             out.append(name)
     if attr_break(p):
         out.append('쪽나눔')
