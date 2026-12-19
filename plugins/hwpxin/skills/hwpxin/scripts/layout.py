@@ -215,7 +215,7 @@ def _para_metrics(p, width, st, use_saved=True):
         last = saved[-1]
         tail = max(0, _num(last, 'spacing'))
         h = _num(last, 'vertpos') + _num(last, 'vertsize') + tail - first
-        if p.tables and inline and not _deep_touched(p):
+        if p.tables and inline and not _deep_touched(p) and not _stale_inline(p):
             tables = 0                                   # 손대지 않은 글자처럼 놓인 표는 한글이 적어 둔 줄 높이가 맞다
         elif tables > h:
             tail = 0
@@ -236,6 +236,39 @@ def _para_metrics(p, width, st, use_saved=True):
         else:
             tail = 0
     return int(max(text_h, tables) + pp['prev'] + pp['next']), int(tail + pp['next'])
+
+
+def _saved_lead(p, prev, st, body):
+    """떠 있는 표·그림이 글을 아래로 밀어낸 문단의 높이 (밀어내지 않았으면 0). 문단의 첫 줄이 앞 문단의 끝보다 아래에서 시작하면 그 사이가 떠 있는 것의 자리다.
+    줄 높이만으로는 알 수 없어서, 한글이 적어 둔 손대지 않은 두 문단의 줄 기록으로 잰다 (구역의 첫 문단은 쪽 맨 위에서 잰다)."""
+    floating = 'treatAsChar="0"' in p.own() or any('treatAsChar="0"' in t.prefix for t in p.tables)
+    if not floating or _deep_touched(p) or (prev is not None and _deep_touched(prev)):
+        return 0
+    a = SEG.findall(p.own())
+    b = SEG.findall(prev.own()) if prev is not None else []
+    if not a or (prev is not None and not b):
+        return 0
+    g = lambda q: st.para.get(H.attr(q.open, 'paraPrIDRef') or '', _NOPP)
+    end = (_num(b[-1], 'vertpos') + _num(b[-1], 'vertsize') + max(0, _num(b[-1], 'spacing')) + g(prev)['next']) if b else 0
+    d = _num(a[0], 'vertpos') - end - g(p)['prev']
+    if not 100 < d < body:
+        return 0
+    return _num(a[-1], 'vertpos') + _num(a[-1], 'vertsize') + max(0, _num(a[-1], 'spacing')) + g(p)['next'] - end
+
+
+def _stale_inline(p):
+    """글자처럼 놓인 표의 크기가 줄 기록의 높이와 다르면, 줄 기록은 표를 고치기 전 것이다."""
+    segs = SEG.findall(p.own())
+    inl = [t for t in p.tables if 'treatAsChar="1"' in t.prefix]
+    if not segs or len(inl) != len(p.tables) or len(segs) != len(inl):
+        return False
+    for a, t in zip(segs, inl):
+        m = re.search(r'<hp:sz\b[^>]*\bheight="(\d+)"', t.prefix)
+        o = re.search(r'<hp:outMargin\b([^>]*)/>', t.prefix)
+        out = (_num(o.group(1), 'top') + _num(o.group(1), 'bottom')) if o else 0
+        if m and abs(int(m.group(1)) + out - _num(a, 'vertsize')) > 150:
+            return True
+    return False
 
 
 def _cell_margins(cell, table):
@@ -270,7 +303,7 @@ def _row_heights(t, st):
             else:
                 span_need.append((i, c.rowspan, need))
         rows.append(max(hs))
-    for i, n, need in span_need:
+    for i, n, need in sorted(span_need, key=lambda x: (x[0] + x[1], x[1])):     # 먼저 끝나는 칸, 짧은 칸부터 (긴 칸이 먼저면 모자란 높이를 두 번 더한다)
         have = sum(rows[i:i + n])
         if need > have and i + n - 1 < len(rows):
             rows[i + n - 1] += need - have
@@ -283,8 +316,18 @@ def _table_height(t, st):
     return sum(_row_heights(t, st)) + out
 
 
-def estimate(doc):
-    """구역마다 어림한 쪽 수와 쪽이 시작되는 문단. [{'section', 'pages', 'starts': [주소], 'gaps': [(주소, 남긴 빈 높이 비율)]}]"""
+def estimate(doc, wide_space=False):
+    """구역마다 어림한 쪽 수와 쪽이 시작되는 문단. [{'section', 'pages', 'starts': [주소], 'gaps': [(주소, 남긴 빈 높이 비율)]}]
+
+    wide_space: 빈칸을 반 글자 너비로 본다. 한글은 글꼴에 맞춘 좁은 빈칸(0.3)으로 줄을 나누지만 빈칸을 반 글자로 그리는
+    보기 프로그램도 있어, 양쪽 모두에서 들어가는지 볼 때 쓴다 (줄이 더 많이 나온다)."""
+    if wide_space:
+        keep = CHAR_K['space']
+        CHAR_K['space'] = 0.5
+        try:
+            return estimate(doc)
+        finally:
+            CHAR_K['space'] = keep
     st = _Styles(doc)
     out = []
     for s in doc.sections:
@@ -333,9 +376,9 @@ def estimate(doc):
                 heads.append(q)
             if heads and any(q.text().strip() or q.tables for q in heads):
                 alone.append(heads[-1].addr)
-        for p in H.flatten(s.paras):
-            if not isinstance(p, H.Para):
-                continue
+        plist = [q for q in H.flatten(s.paras) if isinstance(q, H.Para)]
+        before = dict((id(n), q) for q, n in zip(plist, plist[1:]))
+        for p in plist:
             if recent and len(recent) > 3:
                 recent.pop(0)
             cp = re.search(r'<hp:colPr\b([^>]*)>', p.own())
@@ -358,6 +401,7 @@ def estimate(doc):
                     body = full_body
                 used = 0
             h, tail = _para_metrics(p, width, st)
+            h = _saved_lead(p, before.get(id(p)), st, body) or h
             heights[id(p)] = h
             if used + h - tail <= body or used == 0:
                 used += h
@@ -368,7 +412,8 @@ def estimate(doc):
                     body = max(full_body - lay['base'], 1)
                 recent.append(p)
                 continue
-            splittable = p.tables and all(H.attr(t.prefix, 'pageBreak') in ('CELL', 'TABLE') for t in p.tables)
+            # 글자처럼 놓인 표는 한 줄이라 쪽을 넘어 나뉘지 않는다 (통째로 다음 쪽으로 간다)
+            splittable = p.tables and all(H.attr(t.prefix, 'pageBreak') in ('CELL', 'TABLE') and 'treatAsChar="1"' not in t.prefix for t in p.tables)
             if splittable:
                 rows = [rh for t in p.tables for rh in _row_heights(t, st)]
                 for rh in rows:

@@ -548,6 +548,17 @@ def main():
         out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'fit2.json'), '--source', big_path, '-o', os.path.join(tmp, 'fit2.hwpx'), ok=(1,))
         expect('들어가지 않습니다' in out and not os.path.exists(os.path.join(tmp, 'fit2.hwpx')), '한계까지 줄여도 안 되는 문서는 바꾸지 않고 글을 줄이자고 알린다')
 
+        import types
+        mk = lambda h, span: types.SimpleNamespace(height=h, rowspan=span, width=5000, paras=[], prefix='', suffix='', before=[], after=[], deleted=False)
+        rw = lambda *cs: types.SimpleNamespace(cells=list(cs), before=[], after=[], deleted=False)
+        span_t = types.SimpleNamespace(prefix='', rows=[rw(mk(5983, 3), mk(2290, 1), mk(3506, 2)), rw(mk(3480, 2)), rw(mk(2129, 1))])
+        expect(sum(LY._row_heights(span_t, None)) == 5983, '여러 행에 걸친 칸이 겹쳐 있어도 표 높이를 두 번 더하지 않는다 (%s)' % LY._row_heights(span_t, None))
+        two = os.path.join(tmp, 'two.hwpx')
+        EH.apply_ops(SAMPLE, [{'op': 'columns', 'count': 2}], FA.Facts({}, {}))[0].save(two)
+        dump(os.path.join(tmp, 'fit3.json'), {'ops': [{'op': 'fit', 'pages': 9}]})
+        out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'fit3.json'), '--source', two, '-o', os.path.join(tmp, 'two1.hwpx'))
+        expect('단이 둘 이상' in out, '단이 둘 이상인 문서를 쪽 수에 맞추면 한글에서 쪽 수를 봐 달라고 알린다')
+
         import tablelib as TL
         tall, _ = EH.apply_ops(SAMPLE, [{'op': 'set', 'at': 'p16.t0.r1.c1', 'text': '첫째 줄\n둘째 줄\n셋째 줄\n넷째 줄'}], FA.Facts({}, {}))
         row = tall.find('p16.t0.r1')

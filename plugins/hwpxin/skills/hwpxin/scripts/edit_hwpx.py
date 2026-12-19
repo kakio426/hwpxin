@@ -485,14 +485,20 @@ class Editor:
         if isinstance(op.get('pages'), bool) or target < 1:
             raise H.EditError('%s: fit 에는 pages 가 있어야 합니다 (맞출 쪽 수, 예: {"op": "fit", "pages": 1}).' % where)
         doc = self.doc
+        FULL = 0.95                                      # 마지막 쪽이 이보다 차 있으면 한글에서는 넘칠 수 있다 (어림은 두세 줄 틀린다)
 
-        def count():
+        def plain():
             est = LY.estimate(doc)
             return sum(r['pages'] for r in est), (est[-1]['last_fill'] if est else 0)
 
+        def count():
+            # 한글의 줄 나눔(좁은 빈칸)과 빈칸을 넓게 그리는 보기 프로그램, 둘 가운데 더 길게 나오는 쪽을 따른다
+            wide = LY.estimate(doc, wide_space=True)
+            return max(plain(), (sum(r['pages'] for r in wide), (wide[-1]['last_fill'] if wide else 0)))
+
         def fits(now, fill):
             # 어림이 한 쪽쯤 틀릴 수 있어, 마지막 쪽이 꽉 찬 것으로 나오면 한 단계 더 줄인다
-            return now < target or (now == target and fill <= 0.98)
+            return now < target or (now == target and fill <= FULL)
 
         def body():
             return [p for sec in doc.sections if not sec.deleted for p in H.flatten(sec.paras) if isinstance(p, H.Para)]
@@ -555,7 +561,7 @@ class Editor:
                  ] + [('줄 간격을 5 줄임', lines)] * 6 + [
                  ('문단 위·아래 간격을 다시 절반으로 줄임', gaps), ('본문 글자 크기를 5% 줄임', sizes), ('본문 글자 크기를 5% 더 줄임', sizes),
                  ('본문 자간과 장평을 5 줄임', narrow)]
-        before, _ = count()
+        before = plain()[0]
         now, fill, did = count()[0], count()[1], []
         if cells():                                      # 글을 줄인 칸은 쪽 수와 상관없이 먼저 줄인다 (안 그러면 칸이 빈 채로 남는다)
             did.append(steps[0][0])
@@ -566,6 +572,8 @@ class Editor:
             if step():
                 did.append(label)
                 now, fill = count()
+        if now > target and plain()[0] <= target:        # 한글의 줄 나눔으로는 들어가고, 빈칸을 넓게 보면 넘친다: 들어갔다고 하되 아슬아슬하다고 알린다
+            now, fill = target, 1.0
         same = collections.Counter(did)                  # 같은 일을 여러 번 했으면 한 줄로 ("줄 간격을 5 줄임 (4번)")
         did = ['%s (%d번)' % (d, same[d]) if same[d] > 1 else d for d in dict.fromkeys(did)]
         if now > target and not op.get('best'):
@@ -574,7 +582,11 @@ class Editor:
                               '넘치는 양이 마지막 쪽의 10%% 아래면 어림이 틀렸을 수 있으니, "best": true 를 더해 줄일 수 있는 만큼 줄인 문서를 만들고 한글에서 쪽 수를 봐 달라고 합니다.'
                               % (where, target, now, round(fill * 100), before, now))
         self.fit_report = {'목표 쪽 수': target, '고치기 전(어림)': before, '고친 뒤(어림)': now, '한 일': did or ['이미 들어가 있어 바꾸지 않음']}
-        if now == target and fill > 0.98 and did:
+        multi = any(int(n) > 1 for sec in doc.sections if not sec.deleted for n in re.findall(r'<hp:colPr\b[^>]*colCount="(\d+)"', sec.xml()))
+        if now <= target and multi:              # 여러 단은 단마다 채워지는 것을 어림해서 한 쪽쯤 틀리는 일이 잦다
+            self.fit_report['아슬아슬함'] = ('어림으로는 %d쪽이지만, 단이 둘 이상인 문서는 어림이 한 쪽쯤 틀릴 수 있습니다. '
+                                        '사용자에게 한글에서 쪽 수를 봐 달라고 알립니다.' % now)
+        elif now == target and fill > FULL and did:
             self.fit_report['아슬아슬함'] = ('어림으로는 %d쪽이지만 마지막 쪽이 꽉 찼습니다. 한글에서는 한두 줄이 다음 쪽으로 넘어갈 수 있습니다. '
                                         '글을 두세 줄 더 줄일 수 있으면 줄이고, 아니면 사용자에게 이것을 알립니다.' % now)
         if now > target:
