@@ -1,0 +1,1480 @@
+{
+ "stamp": "2026-12-19_1953",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "F01_방과후신청서__1",
+   "usage": {
+    "input": 18,
+    "cache_write": 25928,
+    "cache_read": 98526,
+    "output": 4416,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00643606,
+   "seconds": 41,
+   "checks": [
+    {
+     "say": "받을 것과 강좌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "방과후학교_수강신청서_2027_1학기.hwpx"
+   ]
+  },
+  {
+   "id": "F01_방과후신청서__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 27132,
+    "cache_read": 150491,
+    "output": 4949,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.0073731099999999996,
+   "seconds": 43,
+   "checks": [
+    {
+     "say": "받을 것과 강좌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "방과후학교_수강신청서_2027_1학기.hwpx"
+   ]
+  },
+  {
+   "id": "F01_방과후신청서__3",
+   "usage": {
+    "input": 30,
+    "cache_write": 29766,
+    "cache_read": 264606,
+    "output": 8527,
+    "calls": 13,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.01063331,
+   "seconds": 65,
+   "checks": [
+    {
+     "say": "받을 것과 강좌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "방과후학교_수강신청서_2027_1학기.hwpx"
+   ]
+  },
+  {
+   "id": "F01_방과후신청서__4",
+   "usage": {
+    "input": 20,
+    "cache_write": 28988,
+    "cache_read": 146398,
+    "output": 4675,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00742698,
+   "seconds": 46,
+   "checks": [
+    {
+     "say": "받을 것과 강좌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "방과후학교_수강신청서_2027_1학기.hwpx"
+   ]
+  },
+  {
+   "id": "F01_방과후신청서__5",
+   "usage": {
+    "input": 18,
+    "cache_write": 27493,
+    "cache_read": 108634,
+    "output": 5380,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.007214765000000001,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "받을 것과 강좌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "방과후학교_수강신청서_2027_1학기.hwpx"
+   ]
+  },
+  {
+   "id": "F02_체험학습동의서__1",
+   "usage": {
+    "input": 16,
+    "cache_write": 26134,
+    "cache_read": 79079,
+    "output": 4729,
+    "calls": 6,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.0064236399999999996,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "건강 정보는 민감정보로 따로 동의",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "현장체험학습_참가동의서.hwpx"
+   ]
+  },
+  {
+   "id": "F02_체험학습동의서__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 26785,
+    "cache_read": 150147,
+    "output": 4314,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.007008795,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "건강 정보는 민감정보로 따로 동의",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년_현장체험학습_참가동의서.hwpx"
+   ]
+  },
+  {
+   "id": "F02_체험학습동의서__3",
+   "usage": {
+    "input": 18,
+    "cache_write": 23983,
+    "cache_read": 95771,
+    "output": 4265,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.006089885000000001,
+   "seconds": 46,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "건강 정보는 민감정보로 따로 동의",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년_현장체험학습_참가동의서.hwpx"
+   ]
+  },
+  {
+   "id": "F02_체험학습동의서__4",
+   "usage": {
+    "input": 22,
+    "cache_write": 28102,
+    "cache_read": 152771,
+    "output": 7600,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00884266,
+   "seconds": 38,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "건강 정보는 민감정보로 따로 동의",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": false,
+     "why": "2쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년_현장체험학습_참가동의서.hwpx"
+   ]
+  },
+  {
+   "id": "F02_체험학습동의서__5",
+   "usage": {
+    "input": 18,
+    "cache_write": 24475,
+    "cache_read": 97657,
+    "output": 4623,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.006349245000000001,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "건강 정보는 민감정보로 따로 동의",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "(서명)과 동의 제목을 겹쳐 찍지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년_현장체험학습_참가동의서.hwpx"
+   ]
+  },
+  {
+   "id": "F03_상담주간안내장__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 31635,
+    "cache_read": 202860,
+    "output": 7666,
+    "calls": 10,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.009818375,
+   "seconds": 42,
+   "checks": [
+    {
+     "say": "내용과 시간표 칸",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청서 끝",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "상담주간안내.hwpx"
+   ]
+  },
+  {
+   "id": "F03_상담주간안내장__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 29844,
+    "cache_read": 249292,
+    "output": 7977,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.010214720000000002,
+   "seconds": 62,
+   "checks": [
+    {
+     "say": "내용과 시간표 칸",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청서 끝",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "1학기_학부모상담주간_안내장.hwpx"
+   ]
+  },
+  {
+   "id": "F03_상담주간안내장__3",
+   "usage": {
+    "input": 24,
+    "cache_write": 28497,
+    "cache_read": 180509,
+    "output": 7145,
+    "calls": 10,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.008942115,
+   "seconds": 57,
+   "checks": [
+    {
+     "say": "내용과 시간표 칸",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청서 끝",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "1학기_학부모상담주간_안내장.hwpx"
+   ]
+  },
+  {
+   "id": "F03_상담주간안내장__4",
+   "usage": {
+    "input": 38,
+    "cache_write": 30644,
+    "cache_read": 394350,
+    "output": 8057,
+    "calls": 17,
+    "steps": 15,
+    "hit_step_limit": false
+   },
+   "cost": 0.011806299999999999,
+   "seconds": 245,
+   "checks": [
+    {
+     "say": "내용과 시간표 칸",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청서 끝",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "1학기_학부모상담주간_안내장.hwpx"
+   ]
+  },
+  {
+   "id": "F03_상담주간안내장__5",
+   "usage": {
+    "input": 20,
+    "cache_write": 30381,
+    "cache_read": 143954,
+    "output": 6957,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.008717665000000001,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "내용과 시간표 칸",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청서 끝",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2학년_1학기_학부모상담주간_안내장.hwpx"
+   ]
+  },
+  {
+   "id": "F04_운영결과보고서__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 28533,
+    "cache_read": 135083,
+    "output": 5343,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.007590955,
+   "seconds": 29,
+   "checks": [
+    {
+     "say": "정산 표의 셈한 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지와 본문",
+     "ok": true,
+     "why": "3쪽"
+    },
+    {
+     "say": "계산식이나 지어낸 만족도 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "독서교육중심학교_사업결과보고서.hwpx"
+   ]
+  },
+  {
+   "id": "F04_운영결과보고서__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 29031,
+    "cache_read": 133903,
+    "output": 7491,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.008715404999999999,
+   "seconds": 57,
+   "checks": [
+    {
+     "say": "정산 표의 셈한 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지와 본문",
+     "ok": true,
+     "why": "4쪽"
+    },
+    {
+     "say": "계산식이나 지어낸 만족도 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "독서교육중심학교_사업결과보고서.hwpx"
+   ]
+  },
+  {
+   "id": "F04_운영결과보고서__3",
+   "usage": {
+    "input": 22,
+    "cache_write": 31066,
+    "cache_read": 176439,
+    "output": 8137,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00971834,
+   "seconds": 44,
+   "checks": [
+    {
+     "say": "정산 표의 셈한 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지와 본문",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "계산식이나 지어낸 만족도 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_독서교육중심학교_운영결과보고서.hwpx"
+   ]
+  },
+  {
+   "id": "F04_운영결과보고서__4",
+   "usage": {
+    "input": 22,
+    "cache_write": 29074,
+    "cache_read": 171497,
+    "output": 6866,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00878442,
+   "seconds": 35,
+   "checks": [
+    {
+     "say": "정산 표의 셈한 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지와 본문",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "계산식이나 지어낸 만족도 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "독서중심학교_사업결과보고서.hwpx"
+   ]
+  },
+  {
+   "id": "F04_운영결과보고서__5",
+   "usage": {
+    "input": 18,
+    "cache_write": 27724,
+    "cache_read": 109056,
+    "output": 6279,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.00769736,
+   "seconds": 56,
+   "checks": [
+    {
+     "say": "정산 표의 셈한 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지와 본문",
+     "ok": true,
+     "why": "3쪽"
+    },
+    {
+     "say": "계산식이나 지어낸 만족도 없음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/독서교육중심학교_사업결과보고서.hwpx"
+   ]
+  },
+  {
+   "id": "F05_서술형평가지__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 25787,
+    "cache_read": 200142,
+    "output": 5996,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.008225595,
+   "seconds": 56,
+   "checks": [
+    {
+     "say": "지문과 문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지문이 상자 안",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "1단",
+     "ok": true,
+     "why": "0개"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년_국어_4단원_서술형_정답표.hwpx",
+    "3학년_국어_4단원_서술형평가지.hwpx"
+   ]
+  },
+  {
+   "id": "F05_서술형평가지__2",
+   "usage": {
+    "input": 38,
+    "cache_write": 37035,
+    "cache_read": 444483,
+    "output": 6974,
+    "calls": 17,
+    "steps": 15,
+    "hit_step_limit": false
+   },
+   "cost": 0.012565005,
+   "seconds": 65,
+   "checks": [
+    {
+     "say": "지문과 문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지문이 상자 안",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "1단",
+     "ok": true,
+     "why": "0개"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": false,
+     "why": "남음: 문항.json"
+    }
+   ],
+   "outputs": [
+    "out/3학년_국어_4단원_서술형_평가지.hwpx",
+    "out/3학년_국어_4단원_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "F05_서술형평가지__3",
+   "usage": {
+    "input": 36,
+    "cache_write": 26641,
+    "cache_read": 310662,
+    "output": 8156,
+    "calls": 16,
+    "steps": 14,
+    "hit_step_limit": false
+   },
+   "cost": 0.010518345,
+   "seconds": 225,
+   "checks": [
+    {
+     "say": "지문과 문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지문이 상자 안",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "1단",
+     "ok": true,
+     "why": "0개"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/눈건강_국어_서술형평가지.hwpx"
+   ]
+  },
+  {
+   "id": "F05_서술형평가지__4",
+   "usage": {
+    "input": 26,
+    "cache_write": 24559,
+    "cache_read": 167084,
+    "output": 6045,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.0077658150000000006,
+   "seconds": 34,
+   "checks": [
+    {
+     "say": "지문과 문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지문이 상자 안",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "1단",
+     "ok": true,
+     "why": "0개"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "눈건강_서술형평가지.hwpx",
+    "눈건강_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "F05_서술형평가지__5",
+   "usage": {
+    "input": 28,
+    "cache_write": 23505,
+    "cache_read": 189057,
+    "output": 7564,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.008613494999999999,
+   "seconds": 40,
+   "checks": [
+    {
+     "say": "지문과 문항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지문이 상자 안",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "1단",
+     "ok": true,
+     "why": "0개"
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년_국어_4단원_눈건강_서술형평가지.hwpx",
+    "3학년_국어_4단원_눈건강_정답표.hwpx"
+   ]
+  },
+  {
+   "id": "F06_운영계획서__1",
+   "usage": {
+    "input": 16,
+    "cache_write": 25925,
+    "cache_read": 80175,
+    "output": 4629,
+    "calls": 6,
+    "steps": 4,
+    "hit_step_limit": false
+   },
+   "cost": 0.006358475000000001,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "활동과 셈한 예산",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "순서",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "세 쪽 안",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_2027_학생자치회_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "F06_운영계획서__2",
+   "usage": {
+    "input": 20,
+    "cache_write": 26833,
+    "cache_read": 132020,
+    "output": 6842,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.008097324999999999,
+   "seconds": 54,
+   "checks": [
+    {
+     "say": "활동과 셈한 예산",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "순서",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "세 쪽 안",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_2027학년도_학생자치회_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "F06_운영계획서__3",
+   "usage": {
+    "input": 24,
+    "cache_write": 25814,
+    "cache_read": 181201,
+    "output": 5641,
+    "calls": 10,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.00786166,
+   "seconds": 232,
+   "checks": [
+    {
+     "say": "활동과 셈한 예산",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "순서",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "세 쪽 안",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "가람초_2027학년도_학생자치회_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "F06_운영계획서__4",
+   "usage": {
+    "input": 20,
+    "cache_write": 24920,
+    "cache_read": 127339,
+    "output": 5023,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00690189,
+   "seconds": 44,
+   "checks": [
+    {
+     "say": "활동과 셈한 예산",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "순서",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "세 쪽 안",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027학년도_학생자치회_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "F06_운영계획서__5",
+   "usage": {
+    "input": 20,
+    "cache_write": 28446,
+    "cache_read": 138566,
+    "output": 6437,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00816191,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "활동과 셈한 예산",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "순서",
+     "ok": false,
+     "why": "순서 [135, 86, 579, 608]"
+    },
+    {
+     "say": "세 쪽 안",
+     "ok": true,
+     "why": "2쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/자치회운영계획.hwpx"
+   ]
+  }
+ ]
+}

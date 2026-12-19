@@ -352,18 +352,23 @@ def _table_height(t, st):
     return sum(_row_heights(t, st)) + out
 
 
-def estimate(doc, wide_space=False):
+def estimate(doc, wide_space=False, width_k=1.0, body_k=1.0):
     """구역마다 어림한 쪽 수와 쪽이 시작되는 문단. [{'section', 'pages', 'starts': [주소], 'gaps': [(주소, 남긴 빈 높이 비율)]}]
 
     wide_space: 빈칸을 반 글자 너비로 본다. 한글은 글꼴에 맞춘 좁은 빈칸(0.3)으로 줄을 나누지만 빈칸을 반 글자로 그리는
-    보기 프로그램도 있어, 양쪽 모두에서 들어가는지 볼 때 쓴다 (줄이 더 많이 나온다)."""
-    if wide_space:
-        keep = CHAR_K['space']
-        CHAR_K['space'] = 0.5
+    보기 프로그램도 있어, 양쪽 모두에서 들어가는지 볼 때 쓴다 (줄이 더 많이 나온다).
+    width_k: 글자 너비에 곱할 값. 한글의 실제 너비는 어림과 1~2% 다르므로, 조금 바꿔 셈해도 같은지 볼 때 쓴다.
+    body_k: 쪽 높이에 곱할 값. 꽉 찬 쪽이 한글에서 한 줄 넘칠 수 있는지 볼 때 0.97 쯤으로 준다."""
+    if wide_space or width_k != 1.0:
+        keep = dict(CHAR_K)
+        if wide_space:
+            CHAR_K['space'] = 0.5
+        for k in CHAR_K:
+            CHAR_K[k] *= width_k
         try:
-            return estimate(doc)
+            return estimate(doc, body_k=body_k)
         finally:
-            CHAR_K['space'] = keep
+            CHAR_K.update(keep)
     st = _Styles(doc)
     out = []
     for s in doc.sections:
@@ -380,7 +385,7 @@ def estimate(doc, wide_space=False):
             pw, ph = min(pw, ph), max(pw, ph)
         a = mg.group(1) if mg else ''
         width = pw - _num(a, 'left') - _num(a, 'right') - _num(a, 'gutter')
-        body = ph - sum(_num(a, k) for k in ('header', 'footer', 'top', 'bottom'))
+        body = (ph - sum(_num(a, k) for k in ('header', 'footer', 'top', 'bottom'))) * body_k
         used, pages, starts, gaps, alone, carry = 0, 1, [], [], [], []
         recent = []
         heights = {}

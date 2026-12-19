@@ -912,14 +912,18 @@ class Maker:
             pid = b.para('JUSTIFY', prev=8 if i == 0 else 1, line=self.P['line'])
             self.text(text, cid, pid, lead + num)
 
-    def consent(self, rows):
-        """개인정보 수집·이용 동의 칸: 제목 줄, 알릴 것 네 가지, 동의 여부."""
+    def consent(self, boxes):
+        for what, rows in boxes:
+            self.consent_box(what, rows)
+
+    def consent_box(self, what, rows):
+        """개인정보(민감정보) 수집·이용 동의 칸: 제목 줄, 알릴 것 네 가지, 동의 여부."""
         b, size = self.book, self.P['table']
         lab, val = b.char('돋움', size, True), b.char('바탕', size)
         mid, left = b.para('CENTER', line=130, word='BREAK_WORD'), b.para('LEFT', line=130, word='KEEP_WORD')
-        out = [[cell([('개인정보 수집·이용 동의', lab, mid, size)], span=2, shade=self.grid['head'])]]
+        out = [[cell([('%s 수집·이용 동의' % what, lab, mid, size)], span=2, shade=self.grid['head'])]]
         out += [[cell([(k, lab, mid, size)], shade=self.grid['head']), cell([(x, val, left, size) for x in v.split('\n')])] for k, v in rows]
-        out.append([cell([('위와 같이 개인정보를 수집·이용하는 데 동의합니까?      □ 동의함      □ 동의하지 않음', val, mid, size)], span=2, min_h=mm(8))])
+        out.append([cell([('위와 같이 %s를 수집·이용하는 데 동의합니까?      □ 동의함      □ 동의하지 않음' % what, val, mid, size)], span=2, min_h=mm(8))])
         self.put_table(out, self.split([24, 76]), dict(self.grid, sides=True), True, prev=8, next=4)
 
     def confirm(self, c):
@@ -1226,9 +1230,21 @@ CONSENT = (('목적', '수집·이용 목적'), ('항목', '수집 항목'), ('�
 def check_consent(c, where):
     """개인정보 수집·이용 동의: 개인정보 보호법 제15조 제2항이 알리라고 한 네 가지. 모르는 것은 ○○ 로 남긴다."""
     c = {} if c is True else c
-    if not isinstance(c, dict) or set(c) - {k for k, _ in CONSENT}:
-        raise SpecError('%s: consent 는 {"목적": "…", "항목": "…", "기간": "…", "거부": "…"} 꼴입니다.' % where)
-    return [(name, as_text(c[k], '%s의 %s' % (where, k)) if c.get(k) else '○○') for k, name in CONSENT]
+    names = {k for k, _ in CONSENT}
+    more = c.get('민감') if isinstance(c, dict) else None
+    if not isinstance(c, dict) or set(c) - names - {'민감'} or more is not None and (not isinstance(more, dict) or set(more) - names):
+        raise SpecError('%s: consent 는 {"목적": "…", "항목": "…", "기간": "…", "거부": "…", "민감": {"항목": "…"}} 꼴입니다.' % where)
+    blank = {'거부': '동의를 거부할 권리가 있습니다. (거부할 때의 불이익: ○○)'}
+    rows = lambda d: [(name, as_text(d[k], '%s의 %s' % (where, k)) if d.get(k) else blank.get(k, '○○')) for k, name in CONSENT]
+    out = [('개인정보', rows(c))]
+    if more is not None:                                          # 건강 정보 같은 민감정보는 다른 개인정보와 따로 동의를 받는다 (같은 법 제23조)
+        out.append(('민감정보', rows(dict({k: v for k, v in c.items() if k in ('목적', '기간', '거부')}, **more))))
+    return out
+
+
+def signer(name):
+    """서명하는 사람의 이름표. (서명)과 쌍점은 도구가 찍으므로 원고에 적혀 있으면 뺀다."""
+    return re.sub(r'(\s*[(（]\s*(서명|인|서명\s*또는\s*인)\s*[)）]|\s*[:：]|\s)+$', '', name) or name
 
 
 def check_confirm(c, where):
@@ -1245,7 +1261,7 @@ def check_confirm(c, where):
         out[key] = as_text(c[key], '%s의 %s' % (where, key)) if c.get(key) is not None else default
     who = c.get('from', '신청인')
     who = who if isinstance(who, list) else [who]
-    out['from'] = [as_text(x, '%s의 from' % where) for x in who if str(x).strip()]
+    out['from'] = [signer(as_text(x, '%s의 from' % where)) for x in who if str(x).strip()]
     if not out['from']:
         raise SpecError('%s: 확인란의 from(서명하는 사람)은 비울 수 없습니다.' % where)
     return out
@@ -1274,6 +1290,7 @@ def check_reply(r, where, base=None):
     if not isinstance(tables, list):
         raise SpecError('%s: 회신서의 tables 는 표들의 목록입니다.' % where)
     out['tables'] = [check_table(t, '%s의 %d번째 표' % (where, i + 1), base) for i, t in enumerate(tables)]
+    out['from'] = signer(out['from']) if out['from'].strip() else ''
     if not out['title'].strip() or not out['from'].strip():
         raise SpecError('%s: 회신서의 title 과 from 은 비울 수 없습니다.' % where)
     return out
@@ -1397,6 +1414,8 @@ def check(spec, preset=None, style=None, base=None):
         elif kind == 'attach':
             blocks.append((kind, check_attach(v, where)))
         elif kind == 'consent':
+            if blocks and blocks[-1][0] in ('h1', 'h2', 'p') and isinstance(blocks[-1][1], str) and re.match(r'^(개인|민감)정보.{0,14}동의(서|란)?$', re.sub(r'[\s■□*_]', '', blocks[-1][1])):
+                blocks.pop()                                      # 동의 칸에 제목 줄이 있어 같은 제목을 두 번 찍지 않는다
             blocks.append((kind, check_consent(v, where)))
         elif kind == 'confirm':
             blocks.append((kind, check_confirm(v, where)))
@@ -1566,9 +1585,11 @@ def build(spec, out_path, preset=None, style=None, base=None):
         s = check(spec, preset, style, base)
         look = styled(PRESETS[s['preset']], style)
         mk = compose(s, look)
-        over = []
+        over, shaky = [], []
         write(s, mk, out_path)
-        if mk.flexes or s['toc']:                                 # 다 놓아 본 뒤에 남는 높이와 장의 쪽을 셈해 다시 만든다
+        if s['toc']:
+            mk, over, shaky = with_contents(s, look, out_path, bool((style or {}).get('줄간격')))
+        elif mk.flexes:                                              # 다 놓아 본 뒤에 남는 높이를 셈해 다시 만든다
             import hwpxlib
             import layout
             flex = share(mk, hwpxlib.Document(out_path), layout)
@@ -1576,20 +1597,30 @@ def build(spec, out_path, preset=None, style=None, base=None):
             if flex:
                 mk = compose(s, look, flex)
                 write(s, mk, out_path)
-            if s['toc']:
-                mk = compose(s, look, flex, chapter_pages(mk, hwpxlib.Document(out_path), layout))
-                write(s, mk, out_path)
     except O.ObjectError as e:
         raise SpecError(str(e))
     flat = re.sub(r'<[^>]+>|\s', '', ''.join(mk.out))
     asks = sorted(set(re.findall(r'연락처|휴대전화|휴대폰|전화번호|생년월일|주소|주민등록번호', flat))) if s['preset'] == '신청서' and '개인정보' not in flat else []
-    info = dict(private=', '.join(asks), over=over, wide=mk.wide, lost=s['title'] if s['preset'] == '자유' and not s.get('cover') and not any(isinstance(b, dict) and (b.get('size') or 0) >= 16 for b in spec.get('body') or []) and re.sub(r'\s', '', esc(s['title'])) not in flat else '', preset=s['preset'], paras=len(mk.out), tables=mk.ntables, objects=len(mk.objects))
+    sick = sorted(set(re.findall(r'알레르기|지병|질병|질환|병력|복용|건강상태', flat))) if s['preset'] == '신청서' and '민감정보' not in flat else []
+    info = dict(private=', '.join(asks), sick=', '.join(sick), shaky=shaky, merged=merged_texts(spec), over=over, wide=mk.wide, lost=s['title'] if s['preset'] == '자유' and not s.get('cover') and not any(isinstance(b, dict) and (b.get('size') or 0) >= 16 for b in spec.get('body') or []) and re.sub(r'\s', '', esc(s['title'])) not in flat else '', preset=s['preset'], paras=len(mk.out), tables=mk.ntables, objects=len(mk.objects))
     if s.get('pages'):
         info.update(fit_pages(out_path, s['pages']))
-    elif look['meta'] == 'letter' and not any(k == 'pagebreak' or k == 'reply' and v['page'] for k, v in (blk[:2] for blk in s['blocks'])):
+    elif (look['meta'] == 'letter' or s['preset'] == '신청서') and not any(k == 'pagebreak' or k == 'reply' and v['page'] for k, v in (blk[:2] for blk in s['blocks'])):
         fixed = bool(spec.get('여백') or (style or {}).get('용지', {}).get('여백'))
         info.update(one_sheet(s, look, mk, out_path, None if fixed else dict(s['margins'], **LETTER_TIGHT)))
     return info
+
+
+def merged_texts(spec):
+    """원고의 표에서 합친 칸마다 든 글. 합치면서 내용을 빠뜨렸는지 보라고 출력에 적는다."""
+    out = []
+    for b in spec.get('body') or []:
+        t = b.get('table') if isinstance(b, dict) else None
+        for row in (t.get('rows') or []) if isinstance(t, dict) else []:
+            for c in row if isinstance(row, list) else []:
+                if isinstance(c, dict) and max(c.get('rows') or 1, c.get('cols') or 1) > 1 and str(c.get('text') or '').strip():
+                    out.append(' / '.join(str(c['text']).split('\n')))
+    return out
 
 
 def compose(s, look, flex=None, toc_pages=()):
@@ -1666,9 +1697,37 @@ def share(mk, doc, layout):
     return out
 
 
-def chapter_pages(mk, doc, layout):
+def with_contents(s, look, path, fixed):
+    """목차가 있는 문서. 목차의 쪽 번호는 한글이 다시 세지 않으므로, 글자 너비가 조금 달라도 번호가 바뀌지 않는 줄 간격을 고른다.
+    fixed 면 줄 간격을 정해 준 문서라 그대로 둔다. (본문, 넘친 쪽, 그래도 흔들리는 제목들)"""
+    import hwpxlib
+    import layout
+    best = None
+    for less in (0,) if fixed else (0, 3, 6, 10, 15, 20, -4, -8):
+        now = dict(look, line=look['line'] - less)
+        mk = compose(s, now)
+        write(s, mk, path)
+        flex = share(mk, hwpxlib.Document(path), layout)
+        over = getattr(mk, 'over', [])
+        if flex:
+            mk = compose(s, now, flex)
+            write(s, mk, path)
+        doc = hwpxlib.Document(path)
+        pages, thin, thick = (chapter_pages(mk, doc, layout, *k) for k in ((1.0, 1.0), (0.98, 1.01), (1.03, 0.97)))
+        shaky = [mk.toc[i][1] for i in range(len(pages)) if mk.toc[i][0] < s['toc'] and not thin[i] == pages[i] == thick[i]]
+        if best is None or len(shaky) < len(best[3]):
+            best = (now, flex, pages, shaky, over)
+        if not shaky:
+            break
+    now, flex, pages, shaky, over = best
+    mk = compose(s, now, flex, pages)
+    write(s, mk, path)
+    return mk, over, shaky
+
+
+def chapter_pages(mk, doc, layout, width_k=1.0, body_k=1.0):
     """제목마다 본문에서 몇 쪽째인지 (본문 첫 쪽이 1)."""
-    starts = [int(re.match(r'p(\d+)', a).group(1)) for a in layout.estimate(doc)[0]['starts'] if re.match(r'p\d+', a)]
+    starts = [int(re.match(r'p(\d+)', a).group(1)) for a in layout.estimate(doc, width_k=width_k, body_k=body_k)[0]['starts'] if re.match(r'p\d+', a)]
     page = lambda i: sum(1 for x in starts if x <= i)
     return [page(i) - page(mk.first) + 1 for lv, _, i in mk.toc]
 
@@ -1699,7 +1758,8 @@ def one_sheet(s, look, mk, path, tight):
     import hwpxlib
     import layout
     est = lambda: layout.estimate(hwpxlib.Document(path))[0]
-    natural = est()['pages']
+    safe = lambda: layout.estimate(hwpxlib.Document(path), width_k=1.02, body_k=0.97)[0]['pages']      # 한글에서 조금 더 길게 나와도 들어가는가
+    natural = max(est()['pages'], safe())
     if natural <= 1:
         return {}
     with open(path, 'rb') as f:
@@ -1711,9 +1771,9 @@ def one_sheet(s, look, mk, path, tight):
             write(s, compose(dict(s, margins=tight), look), path)
             did.append('위아래 여백을 10mm 로 줄임')
         if est()['pages'] > goal:
-            out = fit_pages(path, goal)
-            did += out['fit']['한 일']
-            close = out['fit'].get('아슬아슬함')
+            out = fit_pages(path, goal).get('fit', {})
+            did += out.get('한 일', [])
+            close = out.get('아슬아슬함')
         if est()['pages'] <= goal:
             break
         with open(path, 'wb') as f:                               # 억지로 줄인 것은 버린다
@@ -1794,6 +1854,12 @@ def main():
         print('%d번째 장이 한 쪽을 %dmm 넘쳐 빈 자리(gap)를 줄였습니다.%s' % (pg, round(mm_over / 283.465), ' 그래도 %dmm 넘칩니다. 글자 크기를 줄이세요.' % round(left / 283.465) if left > 283 else ''))
     if info['private']:
         print('확인: 이 신청서는 개인정보(%s)를 받는데 개인정보 수집·이용 동의 칸이 없습니다. 필요하면 {"consent": …} 를 confirm 앞에 넣고, 보유 기간은 사용자에게 물어보세요.' % info['private'])
+    if info['sick']:
+        print('확인: 건강에 관한 것(%s)을 받습니다. 건강 정보는 민감정보라 따로 동의를 받아야 하니 consent 에 "민감": {"항목": "…"} 을 넣으세요.' % info['sick'])
+    if info['merged']:
+        print('합친 칸에 든 글 (부탁받은 내용이 다 있는지 보세요): %s%s' % (', '.join('"%s"' % x for x in info['merged'][:24]), ' …' if len(info['merged']) > 24 else ''))
+    if info['shaky']:
+        print('확인: 목차의 쪽 번호가 한글에서 한 쪽 다를 수 있는 곳: %s. 한글에서 열어 맞는지 봐 달라고 사용자에게 알리세요.' % ', '.join(info['shaky']))
     if info['lost']:
         print('제목 "%s" 은 문서에 찍히지 않았습니다 (자유 문서는 본문에 적은 것만 찍습니다). 보여야 하면 본문 맨 위에 {"p": …} 로 적으세요.' % info['lost'])
     if info.get('sheet'):

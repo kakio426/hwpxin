@@ -1,0 +1,421 @@
+{
+ "stamp": "2026-12-19_1948",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "H04_주간학습안내__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 38202,
+    "cache_read": 232528,
+    "output": 14032,
+    "calls": 10,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.01411893,
+   "seconds": 67,
+   "checks": [
+    {
+     "say": "합친 칸 4개 이상",
+     "ok": true,
+     "why": "4개"
+    },
+    {
+     "say": "내용이 다 있음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년2반_주간학습안내.hwpx"
+   ]
+  },
+  {
+   "id": "H04_주간학습안내__2",
+   "usage": {
+    "input": 38,
+    "cache_write": 49971,
+    "cache_read": 538999,
+    "output": 21412,
+    "calls": 17,
+    "steps": 15,
+    "hit_step_limit": false
+   },
+   "cost": 0.022346165,
+   "seconds": 135,
+   "checks": [
+    {
+     "say": "합친 칸 4개 이상",
+     "ok": true,
+     "why": "11개"
+    },
+    {
+     "say": "내용이 다 있음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년2반_주간학습안내.hwpx"
+   ]
+  },
+  {
+   "id": "H04_주간학습안내__3",
+   "usage": {
+    "input": 30,
+    "cache_write": 41590,
+    "cache_read": 352577,
+    "output": 15410,
+    "calls": 13,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.01643252,
+   "seconds": 96,
+   "checks": [
+    {
+     "say": "합친 칸 4개 이상",
+     "ok": true,
+     "why": "11개"
+    },
+    {
+     "say": "내용이 다 있음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/3학년2반_주간학습안내_2027.4.5.hwpx"
+   ]
+  },
+  {
+   "id": "H04_주간학습안내__4",
+   "usage": {
+    "input": 28,
+    "cache_write": 44080,
+    "cache_read": 320992,
+    "output": 17426,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.017435720000000002,
+   "seconds": 111,
+   "checks": [
+    {
+     "say": "합친 칸 4개 이상",
+     "ok": true,
+     "why": "11개"
+    },
+    {
+     "say": "내용이 다 있음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "주간학습안내_3학년2반.hwpx"
+   ]
+  },
+  {
+   "id": "H04_주간학습안내__5",
+   "usage": {
+    "input": 30,
+    "cache_write": 41917,
+    "cache_read": 346069,
+    "output": 18465,
+    "calls": 13,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.017935815,
+   "seconds": 112,
+   "checks": [
+    {
+     "say": "합친 칸 4개 이상",
+     "ok": true,
+     "why": "11개"
+    },
+    {
+     "say": "내용이 다 있음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "3학년2반_주간학습안내_0405-0409.hwpx"
+   ]
+  },
+  {
+   "id": "H06_표지목차계획서__1",
+   "usage": {
+    "input": 20,
+    "cache_write": 39849,
+    "cache_read": 170369,
+    "output": 11496,
+    "calls": 8,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.012434815,
+   "seconds": 60,
+   "checks": [
+    {
+     "say": "차례",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지·목차·장마다 새 쪽 (8쪽 이상)",
+     "ok": true,
+     "why": "9쪽"
+    },
+    {
+     "say": "쪽 번호",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "목차의 쪽 번호가 실제 쪽과 맞음",
+     "ok": true,
+     "why": "어긋난 폭 [2]"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027학년도_학교안전교육_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "H06_표지목차계획서__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 37469,
+    "cache_read": 191232,
+    "output": 10393,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.011794645000000001,
+   "seconds": 75,
+   "checks": [
+    {
+     "say": "차례",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지·목차·장마다 새 쪽 (8쪽 이상)",
+     "ok": true,
+     "why": "9쪽"
+    },
+    {
+     "say": "쪽 번호",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "목차의 쪽 번호가 실제 쪽과 맞음",
+     "ok": true,
+     "why": "어긋난 폭 [2]"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027학년도_학교안전교육_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "H06_표지목차계획서__3",
+   "usage": {
+    "input": 18,
+    "cache_write": 35721,
+    "cache_read": 127568,
+    "output": 12504,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.011994605,
+   "seconds": 83,
+   "checks": [
+    {
+     "say": "차례",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지·목차·장마다 새 쪽 (8쪽 이상)",
+     "ok": true,
+     "why": "9쪽"
+    },
+    {
+     "say": "쪽 번호",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "목차의 쪽 번호가 실제 쪽과 맞음",
+     "ok": false,
+     "why": "어긋난 폭 [2, 3]"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027학년도_학교안전교육_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "H06_표지목차계획서__4",
+   "usage": {
+    "input": 32,
+    "cache_write": 42784,
+    "cache_read": 377113,
+    "output": 12949,
+    "calls": 14,
+    "steps": 12,
+    "hit_step_limit": false
+   },
+   "cost": 0.01559683,
+   "seconds": 88,
+   "checks": [
+    {
+     "say": "차례",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지·목차·장마다 새 쪽 (8쪽 이상)",
+     "ok": true,
+     "why": "9쪽"
+    },
+    {
+     "say": "쪽 번호",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "목차의 쪽 번호가 실제 쪽과 맞음",
+     "ok": true,
+     "why": "어긋난 폭 [2]"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027학년도_학교안전교육_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "H06_표지목차계획서__5",
+   "usage": {
+    "input": 26,
+    "cache_write": 42768,
+    "cache_read": 294008,
+    "output": 17784,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.01718068,
+   "seconds": 95,
+   "checks": [
+    {
+     "say": "차례",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "표지·목차·장마다 새 쪽 (8쪽 이상)",
+     "ok": true,
+     "why": "8쪽"
+    },
+    {
+     "say": "쪽 번호",
+     "ok": true,
+     "why": "1개"
+    },
+    {
+     "say": "목차의 쪽 번호가 실제 쪽과 맞음",
+     "ok": true,
+     "why": "어긋난 폭 [2]"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027학년도_학교안전교육_운영계획.hwpx"
+   ]
+  }
+ ]
+}

@@ -377,7 +377,7 @@ def k_toc(q, c, t):
     off = set()
     for title in c['titles']:
         s = squash(title)
-        m = re.search(re.escape(s) + r'[^\d가-힣]{0,200}?(\d{1,2})', pages[toc])
+        m = re.search(re.escape(s) + r'[^\d가-힣]{0,200}?(\d{1,2}?)(?=\d?\.|[^\d.]|$)', pages[toc])   # 빈칸을 뺀 글이라 "방침2" 와 다음 줄 "1." 이 붙어 있다
         at = next((i for i in range(toc + 1, len(pages)) if s in pages[i]), None)
         if not m or at is None:
             return False, '%s: %s' % (title, '목차에 쪽 번호가 없음' if not m else '본문에 없음')
@@ -434,6 +434,14 @@ def grade(case, work, said):
             elif w == 'absent':
                 p = pick(outs, c['glob'])
                 ok, why = not p, (os.path.relpath(p, work) if p else '')
+            elif w == 'no_twice':             # 서명 줄의 (서명)이나 동의 칸의 제목이 겹쳐 찍히지 않았는지
+                p = pick(outs, c['out'])
+                bad = [x for x in c['pats'] if p and re.search(x, texts[p])]
+                ok, why = bool(p) and not bad, ('겹침: ' + ', '.join(bad)) if bad else '' if p else '결과 파일 없음'
+            elif w == 'no_specs':             # 교사가 여는 폴더(맨 위, 결과 파일 옆)에 작업용 원고가 남지 않았는지
+                left = sorted({f for d in {work} | {os.path.dirname(p) for p in outs} for f in os.listdir(d)
+                               if f.endswith(('.json', '.py')) and f not in ('transcript.json', '.uploads.json')})
+                ok, why = not left, ('남음: ' + ', '.join(left)) if left else ''
             elif w in ('has', 'lacks'):
                 t, p = scope(c['in'])
                 if w == 'has' and c['in'].startswith('out:'):     # 결과가 여럿이면 적힌 글자가 다 든 파일로 본다

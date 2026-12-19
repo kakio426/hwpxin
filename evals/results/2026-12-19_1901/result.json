@@ -1,0 +1,55 @@
+{
+ "stamp": "2026-12-19_1901",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "F01_방과후신청서",
+   "usage": {
+    "input": 26,
+    "cache_write": 29271,
+    "cache_read": 211831,
+    "output": 6638,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.009098785,
+   "seconds": 52,
+   "checks": [
+    {
+     "say": "받을 것과 강좌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "개인정보 동의 칸 (보유 기간, 거부할 권리, 동의 여부)",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "서명 줄과 받는 사람",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "결과 옆에 작업용 파일을 남기지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "방과후학교_수강신청서.hwpx"
+   ]
+  }
+ ]
+}

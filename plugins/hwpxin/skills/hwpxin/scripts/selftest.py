@@ -816,6 +816,20 @@ def main():
         dump(os.path.join(tmp, '신청2.json'), {'preset': '신청서', 'title': '참가 신청서', 'body': [{'table': {'rows': [['성명', ''], ['연락처', '']]}}, {'confirm': True}]})
         out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '신청2.json'), '-o', os.path.join(tmp, '신청2.hwpx'))
         expect('동의 칸이 없습니다' in out and '작업용입니다' in out, '개인정보를 받는데 동의 칸이 없으면 알리고, 원고는 작업용이라고 알린다')
+        dump(os.path.join(tmp, '신청3.json'), {'preset': '신청서', 'title': '체험 동의서', 'body': [
+            {'table': {'rows': [[{'text': '미술', 'rows': 2}, '연락처'], ['알레르기']]}}, {'h1': '개인정보 수집·이용 동의'}, {'consent': {'목적': '안전 관리', '민감': {'항목': '알레르기'}}}, {'confirm': {'from': '보호자 (서명):'}}]})
+        out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '신청3.json'), '-o', os.path.join(tmp, '신청3.hwpx'))
+        got = ''.join(texts(os.path.join(tmp, '신청3.hwpx')))
+        expect(got.count('(서명)') == 1 and got.count('개인정보 수집·이용 동의') == 1 and '민감정보 수집·이용 동의' in got and '거부할 권리가 있습니다' in got and '"미술"' in out,
+               '서명 글자와 동의 제목을 두 번 찍지 않고, 민감정보 동의를 따로 두고, 합친 칸의 글을 알린다')
+        near = {'preset': '계획서', 'title': '안전 계획', '표지': {'org': '가람초등학교'}, '목차': 1, '장새쪽': True, 'body': [{'h1': '목적'}, {'items': ['가나다라 ' * 9] * 27}, {'h1': '방침'}, {'p': '글'}]}
+        for n in range(20, 34):                                  # 쪽이 거의 꽉 차는 길이들: 흔들리지 않는 배치를 찾거나 알린다
+            near['body'][1]['items'] = ['화재 대피 요령, 지진 시 행동 요령, 풍수해 대비, 재난 상황별 대피 훈련과 그 밖의'] * n
+            dump(os.path.join(tmp, '목차.json'), near)
+            out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '목차.json'), '-o', os.path.join(tmp, '목차.hwpx'))
+            d = H.Document(os.path.join(tmp, '목차.hwpx'))
+            same = len({LY0.estimate(d, width_k=k, body_k=b)[0]['pages'] for k, b in ((0.98, 1.01), (1.0, 1.0), (1.03, 0.97))}) == 1
+            expect(same or '한 쪽 다를 수' in out, '글자 너비가 조금 달라도 목차의 쪽 번호가 그대로거나, 아니면 알린다 (%d줄)' % n)
         dump(os.path.join(tmp, '계산.json'), {'preset': '보고서', 'title': '정산', 'body': [{'table': {'rows': [['계', '=SUM(B1:B3)']]}}]})
         out = run(os.path.join(HERE, 'newdoc.py'), os.path.join(tmp, '계산.json'), '-o', os.path.join(tmp, '계산.hwpx'), ok=(1,))
         expect('셈한 값을 적으세요' in out, '표에 계산식을 적으면 멈추고 알린다')
