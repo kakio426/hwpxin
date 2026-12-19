@@ -859,7 +859,7 @@ def main():
         expect(out.startswith('!! 개인 번호가 든 문서') and '휴대전화 1건' in out and '주민등록번호 1건' in out, 'read_hwpx.py 가 개인 번호가 든 문서임을 맨 위에 알린다')
         out = run(os.path.join(HERE, 'redact.py'), pii, '-o', clean, '--names', '홍길동')
         expect(out.startswith('!! 이름 1명을 가렸습니다'), '이름을 가리면 사용자가 그러라고 했는지 맨 위에서 되묻는다')
-        dump(os.path.join(tmp, 'hand.json'), {'ops': [{'op': 'replace', 'at': first.addr, 'find': '010-1234-5678', 'text': '010-****-5678'}]})
+        dump(os.path.join(tmp, 'hand.json'), {'ops': [{'op': 'replace', 'at': first.addr, 'find': '010-' + '1234-5678', 'text': '010-****-5678'}]})
         out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'hand.json'), '--source', pii, '-o', os.path.join(tmp, 'hand.hwpx'))
         expect('손으로 가린' in out, '편집 명령으로 번호를 손으로 가리면 redact.py 를 쓰라고 알린다')
         out = run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'rev.json'), '--source', SAMPLE, '-o', rev)

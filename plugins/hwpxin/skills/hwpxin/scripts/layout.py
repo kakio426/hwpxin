@@ -249,7 +249,8 @@ def _para_metrics(p, width, st, use_saved=True):
         first = _num(saved[0], 'vertpos')
         last = saved[-1]
         tail = max(0, _num(last, 'spacing'))
-        h = _num(last, 'vertpos') + _num(last, 'vertsize') + tail - first
+        # 줄 간격이 100% 아래면 줄 아래 간격이 음수다 (시험지의 문제 번호처럼 다음 줄과 겹쳐 놓인다)
+        h = max(_num(last, 'vertpos') + _num(last, 'vertsize') + _num(last, 'spacing') - first, 0)
         if p.tables and inline and not _deep_touched(p) and not _stale_inline(p):
             tables = 0                                   # 손대지 않은 글자처럼 놓인 표는 한글이 적어 둔 줄 높이가 맞다
         elif tables > h:
@@ -284,11 +285,11 @@ def _saved_lead(p, prev, st, body):
     if not a or (prev is not None and not b):
         return 0
     g = lambda q: st.para.get(H.attr(q.open, 'paraPrIDRef') or '', _NOPP)
-    end = (_num(b[-1], 'vertpos') + _num(b[-1], 'vertsize') + max(0, _num(b[-1], 'spacing')) + g(prev)['next']) if b else 0
+    end = (_num(b[-1], 'vertpos') + _num(b[-1], 'vertsize') + _num(b[-1], 'spacing') + g(prev)['next']) if b else 0
     d = _num(a[0], 'vertpos') - end - g(p)['prev']
     if not 100 < d < body:
         return 0
-    return _num(a[-1], 'vertpos') + _num(a[-1], 'vertsize') + max(0, _num(a[-1], 'spacing')) + g(p)['next'] - end
+    return _num(a[-1], 'vertpos') + _num(a[-1], 'vertsize') + _num(a[-1], 'spacing') + g(p)['next'] - end
 
 
 def _stale_inline(p):
@@ -453,8 +454,8 @@ def estimate(doc, wide_space=False):
                 recent.append(p)
                 continue
             splittable = p.tables and all(H.attr(t.prefix, 'pageBreak') in ('CELL', 'TABLE') for t in p.tables)
-            if splittable and h - tail <= body and all('treatAsChar="1"' in t.prefix for t in p.tables):
-                splittable = False                           # 글자처럼 놓인 표는 한글이 나누지 않고 통째로 넘긴다
+            if splittable and all('treatAsChar="1"' in t.prefix for t in p.tables):
+                splittable = False                           # 글자처럼 놓인 표는 한글이 행에서 나누지 않고 통째로 넘긴다 (한 쪽보다 커도 새 쪽에서 시작한다)
             if splittable:
                 rows = [rh for t in p.tables for rh in _row_heights(t, st)]
                 for rh in rows:
