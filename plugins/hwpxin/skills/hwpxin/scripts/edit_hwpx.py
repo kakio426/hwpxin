@@ -1232,6 +1232,70 @@ def nearby_texts(source, out=None, limit=8):
     return found
 
 
+def period_notes(written, title, source, out, own=''):
+    """적어 넣은 날짜가 공문(서식 자체와, 같은 폴더에 함께 온 같은 일의 문서)의 운영 기간 밖이면 알릴 글."""
+    from facts import held_periods, outside
+    words = [w for w in re.findall(r'[가-힣]{2,}', title or '') if not re.search(r'신청|계획|보고|안내|양식|서식|학년도|학교|붙임', w)]
+    periods = held_periods(own)
+    for t in nearby_texts(source, out) if any(re.search(r'\d', x) for _, x in written) else []:
+        if sum(w in t for w in words) * 2 >= len(words):              # 같은 폴더의 다른 일 문서와 견주지 않는다
+            periods += [p for p in held_periods(t) if p not in periods]
+    bad = outside(written, periods)
+    if not bad:
+        return ''
+    return '!! 사용자에게 꼭 알릴 것: 공문의 기간 밖인 날짜를 적었습니다\n%s\n   → 적은 값은 그대로 두고, 이 날짜가 맞는지 답에서 묻는다.' % '\n'.join('   - ' + x for x in bad)
+
+
+def written_dates(doc):
+    """이번에 글자를 넣은 칸과 문단의 (이름표, 글). 칸의 이름표는 같은 줄의 왼쪽 칸과 그 열의 머리 칸."""
+    out, seen = [], set()
+    for t, r, c in doc.cells():
+        seen.update(id(p) for p in c.paras)
+        new = [p.text() for p in c.paras if p.touched and re.search(r'\d', p.text())]
+        if not new:
+            continue
+        label = []
+        for q in H.flatten(r.cells):
+            if q is c:
+                break
+            if not any(p.touched for p in q.paras):
+                label.append(q.text())
+        rows = H.flatten(t.rows)
+        if rows and rows[0] is not r:
+            label += [q.text() for q in H.flatten(rows[0].cells) if q.col == c.col and not any(p.touched for p in q.paras)]
+        out.append((' '.join(' '.join(label).split()), '\n'.join(new)))
+    for p in all_paras(doc):
+        if id(p) not in seen and p.touched:
+            m = re.search(r'\d', p.text())
+            if m:
+                out.append((p.text()[:m.start()], p.text()))
+    return out
+
+
+def xlsx_dates(x, ops, facts):
+    """엑셀에 적어 넣은 날짜의 (이름표, 글) 과 서식의 첫 글. 이름표는 같은 행의 왼쪽과 같은 열의 위쪽 글."""
+    from xlsx import col_num
+    grid, title = {}, ''
+    first = x.sheets[0][0]
+    place = lambda sh, cell: (sh or first, int(re.sub(r'\D', '', cell)), col_num(re.sub(r'\d', '', cell).upper()))
+    for name, _ in x.sheets:
+        for addr, val, _f in x.cells(name):
+            title = title or str(val)
+            grid[place(name, addr.rpartition('!')[2])] = str(val)
+    out = []
+    for op in ops or []:
+        if op.get('op') == 'set' and isinstance(op.get('text'), str):
+            sh, _, cell = op['at'].rpartition('!')
+            s, r, c = place(sh, cell)
+            label = [v for (s2, r2, c2), v in sorted(grid.items()) if s2 == s and (r2 == r and c2 < c or c2 == c and r2 < r) and not re.search(r'\d', v)]
+            out.append((' '.join(label), facts.resolve(op['text'])))
+    return out, title
+
+
+def first_line(paras):
+    return next((p.text() for p in paras if p.text().strip()), '')
+
+
 def all_paras(doc):
     """문서의 모든 문단을 최종 순서대로 (표의 칸과 글상자 안 포함)."""
     out = []
@@ -1332,6 +1396,12 @@ def fill_xlsx(source, ops, facts, values, out):
         raise SystemExit(str(e))
     print(json.dumps({'out': os.path.abspath(out), 'ops': len(ops or []), 'unfilled': facts.unfilled},
                      ensure_ascii=False, indent=1))
+    try:
+        note = period_notes(*xlsx_dates(x, ops, facts), source=source, out=out)
+    except Exception:
+        note = ''                       # 알림을 못 만들어도 채운 파일은 그대로 전한다
+    if note:
+        print(note)
     for where, val, why in bad:
         print('문제  %s: "%s" 는 양식의 입력 규칙에 맞지 않습니다 (%s).' % (where, val, why))
     if blanked:
@@ -1410,6 +1480,10 @@ def main():
                       **({'fit': ed.fit_report} if getattr(ed, 'fit_report', None) else {})}, ensure_ascii=False, indent=1))
     if getattr(ed, 'fit_report', None):
         print('쪽 수는 화면 없이 어림한 값입니다 (여섯 번에 한 번쯤 한 쪽 차이가 납니다). 사용자에게 무엇을 줄였는지 알리고, 한글에서 열어 쪽 수를 확인해 달라고 합니다.')
+    paras = all_paras(doc)
+    note = period_notes(written_dates(doc), first_line(paras), source, a.out, '\n'.join(p.text() for p in paras if not p.touched))
+    if note:
+        print('\n' + note)
     note = H.many_forms_note(doc, spec.get('ops'))
     if note:
         print('\n' + note)

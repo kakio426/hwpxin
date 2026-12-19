@@ -264,6 +264,62 @@ def verify_text(text):
     return out
 
 
+_Y = r'(\d{4})\s*[.년]\s*(\d{1,2})\s*[.월]\s*(\d{1,2})\s*[.일]?'
+_MD = r'(\d{1,2})\s*[.월]\s*(\d{1,2})\s*[.일]'
+_WD = r'\s*(?:\([월화수목금토일](?:요일)?\))?'
+PERIOD_RE = re.compile(r'([가-힣·]+(?: [가-힣·]+)?)\s*[:：]?\s*' + _Y + _WD + r'\s*(?:~|∼|～|-|–|부터)\s*(?:(\d{4})\s*[.년]\s*)?' + _MD)
+NOT_HELD = re.compile(r'신청|접수|제출|모집|보유|보존|보관|공고|등록|응답|응모|계약|회신|작성|준비|평가|조사|투표|납부|근무|재직|경력')      # 행사가 열리는 기간이 아닌 것
+HELD_DAY = re.compile(r'희망|일자|일시|날짜|기간|방문|체험|실시|이용|대여|행사|운영|교육일')
+NOT_HELD_DAY = re.compile(r'작성|제출|기한|마감|접수|시행|회신|신청일|신청 일|오늘|생년|생일|보유|보존')
+
+
+def held_periods(text):
+    """글 안의 "운영 기간: 2027. 1. 4.(월) ~ 2027. 2. 26.(금)" 같은 기간. [(이름, 첫날, 끝날)]. 신청·접수 기간은 뺀다."""
+    out = []
+    for m in PERIOD_RE.finditer(text or ''):
+        name = ' '.join(m.group(1).split())
+        if not name.endswith('기간') or NOT_HELD.search(name):
+            continue
+        try:
+            a = datetime.date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+            b = datetime.date(int(m.group(5) or a.year), int(m.group(6)), int(m.group(7)))
+        except ValueError:
+            continue
+        if a <= b and (name, a, b) not in out:
+            out.append((name, a, b))
+    return out
+
+
+def outside(written, periods):
+    """적어 넣은 날짜 가운데 공문의 기간 밖인 것. written 은 [(이름표, 글)]. 해를 안 적은 날짜는 기간의 해로 본다."""
+    out = []
+    if not periods:
+        return out
+    years = sorted({y for _, a, b in periods for y in range(a.year, b.year + 1)})
+    for label, text in written:
+        if not HELD_DAY.search(label) or NOT_HELD_DAY.search(label):
+            continue
+        rest, found = text, []
+        for m in re.finditer(_Y, text):
+            found.append((m.group(0), [tuple(map(int, m.groups()))]))
+            rest = rest.replace(m.group(0), ' ', 1)
+        for m in re.finditer(r'(?<![\d.])' + _MD, rest):
+            found.append((m.group(0), [(y, int(m.group(1)), int(m.group(2))) for y in years]))
+        for shown, days in found:
+            cand = []
+            for d in days:
+                try:
+                    cand.append(datetime.date(*d))
+                except ValueError:
+                    pass
+            if cand and not any(a <= d <= b for d in cand for _, a, b in periods):
+                names = ', '.join('%s(%s ~ %s)' % (n, f_dateday(a.isoformat()), f_dateday(b.isoformat())) for n, a, b in periods)
+                line = '"%s" 에 적은 %s 은(는) 공문의 %s 밖입니다.' % (' '.join(label.split())[:40], shown.strip(), names)
+                if line not in out:
+                    out.append(line)
+    return out
+
+
 def unformat(text, fmt, old):
     """문서에 적힌 글자를 사실 값으로 되돌린다. (값, 경고 또는 None). 못 읽으면 FactError."""
     text = text.strip()

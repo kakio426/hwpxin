@@ -1156,6 +1156,25 @@ def main():
         pm = {'운영기간': {'source': {'doc': 0}}, '희망일': {'source': 'user'}, '작성일': {'source': 'user'}, '둘째': {'source': 'user'}}
         pn = TK.period_notes(pv, pm)
         expect(len(pn) == 1 and '희망일' in pn[0], '사용자가 정한 날짜가 공문의 운영 기간 밖이면 알리고, 작성일은 견주지 않는다')
+        FX = __import__('facts')
+        gone = '운영 기간: 2027. 1. 4.(월) ~ 2. 26.(금)\n신청 기간: 2026. 12. 1. ~ 2026. 12. 30.'
+        held = FX.held_periods(gone)
+        expect(len(held) == 1 and str(held[0][2]) == '2027-02-26', '공문의 글에서 운영 기간만 읽는다 (신청 기간은 빼고, 끝날의 해가 없으면 첫날의 해)')
+        expect([len(FX.outside([w], held)) for w in (('희망 일자', '2027. 3. 5.(금)'), ('희망 일자', '2. 19.(금)'), ('희망일', '3월 5일'), ('제출 일자', '2027. 3. 5.'), ('담당자', '2027. 3. 5.'))] == [1, 0, 1, 0, 0],
+               '희망 날짜가 기간 밖일 때만 알린다')
+        pdir = os.path.join(tmp, '기간공문')
+        os.makedirs(pdir)
+        dump(os.path.join(pdir, 'a.json'), {'preset': '계획서', 'title': '찾아가는 과학 교실 안내', 'body': [{'p': '가. 운영 기간: 2027. 1. 4.(월) ~ 2027. 2. 26.(금)'}]})
+        dump(os.path.join(pdir, 'b.json'), {'preset': '신청서', 'title': '찾아가는 과학 교실 신청서', 'body': [{'table': {'rows': [['학교명', ''], ['희망 일자', '']], 'headcol': True}}]})
+        dump(os.path.join(pdir, 'c.json'), {'ops': [{'op': 'set', 'near': '희망 일자', 'text': '2027. 3. 5.(금)'}]})
+        for n, f in (('a', '안내'), ('b', '신청서')):
+            run(os.path.join(HERE, 'newdoc.py'), os.path.join(pdir, n + '.json'), '-o', os.path.join(pdir, f + '.hwpx'))
+        edit = lambda: run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(pdir, 'c.json'), '--source', os.path.join(pdir, '신청서.hwpx'), '-o', os.path.join(pdir, '채움.hwpx'))
+        expect('기간 밖인 날짜' in edit(), '서식만 채워도 함께 온 공문의 운영 기간 밖 날짜를 알린다')
+        expect('이 문서의 기간: 운영 기간' in run(os.path.join(HERE, 'read_hwpx.py'), os.path.join(pdir, '안내.hwpx')), '공문을 읽을 때 운영 기간을 알린다')
+        dump(os.path.join(pdir, 'a.json'), {'preset': '계획서', 'title': '독서 캠프 안내', 'body': [{'p': '가. 운영 기간: 2027. 1. 4.(월) ~ 2027. 2. 26.(금)'}]})
+        run(os.path.join(HERE, 'newdoc.py'), os.path.join(pdir, 'a.json'), '-o', os.path.join(pdir, '안내.hwpx'))
+        expect('기간 밖인 날짜' not in edit(), '같은 폴더에 있어도 다른 일의 문서와는 견주지 않는다')
         vx = os.path.join(tmp, '규칙.xlsx')
         with ZF.ZipFile(xp) as zi, ZF.ZipFile(vx, 'w') as zo:
             for n in zi.namelist():

@@ -177,6 +177,15 @@ def warn_dates(texts):
         print('   → 답에 그대로 전한다 (어느 쪽이 맞는지 문서를 낸 곳에 확인하라고). 받은 문서는 고치지 않는다.\n')
 
 
+def show_periods(texts):
+    """공문의 운영 기간. 사용자가 말한 날짜와 견주라고 읽을 때 한 줄로 알린다."""
+    from facts import held_periods, f_dateday
+    got = held_periods('\n'.join(t or '' for t in texts))
+    if got:
+        print('!! 이 문서의 기간: %s. 사용자가 말한 날짜(희망일 등)가 이 밖이면 답에 꼭 알리고 맞는지 묻는다.\n' % ', '.join(
+            '%s %s ~ %s' % (n, f_dateday(x.isoformat()), f_dateday(y.isoformat())) for n, x, y in got[:4]))
+
+
 def other_format(a):
     """본문(.odt), 엑셀(.xlsx), PDF 는 글자와 주소만 보여 준다."""
     import json
@@ -227,6 +236,7 @@ def other_format(a):
                           for i, (ad, t, _) in enumerate(items, 1)}, ensure_ascii=False, indent=1))
         return
     warn_dates(t for _, t, _ in all_items)
+    show_periods(t for _, t, _ in all_items)
     if not a.at and not a.find:
         print(kind)
     for ad, t, mark in items:
@@ -310,6 +320,7 @@ def main():
         if not (a.find and a.facts):
             from edit_hwpx import all_paras
             warn_dates(p.shown() for p in all_paras(doc))
+            show_periods(p.shown() for p in all_paras(doc))
         if a.form:
             import form
             print('\n'.join(form.report(doc, a.width)[0]))

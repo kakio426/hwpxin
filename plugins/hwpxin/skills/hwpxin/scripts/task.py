@@ -550,11 +550,18 @@ def check(task):
     if loose:
         notes.append('풀어 쓴 값이라 인용문과 자동으로 맞춰 보지 못한 사실 %d개 (뜻이 맞는지 직접 확인): %s' % (len(loose), ', '.join(loose)))
     # 받은 공문 자체의 검산
+    read = not any(isinstance(v, list) and len(v) == 2 and isinstance((meta.get(k) or {}).get('source'), dict) for k, v in values.items())
+    held = []                           # 기간을 사실로 적지 않았어도 공문의 글에서 찾아 견준다
     for i in range(len(task.meta.get('inbound') or [])):
         doc = task.inbound(i)
+        if read:
+            held += F.held_periods('\n'.join(p.text() for p in (doc.paras if isinstance(doc, (OdtDoc, XlsxDoc)) else all_paras(doc))))
         for p in (doc.paras if isinstance(doc, (OdtDoc, XlsxDoc)) else all_paras(doc)):
             for msg in F.verify_text(p.text()):
                 notes.append('받은 공문 %d번 %s: %s' % (i, p.addr, msg))
+    mine = [(k, F.f_dateday(str(x)[:10])) for k, v in sorted(values.items()) if (meta.get(k) or {}).get('source') == 'user' and (meta.get(k) or {}).get('kind') != 'deadline'
+            for x in (v if isinstance(v, list) else [v]) if re.match(r'\d{4}-\d{2}-\d{2}', str(x))]
+    notes += ['날짜 ' + x + ' 맞는지 사용자에게 확인한다.' for x in F.outside(mine, held)]
     return problems, notes, cited
 
 
