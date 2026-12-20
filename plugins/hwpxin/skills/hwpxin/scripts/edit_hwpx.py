@@ -21,6 +21,7 @@
 import argparse
 import collections
 import json
+import math
 import os
 import re
 import sys
@@ -638,11 +639,12 @@ class Editor:
             now, fill = target, 1.0
         same = collections.Counter(did)                  # 같은 일을 여러 번 했으면 한 줄로 ("줄 간격을 5 줄임 (4번)")
         did = ['%s (%d번)' % (d, same[d]) if same[d] > 1 else d for d in dict.fromkeys(did)]
+        over = self.lines_over(now, fill, target) if now > target else ''
         if now > target and not op.get('best'):
             raise H.EditError('%s: 모양을 한계까지 줄여도 %d쪽에 들어가지 않습니다 (어림으로 %d쪽, 마지막 쪽이 %d%% 참. 지금은 %d쪽). '
-                              '글자 크기와 간격을 더 줄이면 읽기 어려워집니다. 글을 줄이거나 %d쪽으로 두자고 사용자에게 권합니다. 문서는 바꾸지 않았습니다. '
+                              '%s글자 크기와 간격을 더 줄이면 읽기 어려워집니다. 글을 줄이거나 %d쪽으로 두자고 사용자에게 권합니다. 문서는 바꾸지 않았습니다. '
                               '넘치는 양이 마지막 쪽의 10%% 아래면 어림이 틀렸을 수 있으니, "best": true 를 더해 줄일 수 있는 만큼 줄인 문서를 만들고 한글에서 쪽 수를 봐 달라고 합니다.'
-                              % (where, target, now, round(fill * 100), before, now))
+                              % (where, target, now, round(fill * 100), before, over, now))
         self.fit_report = {'목표 쪽 수': target, '고치기 전(어림)': before, '고친 뒤(어림)': now, '한 일': did or ['이미 들어가 있어 바꾸지 않음']}
         multi = any(int(n) > 1 for sec in doc.sections if not sec.deleted for n in re.findall(r'<hp:colPr\b[^>]*colCount="(\d+)"', sec.xml()))
         if now <= target and multi:              # 여러 단은 단마다 채워지는 것을 어림해서 한 쪽쯤 틀리는 일이 잦다
@@ -652,7 +654,25 @@ class Editor:
             self.fit_report['아슬아슬함'] = ('어림으로는 %d쪽이지만 마지막 쪽이 꽉 찼습니다. 한글에서는 한두 줄이 다음 쪽으로 넘어갈 수 있습니다. '
                                         '글을 두세 줄 더 줄일 수 있으면 줄이고, 아니면 사용자에게 이것을 알립니다.' % now)
         if now > target:
-            self.fit_report['못 맞춤'] = '한계까지 줄였지만 어림으로는 %d쪽이고 마지막 쪽이 %d%% 찹니다. 사용자에게 이것을 알리고 한글에서 쪽 수를 봐 달라고 합니다.' % (now, round(fill * 100))
+            self.fit_report['못 맞춤'] = '한계까지 줄였지만 어림으로는 %d쪽이고 마지막 쪽이 %d%% 찹니다. %s사용자에게 이것을 알리고 한글에서 쪽 수를 봐 달라고 합니다.' % (now, round(fill * 100), over)
+
+    def lines_over(self, now, fill, target):
+        """목표 쪽을 넘친 양을 글줄 수로 알린다 (몇 %% 찼다고만 하면 얼마나 줄일지 몰라 조금씩 여러 번 줄이게 된다)."""
+        import layout as LY
+        est = LY.estimate(self.doc)
+        header = self.doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
+        size = {}
+        for m in re.finditer(r'<hh:charPr\b([^>]*)>', header):
+            i, h = re.search(r'\sid="(\d+)"', m.group(1)), re.search(r'\sheight="(\d+)"', m.group(1))
+            if i and h:
+                size[i.group(1)] = int(h.group(1))
+        used = collections.Counter()
+        for p in all_paras(self.doc):
+            i = re.search(r'<hp:run charPrIDRef="(\d+)"', p.own())
+            used[size.get(i.group(1), 1000) if i else 1000] += len(p.text().strip())
+        one = (used.most_common(1)[0][0] if used else 1000) * 1.6
+        n = max(1, int(math.ceil((now - target - 1 + fill) * est[-1]['body'] / one)))
+        return '본문 글줄로 약 %d줄이 넘칩니다. 글을 줄인다면 한 번에 %d줄쯤 줄입니다 (문장을 짧게 해 줄 수 자체가 줄어야 합니다). ' % (n, n + 3)
 
     def op_import(self, op, where):
         """다른 한글 문서의 문단들을 가져와 붙인다. 가져오기 전에 그 문서에 ops 를 먼저 적용할 수 있다."""
@@ -1438,6 +1458,30 @@ def finish_objects(ed, ops, path):
     return O.embed(os.path.abspath(path), ed.objects, only=found, marks=False), bad
 
 
+# "※ 제출 시 파란색 예시문구 삭제", "<제출 시 작성 유의사항 삭제>" 처럼 낼 때 지우라는 안내
+DROP_LINE = re.compile(r'제출\s*(?:시|할\s*때|전)[^\n]{0,25}(?:삭제|지우|지워|지울)|(?:안내|예시|유의\s*사항|작성\s*요령)\s*(?:문구|글|상자|내용)?\S{0,2}\s*(?:는|은|를|을)?\s*(?:모두\s*)?(?:삭제|지우고|지운\s*뒤)')
+
+
+def guide_left(doc):
+    """제출할 때 지우라는 안내가 손대지 않고 남은 곳: [(지우는 명령, 글)]."""
+    out = []
+    for sec in doc.sections:
+        if sec.deleted:
+            continue
+        for top in H.flatten(sec.paras):
+            hit = [p for p in H.walk_paras(top) if not p.touched and DROP_LINE.search(p.text())]
+            if not hit or not top.addr or top.addr.endswith('+'):
+                continue
+            words = sum(len(p.text().strip()) for p in H.walk_paras(top))
+            boxes = [c for t in top.tables for r in H.flatten(t.rows) for c in H.flatten(r.cells)]
+            # 안내만 든 문단이나 한 칸짜리 안내 상자는 통째로, 다른 글과 함께 있으면 그 줄만
+            if (hit[0] is top and not top.tables) or (hit[0] is not top and len(boxes) == 1 and words < 1200):
+                out.append(({'op': 'delete', 'at': top.addr}, hit[0].text().strip()))
+            else:
+                out += [({'op': 'set', 'at': p.addr, 'text': ''}, p.text().strip()) for p in hit if p.addr]
+    return out
+
+
 def untouched(doc):
     """손대지 않아 원본 글자가 그대로 남은 문단."""
     out = []
@@ -1536,7 +1580,7 @@ def main():
             facts = Facts(values, meta)
             doc, ed = apply_ops(source, list(ops or []) + [fix], facts, spec.get('keep_header', True), base_dir=base)
         doc.save(a.out, clean_meta=not a.keep_meta)
-        math, bad_math = finish_objects(ed, spec.get('ops'), a.out)
+        formulas, bad_math = finish_objects(ed, spec.get('ops'), a.out)
         left = untouched(doc)
     except (H.EditError, FactError) as e:
         raise SystemExit(str(e))
@@ -1557,8 +1601,8 @@ def main():
     if hand_masked(spec.get('ops')):
         print('\n!! 번호를 손으로 가린 명령이 있습니다. 개인정보 가리기는 redact.py 로 한다 (문서 안 미리보기 글자와 문서 정보까지 지운다). '
               '이 파일은 버리고 redact.py 로 다시 만든다. 사용자에게 답할 때 가린 원래 번호를 다시 적지 않는다.')
-    if math:
-        print('\n글에 적은 $…$ %d개를 한글 수식으로 넣었습니다.' % math)
+    if formulas:
+        print('\n글에 적은 $…$ %d개를 한글 수식으로 넣었습니다.' % formulas)
     for x in bad_math:
         print('\n$ 표시를 글자 그대로 두었습니다: ' + x)
     if order_note:
@@ -1569,6 +1613,11 @@ def main():
         print('\n안내 문구의 색·기울임 대신 보통 글자 모양으로 넣은 곳 (모양을 그대로 두려면 명령에 "keep_style": true): ' + ', '.join(ed.restyled))
     if ed.renumbered:
         print('\n복제한 문단의 번호 기호를 앞 번호 다음 것으로 올린 곳 %d개 (뒤에 원래 있던 번호는 그대로이니 한글에서 확인)' % len(ed.renumbered))
+    drop = guide_left(doc)
+    if drop:
+        print('\n!! 양식이 제출할 때 지우라고 한 안내가 남아 있습니다. 교사에게 미루지 말고, 아래 명령을 더해 원본에서 다시 만듭니다 (안내에 적힌 할 일은 답에서 알립니다):')
+        for op, t in drop:
+            print('  %s   ← "%s"' % (json.dumps(op, ensure_ascii=False), t[:60]))
     if left:
         print('\n손대지 않아 원본 글자가 그대로 남은 곳 (! 는 숫자가 들어 있어 이전 문서의 날짜·인원·연락처일 수 있는 곳):')
         order = stale + [x for x in left if x not in stale]

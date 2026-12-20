@@ -19,6 +19,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hwp5
+from docmerge import image_size
 from hwp5 import Reader, color, ctrl_id, para_lists, parse_para
 
 NS = ('xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" '
@@ -716,6 +717,14 @@ class Converter:
         cl, ct, crr, cb = crop
         if crr <= cl or cb <= ct:
             cl, ct, crr, cb = 0, 0, ow, oh
+        # 그림 원본의 크기. 자르기 자리와 같은 자로 적는다 (orgSz 를 적으면 자른 범위보다 작아져 그림이 줄어 보인다)
+        dw, dh = crr, cb
+        px = image_size(self.images[item['id']][2])
+        if px and px[0] and px[1]:
+            pw, ph = px[0] * 75, px[1] * 75
+            whole = cl <= 0 and ct <= 0 and abs(crr / cb - pw / ph) < 0.02 * pw / ph
+            if not whole and pw >= crr and ph >= cb:
+                dw, dh = pw, ph                      # 일부만 잘라 쓴 그림
         return ('<hp:pic %s href="" groupLevel="0" instid="%d" reverse="0"><hp:offset x="0" y="0"/>'
                 '<hp:orgSz width="%d" height="%d"/><hp:curSz width="%d" height="%d"/><hp:flip horizontal="0" vertical="0"/>'
                 '<hp:rotationInfo angle="0" centerX="%d" centerY="%d" rotateimage="1"/><hp:renderingInfo>'
@@ -726,7 +735,7 @@ class Converter:
                 '<hp:imgClip left="%d" right="%d" top="%d" bottom="%d"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>'
                 '<hp:imgDim dimwidth="%d" dimheight="%d"/><hp:effects/>%s</hp:pic>' % (
                     self.wrap_attrs(c, 'PICTURE'), self.nid(), ow, oh, w, h, w // 2, h // 2, w / ow, h / oh, name,
-                    ow, ow, oh, oh, cl, crr, ct, cb, ow, oh, self.sz_pos(c)))
+                    ow, ow, oh, oh, cl, crr, ct, cb, dw, dh, self.sz_pos(c)))
 
     # ── 구역
     def section(self, top):

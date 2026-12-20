@@ -516,5 +516,5 @@ def estimate(doc, wide_space=False, width_k=1.0, body_k=1.0):
                 if advance():
                     pages += 1
         body = full_body
-        out.append({'section': s.index, 'pages': pages, 'starts': starts, 'gaps': gaps, 'alone': alone, 'carry': carry, 'last_fill': round(used / float(body), 2)})
+        out.append({'section': s.index, 'pages': pages, 'starts': starts, 'gaps': gaps, 'alone': alone, 'carry': carry, 'last_fill': round(used / float(body), 2), 'body': body})
     return out

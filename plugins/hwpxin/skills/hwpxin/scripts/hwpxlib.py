@@ -122,6 +122,8 @@ def esc(text):
 
 def unesc(text):
     text = text.replace('<hp:lineBreak/>', '\n').replace('<hp:tab/>', '\t')
+    if 'Space' in text:                  # 묶음 빈칸·고정폭 빈칸도 빈칸이다 (버리면 낱말이 붙어 읽힌다)
+        text = re.sub(r'<hp:(?:nb|fw)Space\b[^>]*/>', ' ', text)
     text = re.sub(r'<[^>]+>', '', text)
     return text.replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"').replace('&apos;', "'").replace('&amp;', '&')
 
