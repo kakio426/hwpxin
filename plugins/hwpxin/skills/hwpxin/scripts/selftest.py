@@ -1073,7 +1073,7 @@ def main():
         bp_ = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t>- </hp:t></hp:run><hp:run charPrIDRef="2"><hp:t>00구입 0000원</hp:t></hp:run></hp:p>')
         bp_.set_text('- 코딩 교구 구입')
         expect(bp_.text().count('-') == 1, '양식에 남긴 글머리표와 같은 표로 시작하는 글은 표를 한 번만 찍는다 ("- - 구입" 이 되지 않게)')
-        import edit_hwpx as EH, facts as FA
+        import edit_hwpx as EH, facts as FA, tablelib as T_
         gd = H.Document(SAMPLE)
         ghd = gd.files['Contents/header.xml'].decode('utf-8')
         gp = next(p_ for p_ in gd.sections[0].paras if len(p_.text().strip()) > 10 and not p_.tables)
@@ -1096,6 +1096,31 @@ def main():
         gdoc2, _ = EH.apply_ops(gpath, [{'op': 'clone', 'at': gaddr, 'runs': {'0': '○ 우수사항 한 줄'}}], FA.Facts({}, {}))
         expect(not any(nid in q.own() for q in gdoc2.sections[0].paras if '우수사항' in q.text()),
                '복제하며 runs 로 넣은 글도 청색 안내 문구 모양을 물려받지 않는다')
+        gdoc6, _ = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '○ 첫째 성과\n○ 둘째 성과\n○ 셋째 성과'}], FA.Facts({}, {}))
+        gl = [q for q in H.flatten(gdoc6.sections[0].paras) if '째 성과' in q.text()]
+        expect([q.text().strip() for q in gl] == ['○ 첫째 성과', '○ 둘째 성과', '○ 셋째 성과'] and not any(nid in q.own() or 'lineBreak' in q.own() for q in gl),
+               '본문 문단에 글머리표 줄을 여럿 넣으면 줄마다 문단이 된다 (둘째 줄부터 들여쓰기가 어긋나지 않게)')
+        gdoc7, _ = EH.apply_ops(gpath, [{'op': 'set', 'at': gaddr, 'text': '주소는 가온시\n가람로 1'}], FA.Facts({}, {}))
+        expect('lineBreak' in gdoc7.find(gaddr).own(), '글머리표가 없는 줄바꿈은 한 문단 안의 줄바꿈으로 둔다')
+        # 안내 문구뿐인 빈 양식: 큰 제목 한 줄의 크기를 본문으로 보지 않는다
+        ed7 = EH.Editor(H.Document(gpath), FA.Facts({}, {}))
+        big = T_.char_with_shape(ed7.doc, gid, size=(False, 20), force=True)
+        ed7._runs = [(big, 30, 30), (nid, 120, 120), (nid, 90, 90)]
+        hd7 = ed7.doc.files['Contents/header.xml'].decode('utf-8')
+        hgt = lambda h, i: re.search(r'height="(\d+)"', re.search(r'<hh:charPr\b[^>]*?\sid="%s"[^>]*>' % i, h).group(0)).group(1)
+        got7 = ed7.body_style({nid})
+        expect(got7 != nid and hgt(ed7.doc.files['Contents/header.xml'].decode('utf-8'), got7) == hgt(hd7, nid),
+               '빈 양식에 채운 글은 안내 문구의 본문 크기를 따른다 (맨 위 제목의 20pt 가 아니라)')
+        sdoc = H.Document(gpath)
+        sdoc.find(gaddr).set_text('00구입 0000원×0회')
+        spath = os.path.join(tmp, 'sample_value.hwpx'); sdoc.save(spath)
+        one = lambda ops: EH.apply_ops(spath, ops, FA.Facts({}, {}))[0].find(gaddr).own()
+        expect(nid not in one([{'op': 'replace', 'at': gaddr, 'find': '00구입 0000원×0회', 'text': '교구 구입 25,000원×50개'}])
+               and nid in one([{'op': 'replace', 'at': gaddr, 'find': '00구입', 'text': '교구 구입'}]),
+               '파란 보기 값을 replace 로 다 바꾸면 보통 글자 모양이 된다 (덜 바꾼 보기는 그대로)')
+        bn = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t> ※ </hp:t></hp:run><hp:run charPrIDRef="2"><hp:t>우수사항을 작성</hp:t></hp:run></hp:p>')
+        bn.set_text('○ 잘된 점')
+        expect(bn.text().strip() == '○ 잘된 점', '다른 글머리표를 달고 온 글이면 안내 문구의 ※ 를 남기지 않는다')
         bo = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t> ○ </hp:t></hp:run></hp:p>')
         bo.set_text('기대효과 문장')
         expect(bo.text().strip().startswith('○'), '글머리표만 든 문단에 글을 넣어도 표가 남는다')

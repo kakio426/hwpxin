@@ -39,6 +39,7 @@ class Editor:
         self.doc, self.facts = doc, facts
         self.kept_seal, self.restyled = [], []
         self.cloned, self.renumbered = [], []
+        self._runs = None                # 고치기 전 본문의 (글자 모양, 글자 수, 문단 글자 수)
         self.made_tables = []
         self.objects = []                # 저장한 뒤 넣을 차트·그림
         self.count = {'set': 0, 'replace': 0, 'check': 0, 'pick': 0, 'sort': 0, 'align': 0, 'shape': 0, 'page': 0, 'fit': 0, 'import': 0, 'image': 0, 'chart': 0, 'columns': 0, 'tabstop': 0, 'mark': 0, 'merge': 0, 'split': 0, 'table': 0, 'clone': 0, 'fill': 0, 'keep': 0, 'delete': 0}
@@ -55,6 +56,10 @@ class Editor:
             if 'cells' in op:
                 raise H.EditError('%s: cells 는 표의 행에 씁니다. 문단에는 text 나 runs 를 씁니다.' % where)
             old = node.text()
+            if not looks_guide(old):             # 한 칸이 여러 줄인 보기("- 협의회비" / "0000원×0명")는 칸 전체로 본다
+                cell = next((c for _, _, c in self.doc.cells() if any(q is node for q in H.flatten(c.paras))), None)
+                if cell is not None and SAMPLE_VALUE.search(cell.text()):
+                    old = cell.text()
             if 'runs' in op:
                 node.set_runs({int(k): self.val(v) for k, v in op['runs'].items()})
                 if not op.get('keep_style') and any(str(self.val(v) or '').strip() for v in op['runs'].values()) and looks_guide(old):
@@ -62,9 +67,11 @@ class Editor:
             if 'text' in op:
                 if 'runs' in op:
                     raise H.EditError('%s: text 와 runs 는 함께 쓸 수 없습니다.' % where)
-                node.set_text(self.val(op['text']))
-                if not op.get('keep_style') and str(self.val(op['text']) or '').strip() and looks_guide(old):
-                    self.unguide_para(node)
+                text = self.val(op['text'])
+                for q, line in self.split_items(node, text):
+                    q.set_text(line)
+                    if not op.get('keep_style') and str(line or '').strip() and looks_guide(old):
+                        self.unguide_para(q)
         elif isinstance(node, H.ParaHolder):
             if 'text' not in op:
                 raise H.EditError('%s: 칸에는 text 를 씁니다. 칸 안의 특정 문단은 주소 끝에 .p0 을 붙여 가리킵니다.' % where)
@@ -83,6 +90,23 @@ class Editor:
         else:
             raise H.EditError('%s: 표 전체나 구역에는 글자를 넣을 수 없습니다. 칸이나 문단을 가리키세요.' % where)
         return True
+
+    def split_items(self, para, text):
+        """본문 문단에 글머리표로 시작하는 줄을 여럿 넣으면 줄마다 문단을 하나씩 만든다: [(문단, 글)].
+        한 문단 안에서 줄만 바꾸면 둘째 줄부터 내어쓰기 자리로 밀려 글머리표가 어긋난다."""
+        lines = [x for x in str(text or '').split('\n') if x.strip()]
+        if len(lines) < 2 or not all(H.ITEM.match(x) for x in lines):
+            return [(para, text)]
+        if para.tables or re.search(r'<hp:(?:lineBreak|header|footer|pic|container|rect|equation|chart|fieldBegin|bookmark|footNote|endNote|insertBegin|deleteBegin)\b', para.own()):
+            return [(para, text)]
+        out = [(para, lines[0])]
+        for line in lines[1:]:
+            c = H.clone_node(para)
+            c.open = re.sub(r'\b(pageBreak|columnBreak)="1"', r'\1="0"', c.open)
+            out.append((c, line))
+        for (a, _), (b, _) in zip(out, out[1:]):
+            a.after.insert(0, b)
+        return out
 
     SEAL = re.compile(r'\((?:인|서명|직인|서명또는인|인또는서명|서명또는날인|印)\)')
 
@@ -132,25 +156,62 @@ class Editor:
         ids = set(i for x in parts for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', x))
         if not guide or not ids or not ids <= guide:
             return
-        header = self.doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
-        height = {m.group(1): int(m.group(2)) for m in re.finditer(r'<hh:charPr\b[^>]*?\sid="(\d+)"[^>]*?\sheight="(\d+)"', header)}
-        if not height:
-            height = {m.group(2): int(m.group(1)) for m in re.finditer(r'<hh:charPr\b[^>]*?\sheight="(\d+)"[^>]*?\sid="(\d+)"', header)}
-        used = collections.Counter()
-        for sec in self.doc.sections:
-            for p in sec.paras:
-                if p.text().strip():
-                    for i in re.findall(r'<hp:run charPrIDRef="(\d+)"', p.own()):
-                        if i not in guide:
-                            used[i] += len(p.text())
-        if not used:
+        cell = next((c for _, _, c in self.doc.cells() if any(q is para for q in H.flatten(c.paras))), None)
+        plain = (self.plain_style(cell, guide) if cell is not None else None) or self.body_style(guide)
+        if plain is None:
             return
-        # 안내 문구의 크기는 안내용이라(작게 쓰거나 빈 줄에 아무렇게나 남는다) 본문에서 가장 많이 쓴 크기를 따른다
-        want = height.get(used.most_common(1)[0][0], 1000)
-        plain = min(used, key=lambda i: (abs(height.get(i, 1000) - want), -used[i]))
         para.parts = [re.sub(r'(<hp:run charPrIDRef=")(\d+)(")', lambda m: m.group(1) + plain + m.group(3), x)
                       if isinstance(x, str) else x for x in para.parts]
-        self.restyled.append(para.addr or '문단')
+        if not (para.addr or '').endswith('+'):          # 줄을 나누며 만든 문단은 원래 문단 주소 하나로 알린다
+            self.restyled.append(para.addr or '문단')
+
+    def note_runs(self):
+        """고치기 전 본문에 쓰인 글자 모양을 적어 둔다 (안내 문구를 지우거나 바꾼 뒤에는 원래 크기를 알 수 없다)."""
+        self._runs = []
+        for sec in self.doc.sections:
+            for p in sec.paras:
+                own, whole = p.own(), len(p.text().strip())
+                for m in re.finditer(r'<hp:run charPrIDRef="(\d+)"[^>]*?(?:/>|>(.*?)</hp:run>)', own, re.S):
+                    words = ''.join(re.findall(r'<hp:t\b[^>]*>(.*?)</hp:t>', m.group(2) or '', re.S))
+                    self._runs.append((m.group(1), len(re.sub(r'<[^>]+>', '', words).strip()), whole))
+
+    def body_style(self, guide):
+        """본문 글에 쓸 보통 글자 모양 번호. 크기는 글이 가장 많은 크기를 따르고, 그 크기의 보통 모양이 없으면 만든다."""
+        if self._runs is None:
+            self.note_runs()
+        header = self.doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
+        height, bold = {}, set()
+        for m in re.finditer(r'<hh:charPr\b([^>]*)>(.*?)</hh:charPr>', header, re.S):
+            i, h = re.search(r'\sid="(\d+)"', m.group(1)), re.search(r'\sheight="(\d+)"', m.group(1))
+            if i:
+                height[i.group(1)] = int(h.group(1)) if h else 1000
+                if '<hh:bold' in m.group(2):
+                    bold.add(i.group(1))
+        written, seen = collections.Counter(), collections.Counter()
+        size, lines, every = collections.Counter(), 0, collections.Counter()
+        for i, n, whole in self._runs or []:
+            every[height.get(i, 1000)] += n
+            if i in guide:
+                continue
+            seen[i] += 1
+            if n:
+                written[i] += n
+                size[height.get(i, 1000)] += n
+                lines += whole >= 15
+        if not seen:
+            return None
+        # 글이 거의 안내 문구뿐인 빈 양식에서는 제목 한 줄이 '가장 많이 쓴 글'이 되어 버린다. 그때는 안내 문구까지 세어 크기를 정한다.
+        # 본문이 넉넉하면 안내 문구의 크기는 보지 않는다 (안내용이라 작게 쓰는 일이 많다).
+        size = size if lines >= 3 and sum(size.values()) * 2 >= sum(every.values()) else every
+        if not +size:
+            return None
+        want = max(size, key=lambda h: (size[h], -h))
+        rank = lambda i: (i in bold, -written[i], -seen[i], int(i))
+        same = [i for i in seen if height.get(i, 1000) == want and i not in bold]
+        if same:
+            return min(same, key=rank)
+        near = min(seen, key=lambda i: (i in bold, abs(height.get(i, 1000) - want), -written[i]))
+        return T.char_with_shape(self.doc, near, size=(False, want / 100.0), force=True)
 
     def plain_style(self, cell, guide):
         """같은 표에서 값이 들어갈 칸이 쓰는 보통 글자 모양: 빈 칸들의 것을 먼저 보고, 없으면 표에서 가장 흔한 것."""
@@ -989,7 +1050,10 @@ class Editor:
         if paras is None:
             raise H.EditError('%s: replace 는 문단이나 칸에 씁니다.' % where)
         for p in paras:
+            old = p.text()
             if p.replace_text(find, new) >= 0:
+                if not op.get('keep_style') and SAMPLE_VALUE.search(old) and not SAMPLE_VALUE.search(p.text()):
+                    self.unguide_para(p)         # 보기 값을 실제 값으로 바꿨으면 보기의 파란색을 물려받지 않는다
                 return
         shown = ' / '.join(p.text() for p in paras)
         raise H.EditError('%s: "%s" 을 찾지 못했습니다. 그 자리의 글자: "%s"' % (where, find, shown[:120]))
@@ -1180,7 +1244,7 @@ class Editor:
                        'import': {'op', 'source', 'from', 'to', 'after', 'before', 'ops', 'page_break', 'column_break', 'as'},
                        'fill': {'op', 'from', 'to', 'items', 'rows'},
                        'keep': {'op', 'from', 'to', 'at', 'with_next', 'lines'},
-                       'replace': {'op', 'at', 'near', 'side', 'find', 'text'},
+                       'replace': {'op', 'at', 'near', 'side', 'find', 'text', 'keep_style'},
                        'check': {'op', 'at', 'near', 'side', 'choose', 'mark', 'keep_others'},
                        'delete': {'op', 'at', 'from', 'to', 'grow'}}[kind]
             extra = set(op) - allowed
@@ -1307,7 +1371,9 @@ def all_paras(doc):
     return out
 
 
-GUIDE_WORDS = re.compile(r'^\s*[※*]|작성|기재|입력|예시|삭제|참고하여|이곳에|여기에')
+# 값 자리만 잡은 보기 (00구입 0000원×0회)
+SAMPLE_VALUE = re.compile(r'(?<![\d,])0{2,}\s*(?:원|구입|명|회)|[×xX*]\s*0+\s*(?:원|개|명|회)')
+GUIDE_WORDS = re.compile(r'^\s*[※*]|작성|기재|입력|예시|삭제|참고하여|이곳에|여기에|' + SAMPLE_VALUE.pattern)
 
 
 def looks_guide(old):
@@ -1336,6 +1402,7 @@ def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
         sec.carry = keep_header
     ed = Editor(doc, facts)
     ed.base_dir = base_dir or os.path.dirname(os.path.abspath(source))
+    ed.note_runs()
     ed.run(ops or [])
     ed.renumber_clones()
     return doc, ed

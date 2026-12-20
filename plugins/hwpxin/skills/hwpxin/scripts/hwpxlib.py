@@ -166,6 +166,10 @@ class Node:
         return ''.join(out)
 
 
+# 글머리표나 번호로 시작하는 줄
+ITEM = re.compile(r'\s*(?:[○●◯ㅇ□■▪◦•·‧∙◆◇▶▷※☞❍➤]\s*\S|[-–*]\s+\S|\d{1,2}[.)]\s+\S|[가-하][.)]\s+\S|[①-⑳]\s*\S)')
+
+
 def emit_all(nodes):
     return ''.join(n.emit() for n in nodes)
 
@@ -435,6 +439,9 @@ class Para(Node):
         mark = ''.join(t for i, (_, t) in enumerate(sl) if i < d and i not in mapping).strip()
         if mark and str(text).lstrip().startswith(mark):
             text = str(text).lstrip()[len(mark):].lstrip()
+        elif mark and not WORD.search(mark) and len(mark) <= 2 and ITEM.match(str(text)):
+            # 다른 글머리표를 달고 온 글이면 옛 표를 지운다 ("※ ○ 잘된 점" 이 되지 않게)
+            mapping.update((i, '') for i in range(d))
         own = sl[d][1] if 0 <= d < len(sl) else ''
         if own.strip() and not WORD.search(own) and str(text).strip() and not str(text).lstrip().startswith(own.strip()) \
                 and not (_numbered(own) and _numbered(str(text))):
