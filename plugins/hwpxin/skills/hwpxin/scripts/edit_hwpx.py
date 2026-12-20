@@ -70,7 +70,10 @@ class Editor:
                     raise H.EditError('%s: text 와 runs 는 함께 쓸 수 없습니다.' % where)
                 text = self.val(op['text'])
                 for q, line in self.split_items(node, text):
+                    was = q.text()
                     q.set_text(line)
+                    if str(line or '').strip() and not op.get('keep_style'):
+                        self.unsqueeze(q, was)
                     if not op.get('keep_style') and str(line or '').strip() and looks_guide(old):
                         self.unguide_para(q)
         elif isinstance(node, H.ParaHolder):
@@ -91,6 +94,31 @@ class Editor:
         else:
             raise H.EditError('%s: 표 전체나 구역에는 글자를 넣을 수 없습니다. 칸이나 문단을 가리키세요.' % where)
         return True
+
+    def unsqueeze(self, para, old):
+        """한 줄에 넣으려고 자간을 심하게 좁힌 글(-8% 아래)에 더 짧은 글을 넣었으면, 같은 문단의 덜 좁힌 자간으로 되돌린다."""
+        if len(para.text().strip()) >= len(old.strip()):
+            return
+        header = self.doc.files.get('Contents/header.xml', b'').decode('utf-8', 'replace')
+
+        def gap(i):
+            m = re.search(r'<hh:charPr\b[^>]*?\sid="%s"[^>]*>.*?</hh:charPr>' % i, header, re.S)
+            m = m and re.search(r'<hh:spacing\b[^>]*?hangul="(-?\d+)"', m.group(0))
+            return int(m.group(1)) if m else 0
+        ids = set(re.findall(r'<hp:run charPrIDRef="(\d+)"', para.own()))
+        mild = max([gap(i) for i in ids if gap(i) <= 0] or [0])
+        if mild < -15:                                   # 줄 전체가 눌려 있으면 -5 로. 제목처럼 조금 좁힌 것은 그 학교가 정한 모양이라 둔다
+            mild = -5
+        new = {i: T.char_with_shape(self.doc, i, spacing=(False, mild)) for i in ids if gap(i) < -8 and gap(i) < mild}
+        if new:
+            para.parts = [re.sub(r'(<hp:run charPrIDRef=")(\d+)(")', lambda m: m.group(1) + new.get(m.group(2), m.group(2)) + m.group(3), x)
+                          if isinstance(x, str) else x for x in para.parts]
+
+    def close_gaps(self, ops):
+        """내용을 크게 지운 상자는 지운 만큼 높이를 줄인다 (한글은 저장된 칸 높이를 지켜 큰 빈자리가 남는다). fit 이 있으면 거기서 한다."""
+        cut = [o for o in ops if isinstance(o, dict) and o.get('op') == 'delete' and re.search(r'\.c\d+\.p\d+', str(o.get('at') or o.get('from') or ''))]
+        if cut and getattr(self, 'needs', None) and not any(isinstance(o, dict) and o.get('op') == 'fit' for o in ops):
+            self.closed = T.shrink_cells(self.doc, self.needs, least=4000)
 
     def split_items(self, para, text):
         """본문 문단에 글머리표로 시작하는 줄을 여럿 넣으면 줄마다 문단을 하나씩 만든다: [(문단, 글)].
@@ -1238,7 +1266,7 @@ class Editor:
             raise H.EditError('%s: 지운 곳에는 글자를 넣을 수 없습니다.' % where)
 
     def run(self, ops):
-        if any(isinstance(op, dict) and op.get('op') == 'fit' for op in ops):
+        if any(isinstance(op, dict) and op.get('op') == 'fit' for op in ops) or any(isinstance(o, dict) and o.get('op') == 'delete' and '.c' in str(o.get('at') or o.get('from') or '') for o in ops):
             self.needs = T.cell_needs(self.doc)          # 글을 줄인 칸의 높이를 fit 에서 줄이려고 고치기 전의 높이를 재 둔다
         for i, op in enumerate(ops):
             where = 'ops[%d]' % i
@@ -1425,6 +1453,7 @@ def apply_ops(source, ops, facts, keep_header=True, base_dir=None):
     ed.note_runs()
     ed.run(ops or [])
     ed.renumber_clones()
+    ed.close_gaps(ops or [])
     return doc, ed
 
 
@@ -1609,6 +1638,8 @@ def main():
         print('\n' + order_note)
     if ed.kept_seal:
         print('\n서명 표시를 남기고 그 앞에 글자를 넣은 칸: ' + ', '.join(ed.kept_seal))
+    if getattr(ed, 'closed', 0):
+        print('\n내용을 지운 상자의 높이를 지운 만큼 줄였습니다 (큰 빈자리가 남지 않게). 한글에서 봐 달라고 사용자에게 알립니다.')
     if ed.restyled:
         print('\n안내 문구의 색·기울임 대신 보통 글자 모양으로 넣은 곳 (모양을 그대로 두려면 명령에 "keep_style": true): ' + ', '.join(ed.restyled))
     if ed.renumbered:

@@ -1132,6 +1132,26 @@ def main():
                '지우라는 안내가 아닌 글은 알리지 않는다')
         over_ = EH.Editor(H.Document(gpath), FA.Facts({}, {})).lines_over(2, 0.1, 1)
         expect(re.search(r'약 \d+줄이 넘칩니다', over_), '쪽 맞추기가 안 되면 몇 줄이 넘치는지 알린다')
+        import newdoc as ND_, objects as OB_, layout as LY_
+        one_ = OB_.check_chart({'type': '막대', 'cat': ['3월', '6월'], 'series': {'월 독서량': [2.1, 3.4]}, 'unit': '권'})
+        expect(one_['title'] == '월 독서량(권)' and not one_.get('unit'), '값이 한 가지인 그래프에 제목이 없으면 값 이름을 제목으로 적는다')
+        expect(OB_.check_chart({'type': '막대', 'cat': ['3월'], 'series': {'가': [1], '나': [2]}, 'unit': '권'}).get('title') is None, '값이 여럿이면 범례가 있으니 제목을 지어내지 않는다')
+        unit_ = lambda t: OB_.check_chart({'type': '막대', 'cat': ['3월'], 'series': {'가': [1]}, 'title': t, 'unit': '권'}).get('unit')
+        expect(not unit_('월 독서량 (권)') and unit_('월 독서량') == '권', '그래프 제목에 단위가 있으면 단위를 두 번 적지 않는다')
+        rows_ = [['%d월' % k, '활동 %d' % k, '내용'] for k in range(3, 11)]
+        tail_ = lambda n: {'preset': '계획서', 'title': '학생 자치회 운영 계획', 'body': [{'h1': '목적'}, {'p': '학생이 스스로 정한다.'}, {'h1': '방침'}, {'items': ['방침 %d' % k for k in range(n)]},
+                           {'h1': '활동'}, {'table': {'head': ['월', '활동', '내용'], 'rows': rows_}}, {'h1': '효과'}, {'items': ['효과 가', '효과 나']}]}
+        tpath = os.path.join(tmp, 'tail.hwpx')
+        short_, long_ = ND_.build(tail_(12), tpath), None
+        pulled = LY_.estimate(H.Document(tpath))[0]['pages']
+        long_ = ND_.build(tail_(26), tpath)
+        expect(short_.get('tail') and pulled == 1 and not long_.get('tail'), '마지막 쪽에 조금만 넘치면 간격을 좁혀 없애고, 많이 넘치면 그대로 둔다')
+        sdoc_ = H.Document(gpath)
+        sid_ = T_.char_with_shape(sdoc_, gid, spacing=(False, -20), force=True)
+        sp_ = sdoc_.find(gaddr); sp_.parts = [re.sub(r'charPrIDRef="\d+"', 'charPrIDRef="%s"' % sid_, x) if isinstance(x, str) else x for x in sp_.parts]
+        sp_.set_text('한 줄에 억지로 넣으려고 자간을 아주 좁힌 긴 글입니다'); qpath = os.path.join(tmp, 'tight.hwpx'); sdoc_.save(qpath)
+        tight_ = lambda t: sid_ in re.findall(r'charPrIDRef="(\d+)"', EH.apply_ops(qpath, [{'op': 'set', 'at': gaddr, 'text': t}], FA.Facts({}, {}))[0].find(gaddr).own())
+        expect(not tight_('짧은 글') and tight_('한 줄에 억지로 넣으려고 자간을 아주 좁힌 긴 글보다 더 길게 쓴 글입니다'), '자간을 심하게 좁힌 자리에 짧은 글을 넣으면 눌린 글자로 남지 않는다')
         bo = H.Para('<hp:p paraPrIDRef="0"><hp:run charPrIDRef="1"><hp:t> ○ </hp:t></hp:run></hp:p>')
         bo.set_text('기대효과 문장')
         expect(bo.text().strip().startswith('○'), '글머리표만 든 문단에 글을 넣어도 표가 남는다')

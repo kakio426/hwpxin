@@ -1376,15 +1376,23 @@ def cell_needs(doc):
     return {id(c): LY.cell_need(c, t, st) for _, t in _tables(doc) for r in H.flatten(t.rows) for c in H.flatten(r.cells)}
 
 
-def shrink_cells(doc, before):
+def shrink_cells(doc, before, least=50):
     """글을 줄인 칸이 든 행의 높이를, 글이 줄어든 만큼 줄인다 (줄인 행 수).
 
     한글은 칸에 적힌 높이를 가장 작은 높이로 쓰므로, 글만 줄이면 칸이 빈 채로 남아 쪽 수가 줄지 않는다.
-    글이 줄어든 행만 그 행의 글 높이까지 줄인다. 글이 늘었거나 그대로인 행, 손대지 않은 행은 건드리지 않는다."""
+    글이 줄어든 행만 그 행의 글 높이까지 줄인다. 글이 늘었거나 그대로인 행, 손대지 않은 행은 건드리지 않는다.
+    least 보다 적게 줄어든 행은 두고, least 를 크게 주면 줄어든 만큼만 줄여 처음에 있던 여유는 남긴다 (내용을 지운 상자)."""
     import layout as LY
     st = LY._Styles(doc)
     done, shrunk = 0, set()
+    tops = set(id(p) for sec in doc.sections for p in H.flatten(sec.paras)) if least > 50 else ()
     for holder, t in reversed(_tables(doc)):             # 안의 표부터
+        if id(holder) in tops and 'treatAsChar="1"' not in t.prefix:
+            # 본문에 띄워 놓은 표는 줄이면 뒤의 표가 겹쳐 올 수 있어 높이를 둔다. 안의 상자가 줄었으면 글이 위에서 시작하게만 한다
+            for c in (c for r in H.flatten(t.rows) for c in H.flatten(r.cells)):
+                if any(id(x) in shrunk for q in H.flatten(c.paras) for x in q.tables):
+                    c.prefix = H.set_attr(c.prefix, 'hp:subList', 'vertAlign', 'TOP')
+            continue
         try:
             L = Layout(t)
         except H.EditError:
@@ -1403,8 +1411,10 @@ def shrink_cells(doc, before):
             n0 = max(before[id(c)] for c in cells)
             n1 = max(LY.cell_need(c, t, st) for c in cells)
             new = max(min(h0, n1), 282)                   # 글을 줄인 행은 글 높이까지 (한글은 글이 더 필요하면 다시 늘린다)
+            if least > 50:                                # 꽉 찼던 칸은 글 높이에 조금 더한 만큼, 여유가 있던 칸은 여유를 남긴다
+                new = min(h0, max(int(n1 * 1.05), 0 if n0 >= h0 * 0.85 else h0 - (n0 - n1)))
             d = h0 - new
-            if n1 >= n0 or d < 50:
+            if n1 >= n0 or d < least:
                 continue
             for c in L.cells:
                 top, _, bottom, _ = L.span(c)

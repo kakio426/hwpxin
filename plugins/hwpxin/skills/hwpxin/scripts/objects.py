@@ -348,6 +348,14 @@ def check_chart(c, where='chart'):
                 raise ObjectError('%s: "%s" 의 값은 수여야 합니다 (%r). 단위는 unit 에 적습니다.' % (where, name, v))
     if kind in ('pie', 'ring') and len(series) > 1:
         raise ObjectError('%s: 원 차트에는 값 묶음이 하나만 들어갑니다. 여럿을 견주려면 막대나 띠로 합니다.' % where)
+    if c.get('title') and c.get('unit') and '(%s)' % str(c['unit']).strip('() ') in str(c['title']):
+        c = dict(c, unit=None)                           # 제목에 단위가 있으면 축에 또 적지 않는다
+    if not c.get('title') and len(series) == 1 and kind not in ('pie', 'ring'):
+        # 값 묶음이 하나면 범례를 넣지 않으므로, 무엇의 그래프인지 제목으로 적는다 (단위도 제목에 붙여 한 번만 나오게)
+        name = str(next(iter(series))).strip()
+        if name and name != '값':
+            unit = str(c.get('unit') or '').strip('() ')
+            c = dict(c, title=name + ('(%s)' % unit if unit and '(%s)' % unit not in name else ''), unit=None)
     size = c.get('size') or ([110, 65] if kind not in ('pie', 'ring') else [100, 60])
     if not isinstance(size, list) or len(size) != 2 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 15 <= v <= 260 for v in size):
         raise ObjectError('%s: size 는 [너비, 높이] (mm, 15~260) 입니다.' % where)

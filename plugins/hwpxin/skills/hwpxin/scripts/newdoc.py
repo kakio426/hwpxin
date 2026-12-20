@@ -1608,6 +1608,8 @@ def build(spec, out_path, preset=None, style=None, base=None):
     elif (look['meta'] == 'letter' or s['preset'] == '신청서') and not any(k == 'pagebreak' or k == 'reply' and v['page'] for k, v in (blk[:2] for blk in s['blocks'])):
         fixed = bool(spec.get('여백') or (style or {}).get('용지', {}).get('여백'))
         info.update(one_sheet(s, look, mk, out_path, None if fixed else dict(s['margins'], **LETTER_TIGHT)))
+    elif look['meta'] == 'line' and not (s['cover'] is not None or s['toc'] or s['chapters'] or mk.flexes or style or spec.get('여백') or any(b[0] == 'pagebreak' for b in s['blocks'])):
+        info.update(pull_tail(s, look, out_path))
     return info
 
 
@@ -1789,6 +1791,29 @@ def one_sheet(s, look, mk, path, tight):
     return {'sheet': did, 'close': close}
 
 
+def pull_tail(s, look, path):
+    """마지막 쪽에 조금만 넘친 보고서·계획서는 간격을 살짝 좁혀 그 쪽을 없앤다.
+    읽기 나빠질 만큼은 줄이지 않는다: 줄 간격은 15까지, 글자는 1pt 까지. 그래도 안 되면 처음 모양 그대로 둔다."""
+    import hwpxlib
+    import layout
+    first = layout.estimate(hwpxlib.Document(path))[0]
+    if first['pages'] < 2 or first['last_fill'] > 0.4:
+        return {}
+    with open(path, 'rb') as f:
+        plain = f.read()
+    goal, m = first['pages'] - 1, s['margins']
+    near = dict(m, **{k: min(m[k], v) for k, v in (('위', 15), ('아래', 12), ('머리말', 8), ('꼬리말', 8)) if k in m})
+    for what, margins, line, gap, small in (('문단 사이를 조금 좁힘', m, 5, 0.7, 0), ('위아래 여백과 문단 사이를 조금 좁힘', near, 10, 0.6, 0),
+                                            ('위아래 여백과 줄 사이를 좁히고 글자를 1pt 줄임', near, 15, 0.5, 1)):
+        levels = [dict(lv, prev=round(lv['prev'] * gap, 1), size=lv['size'] - small) for lv in look['levels']]
+        write(s, compose(dict(s, margins=margins), dict(look, line=look['line'] - line, levels=levels, body=look['body'] - small)), path)
+        if layout.estimate(hwpxlib.Document(path), width_k=1.02, body_k=0.97)[0]['pages'] <= goal:      # 한글에서 조금 더 길게 나와도 들어가는가
+            return {'tail': what}
+    with open(path, 'wb') as f:
+        f.write(plain)
+    return {}
+
+
 def fit_pages(path, pages):
     """만든 문서가 어림으로 pages 쪽을 넘으면 edit_hwpx 의 fit 으로 줄인다."""
     import edit_hwpx
@@ -1862,6 +1887,10 @@ def main():
         print('확인: 목차의 쪽 번호가 한글에서 한 쪽 다를 수 있는 곳: %s. 한글에서 열어 맞는지 봐 달라고 사용자에게 알리세요.' % ', '.join(info['shaky']))
     if info['lost']:
         print('제목 "%s" 은 문서에 찍히지 않았습니다 (자유 문서는 본문에 적은 것만 찍습니다). 보여야 하면 본문 맨 위에 {"p": …} 로 적으세요.' % info['lost'])
+    if spec.get('결재'):
+        print('제목 옆에 결재란을 넣었습니다. 요즘은 업무관리시스템으로 결재해 잘 쓰지 않습니다. 사용자가 부탁한 것이 아니면 원고에서 "결재" 를 빼고 다시 만드세요.')
+    if info.get('tail'):
+        print('마지막 쪽에 조금만 남아 %s. 사용자에게 알리세요.' % info['tail'].replace('좁힘', '좁혔습니다').replace('줄임', '줄였습니다'))
     if info.get('sheet'):
         print('장수를 줄이려고 한 일:', '; '.join(info['sheet']))
         if info.get('close'):

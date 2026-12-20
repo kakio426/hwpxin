@@ -242,16 +242,17 @@ def _para_metrics(p, width, st, use_saved=True):
     """(높이, 꼬리). 꼬리는 마지막 줄 아래의 줄 간격과 문단 아래 간격으로, 쪽이나 칸의 끝에서는 자리를 차지하지 않는다."""
     pp = st.para.get(H.attr(p.open, 'paraPrIDRef') or '', {'left': 0, 'right': 0, 'indent': 0, 'prev': 0, 'next': 0, 'ltype': 'PERCENT', 'lval': 160})
     own = p.own()
+    live = [t for t in p.tables if not getattr(t, 'deleted', False)]        # 지운 표는 자리를 차지하지 않는다
     saved = SEG.findall(own) if use_saved and not p.touched else []
-    tables = sum(_table_height(t, st) for t in p.tables)
-    inline = all('treatAsChar="1"' in t.prefix for t in p.tables)
+    tables = sum(_table_height(t, st) for t in live)
+    inline = all('treatAsChar="1"' in t.prefix for t in live)
     if saved:
         first = _num(saved[0], 'vertpos')
         last = saved[-1]
         tail = max(0, _num(last, 'spacing'))
         # 줄 간격이 100% 아래면 줄 아래 간격이 음수다 (시험지의 문제 번호처럼 다음 줄과 겹쳐 놓인다)
         h = max(_num(last, 'vertpos') + _num(last, 'vertsize') + _num(last, 'spacing') - first, 0)
-        if p.tables and inline and not _deep_touched(p) and not _stale_inline(p):
+        if live and inline and not _deep_touched(p) and not _stale_inline(p):
             tables = 0                                   # 손대지 않은 글자처럼 놓인 표는 한글이 적어 둔 줄 높이가 맞다
         elif tables > h:
             tail = 0
@@ -264,7 +265,7 @@ def _para_metrics(p, width, st, use_saved=True):
         lh = max(pp['lval'], hmax) if pp['ltype'] == 'AT_LEAST' else pp['lval']
     else:
         lh = hmax + pp['lval']
-    text_h = lh * lines + extra if (p.text().strip() or extra or not p.tables) else 0
+    text_h = lh * lines + extra if (p.text().strip() or extra or not live) else 0
     tail = max(0, lh - hmax) if pp['ltype'] == 'PERCENT' else 0
     if tables > text_h:
         if inline:
