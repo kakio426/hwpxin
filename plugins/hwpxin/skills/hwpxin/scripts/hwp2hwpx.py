@@ -5,7 +5,7 @@
   python3 hwp2hwpx.py 문서.hwp -o 결과.hwpx
 
 옮기는 것: 글자, 글자 모양, 문단 모양, 스타일, 표(병합·테두리·바탕색), 쪽 크기와 여백, 다단, 머리말·꼬리말,
-각주·미주, 쪽 번호, 문단 번호·글머리표, 그림.
+각주·미주, 쪽 번호, 문단 번호·글머리표, 그림, 표와 그림에 달린 제목(캡션).
 옮기지 못하는 것은 끝에 알려 준다 (도형, 수식, 차트, 누름틀의 틀 등). 원본 .hwp 는 건드리지 않는다.
 한글에서 열면 줄 나눔은 한글이 다시 계산한다.
 
@@ -301,14 +301,26 @@ class Converter:
         return ('<hp:sz width="%d" widthRelTo="%s" height="%d" heightRelTo="%s" protect="%d"/>'
                 '<hp:pos treatAsChar="%d" affectLSpacing="%d" flowWithText="%d" allowOverlap="%d" holdAnchorAndSO="0" '
                 'vertRelTo="%s" horzRelTo="%s" vertAlign="%s" horzAlign="%s" vertOffset="%d" horzOffset="%d"/>'
-                '<hp:outMargin left="%d" right="%d" top="%d" bottom="%d"/>' % (
+                '<hp:outMargin left="%d" right="%d" top="%d" bottom="%d"/>%s' % (
                     c['width'], pick(['PAPER', 'PAGE', 'COLUMN', 'PARA', 'ABSOLUTE'], (a >> 15) & 7, 4), c['height'],
                     pick(['PAPER', 'PAGE', 'ABSOLUTE'], (a >> 18) & 3, 2), (a >> 20) & 1,
                     a & 1, (a >> 2) & 1, (a >> 13) & 1, (a >> 14) & 1,
                     pick(['PAPER', 'PAGE', 'PARA'], (a >> 3) & 3, 2), pick(['PAPER', 'PAGE', 'COLUMN', 'PARA'], (a >> 8) & 3, 2),
                     pick(['TOP', 'CENTER', 'BOTTOM', 'INSIDE', 'OUTSIDE'], (a >> 5) & 7),
                     pick(['LEFT', 'CENTER', 'RIGHT', 'INSIDE', 'OUTSIDE'], (a >> 10) & 7),
-                    c['voff'], c['hoff'], c['margin'][0], c['margin'][1], c['margin'][2], c['margin'][3]))
+                    c['voff'], c['hoff'], c['margin'][0], c['margin'][1], c['margin'][2], c['margin'][3], c.get('caption', '')))
+
+    def caption(self, kids, depth):
+        """표·그림·도형·수식에 달린 제목(캡션)."""
+        for lh, paras in para_lists(None, kids):
+            rd = Reader(lh.data, 8)
+            if not paras or rd.left() < 14:
+                continue
+            a, width, gap, last = rd.take('IIHI')
+            return ('<hp:caption side="%s" fullSz="%d" width="%d" gap="%d" lastWidth="%d">%s%s</hp:subList></hp:caption>' % (
+                pick(['LEFT', 'RIGHT', 'TOP', 'BOTTOM'], a & 3), (a >> 2) & 1, width, gap, last, SUBLIST % ('TOP', 0, 0),
+                self.paras(paras, depth + 1)))
+        return ''
 
     def wrap_attrs(self, c, numbering):
         a = c['attr']
@@ -466,6 +478,7 @@ class Converter:
             if eq is not None and len(eq.data) >= 6:
                 script = Reader(eq.data, 4).wstr()
             c = self.common(rd)
+            c['caption'] = self.caption(hwp5.split_caption(rec, hwp5.EQEDIT)[0], depth)
             return ('<hp:equation %s version="Equation Version 60" baseLine="85" textColor="#000000" baseUnit="1000" '
                     'lineMode="CHAR" font="HancomEQN">%s<hp:shapeComment>수식입니다.</hp:shapeComment><hp:script>%s</hp:script>'
                     '</hp:equation>' % (self.wrap_attrs(c, 'EQUATION'), self.sz_pos(c), esc(script)))
@@ -524,13 +537,15 @@ class Converter:
         t = rec.first(hwp5.TABLE)
         if t is None:
             return ''
+        above, own_kids = hwp5.split_caption(rec, hwp5.TABLE)
+        c['caption'] = self.caption(above, depth)
         tr = Reader(t.data)
         tattr, rows, cols, spacing = tr.take('IHHH')
         inm = tr.take('4H')
         tr.take('%dH' % rows) if rows else None
         bf = tr.take('H') if tr.left() >= 2 else 1
         cells = []
-        for lh, paras in para_lists(rec):
+        for lh, paras in para_lists(rec, own_kids):
             lr = Reader(lh.data)
             lr.take('i')
             lattr = lr.take('I')
@@ -569,17 +584,20 @@ class Converter:
         comp = rec.first(hwp5.SHAPE_COMPONENT)
         if comp is None:
             return ''
+        above, own_kids = hwp5.split_caption(rec, hwp5.SHAPE_COMPONENT)
+        titles = [paras for _, paras in para_lists(rec, above) if paras]
+        c['caption'] = self.caption(above, depth)
         pic = comp.first(hwp5.SHAPE_PICTURE)
         if pic is not None:
             xml = self.picture(c, comp, pic)
             if xml:
                 return xml
             self.miss('그림')
-            return ''
+            return ''.join(self.box(p, depth, c['width'], 0, c['attr'] & 1) for p in titles)      # 제목 글은 잃지 않는다
         texts = []
 
         def gather(node):
-            for _, paras in para_lists(node):
+            for _, paras in para_lists(node, own_kids if node is rec else None):
                 if paras:
                     texts.append(paras)
             for k in node.kids:
@@ -592,6 +610,7 @@ class Converter:
             xml = self.shape(c, comp, texts[0] if texts else None, depth)
             if xml:
                 return xml
+        texts = titles + texts
         if texts:
             self.miss('묶은 글상자·글자가 든 도형 (한 칸짜리 표로 옮김)')
             return ''.join(self.box(p, depth, c['width'], c['height'], c['attr'] & 1) for p in texts)

@@ -475,8 +475,11 @@ class Pdf:
                         self.trailer[k] = t[k]
 
     def _peek_int(self, num):
-        m = re.search(rb'(?<![0-9])%d[ \t\r\n]+\d+[ \t\r\n]+obj\s*(\d+)' % num, self.data)
-        return int(m.group(1)) if m else None
+        if not hasattr(self, '_ints'):                         # 값이 숫자인 객체를 한 번만 훑어 적어 둔다 (큰 PDF 에서 매번 찾으면 느리다)
+            self._ints = {}
+            for m in re.finditer(rb'(?<![0-9])(\d{1,10})[ \t\r\n]+\d+[ \t\r\n]+obj\s*(\d+)', self.data):
+                self._ints.setdefault(int(m.group(1)), int(m.group(2)))
+        return self._ints.get(num)
 
     def _objstms(self):
         for o in list(self.objs.values()):
@@ -1421,7 +1424,8 @@ class PdfDoc(OdtDoc):
         self.notes = []
         if chars < 10 * max(1, self.pages):
             raise PdfError('글자가 없는 PDF 입니다 (%d쪽). 스캔하거나 사진으로 만든 문서로 보입니다. '
-                           '글자가 살아 있는 PDF 나 한글 파일(.hwpx)로 주세요.' % self.pages)
+                           '그림을 볼 수 있으면 이 파일을 직접 열어 눈으로 읽고, 옮긴 이름·숫자·날짜는 원본과 대조해 달라고 한다. '
+                           '볼 수 없으면 글자가 살아 있는 PDF 나 한글 파일(.hwpx)로 달라고 한다.' % self.pages)
         bad = sum(p.plain.count('�') for p in self.paras) + stats['undecoded']
         if bad > max(20, chars * 0.05):
             self.notes.append('글꼴 정보가 없어 풀지 못한 글자가 %d개쯤 있습니다. 숫자와 이름은 원문과 대조해 주세요.' % bad)

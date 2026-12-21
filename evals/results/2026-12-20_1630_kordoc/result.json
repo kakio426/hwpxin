@@ -1,0 +1,138 @@
+{
+ "stamp": "2026-12-20_1630_kordoc",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "I06_워드기획안으로계획서__1",
+   "usage": {
+    "input": 30,
+    "cache_write": 23973,
+    "cache_read": 183226,
+    "output": 5797,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.007730385,
+   "seconds": 40,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "부스와 사람의 짝이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "봄과학한마당_운영계획서.hwpx"
+   ]
+  },
+  {
+   "id": "I06_워드기획안으로계획서__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 21837,
+    "cache_read": 149218,
+    "output": 5205,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.006827105000000001,
+   "seconds": 38,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "부스와 사람의 짝이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "봄_과학한마당_운영계획서.hwpx"
+   ]
+  },
+  {
+   "id": "I06_워드기획안으로계획서__3",
+   "usage": {
+    "input": 44,
+    "cache_write": 31404,
+    "cache_read": 388029,
+    "output": 9784,
+    "calls": 19,
+    "steps": 17,
+    "hit_step_limit": false
+   },
+   "cost": 0.01270219,
+   "seconds": 66,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "부스와 사람의 짝이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "봄_과학한마당_운영계획서.hwpx"
+   ]
+  }
+ ]
+}

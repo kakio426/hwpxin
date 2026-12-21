@@ -97,6 +97,8 @@ def units(doc):
             if isinstance(part, str) or getattr(part, 'deleted', False):
                 continue
             if isinstance(part, H.Table):
+                for q in H.flatten(part.caption.paras) if part.caption is not None else []:      # 표에 달린 제목
+                    walk(q, top)
                 for r in H.flatten(part.rows):
                     for c in H.flatten(r.cells):
                         for q in H.flatten(c.paras):

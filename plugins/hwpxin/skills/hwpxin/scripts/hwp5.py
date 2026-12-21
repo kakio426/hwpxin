@@ -444,11 +444,17 @@ def ctrl_id(rec):
     return rec.data[3::-1].decode('latin-1') if len(rec.data) >= 4 else ''
 
 
-def para_lists(rec):
+def split_caption(rec, tag):
+    """개체 레코드의 자식을 (제목(캡션)의 것, 개체 자신의 것) 으로 나눈다. 제목의 문단 목록은 개체 레코드(tag)보다 앞에 온다."""
+    at = next((i for i, k in enumerate(rec.kids) if k.tag == tag), 0)
+    return rec.kids[:at], rec.kids[at:]
+
+
+def para_lists(rec, kids=None):
     """제어 레코드에 딸린 문단 목록들. [(LIST_HEADER 레코드, [문단 레코드])]
-    칸·머리말·각주처럼 LIST_HEADER 뒤에 같은 단계의 PARA_HEADER 가 이어진다."""
+    칸·머리말·각주처럼 LIST_HEADER 뒤에 같은 단계의 PARA_HEADER 가 이어진다. kids 를 주면 그 자식들만 본다."""
     out, cur = [], None
-    for k in rec.kids:
+    for k in (rec.kids if kids is None else kids):
         if k.tag == LIST_HEADER:
             cur = (k, [])
             out.append(cur)

@@ -73,6 +73,9 @@ def para_detail(p):
 
 
 def table_lines(t, width, indent='  ', rows=None):
+    if rows is None and t.caption is not None and t.caption.shown().strip():
+        for p in H.flatten(t.caption.paras):
+            print('%s표 제목 %-15s %s' % (indent, p.addr, show(p.shown(), width)))
     for r in (rows if rows is not None else t.rows):
         for c in r.cells:
             span = ''
@@ -192,12 +195,12 @@ def other_format(a):
     low = a.hwpx.lower()
     if low.endswith('.odt'):
         from odt import OdtDoc
-        items = [(p.addr, p.plain, '') for p in OdtDoc(a.hwpx).paras]
+        items = [(p.addr, p.plain, '  [%s]' % p.cell if p.cell else '') for p in OdtDoc(a.hwpx).paras]
         kind = '본문(ODT) 문단 %d개. 주소는 p0, p1, …' % len(items)
     elif low.endswith(('.docx', '.pptx')):
         from office import OfficeDoc
         d = OfficeDoc(a.hwpx)
-        items = [(p.addr, p.plain, '') for p in d.paras]
+        items = [(p.addr, p.plain, '  [%s]' % p.cell if p.cell else '') for p in d.paras]
         kind = '%s 문서, 문단 %d개. 주소는 p0, p1, … (읽기만 됩니다)' % (d.kind, len(items))
     elif low.endswith('.pdf'):
         from pdf import PdfDoc

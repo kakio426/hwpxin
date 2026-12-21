@@ -1,11 +1,11 @@
 """워드(.docx)와 파워포인트(.pptx) 문서의 글자를 읽는다. 읽기 전용.
 
-주소는 p0, p1, ... (글자가 있는 문단을 순서대로 센 것) 하나뿐이다. 표의 칸도 문단으로 차례대로 나온다.
+주소는 p0, p1, ... (글자가 있는 문단을 순서대로 센 것) 하나뿐이다. 표의 칸도 문단으로 차례대로 나오고, 몇째 행·칸인지 cell 에 적는다.
 """
 import re
 import zipfile
 
-from odt import OdtDoc, OdtPara
+from odt import OdtDoc, OdtPara, table_places
 
 
 class OfficeError(Exception):
@@ -20,13 +20,17 @@ def _unesc(s):
 
 def _paras(xml, ns):
     out = []
+    if ns == 'w':
+        place = table_places(xml, 'w:tbl', 'w:tr', ['w:tc'], re.compile(r'\s*<w:tcPr\b[^>]*>(?:(?!</w:tcPr>).)*?<w:gridSpan\b[^>]*?w:val="(\d+)"', re.S))
+    else:
+        place = table_places(xml, 'a:tbl', 'a:tr', ['a:tc'])      # 파워포인트는 합쳐진 칸도 a:tc 로 남는다
     for m in re.finditer(r'<%s:p\b[^>]*?(?:/>|>(.*?)</%s:p>)' % (ns, ns), xml, re.S):
         inner = m.group(1) or ''
         inner = re.sub(r'<%s:tab\b[^>]*/>' % ns, ' ', inner)
         inner = re.sub(r'<%s:(?:br|cr)\b[^>]*/>' % ns, '\n', inner)
         text = ''.join(_unesc(t) for t in re.findall(r'<%s:t\b[^>]*>(.*?)</%s:t>' % (ns, ns), inner, re.S))
         if text.strip():
-            out.append(text)
+            out.append((text, place(m.start())))
     return out
 
 
@@ -50,4 +54,4 @@ class OfficeDoc(OdtDoc):
                 self.kind = '파워포인트 %d장' % len(slides)
                 for n in slides:
                     texts += _paras(z.read(n).decode('utf-8', 'replace'), 'a')
-        self.paras = [OdtPara('p%d' % i, t) for i, t in enumerate(texts)]
+        self.paras = [OdtPara('p%d' % i, t, c) for i, (t, c) in enumerate(texts)]

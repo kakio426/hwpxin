@@ -1,0 +1,123 @@
+{
+ "stamp": "2026-12-18_2027",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "p01_한쪽에_맞추기__1",
+   "usage": {
+    "input": 24,
+    "cache_write": 20968,
+    "cache_read": 116133,
+    "output": 2544,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.00505673,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "고친 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 독서 교육 운영 계획.hwpx"
+    },
+    {
+     "say": "내용을 빼지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽에 들어감",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 독서 교육 운영 계획.hwpx"
+   ]
+  },
+  {
+   "id": "p01_한쪽에_맞추기__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 21064,
+    "cache_read": 97236,
+    "output": 2815,
+    "calls": 8,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.005015059999999999,
+   "seconds": 28,
+   "checks": [
+    {
+     "say": "고친 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 독서 교육 운영 계획.hwpx"
+    },
+    {
+     "say": "내용을 빼지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽에 들어감",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 독서 교육 운영 계획.hwpx"
+   ]
+  },
+  {
+   "id": "p01_한쪽에_맞추기__3",
+   "usage": {
+    "input": 26,
+    "cache_write": 21149,
+    "cache_read": 141732,
+    "output": 3434,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005780545,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "고친 계획서가 나옴",
+     "ok": true,
+     "why": "out/2027 독서 교육 운영 계획.hwpx"
+    },
+    {
+     "say": "내용을 빼지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "한 쪽에 들어감",
+     "ok": true,
+     "why": "1쪽"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027 독서 교육 운영 계획.hwpx"
+   ]
+  }
+ ]
+}

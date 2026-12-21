@@ -102,7 +102,9 @@ def blocks(paras, styles, top=False):
             if isinstance(part, H.Table):
                 flush()
                 made = True
-                out.append(('table', part))
+                title = blocks(part.caption.paras, styles) if part.caption is not None else []
+                below = '<hp:caption side="BOTTOM"' in part.prefix
+                out += ([] if below else title) + [('table', part)] + (title if below else [])
                 continue
             nxt = p.parts[i + 1] if i + 1 < len(p.parts) and isinstance(p.parts[i + 1], str) else ''
             m = re.match(r'\s*</hp:(\w+)>', nxt)

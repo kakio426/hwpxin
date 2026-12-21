@@ -27,6 +27,8 @@ TEXT_OR_DEL = re.compile(r'<hp:t>(.*?)</hp:t>|<hp:delete(Begin|End)\b([^>]*)/?>'
 FORM_BOX = re.compile(r'<hp:(checkBtn|radioBtn)\b([^>]*)>')           # 양식 개체의 체크 상자·라디오 단추 (글자는 caption 에 있다)
 TEXT_OR_BOX = re.compile(r'<hp:t>(.*?)</hp:t>|<hp:(?:checkBtn|radioBtn)\b([^>]*)>', re.S)
 LINESEG_RE = re.compile(r'<hp:linesegarray>.*?</hp:linesegarray>', re.S)
+CAPTION = '<hp:subList hwpxin=""/>'                      # 표 머리에서 제목 글을 떼어 낸 자리
+CAPTION_RE = re.compile(r'(?<=>)<hp:subList\b[^>]*(?<!/)>.*</hp:subList>(?=\s*</hp:caption>)', re.S)      # 첫 행 앞의 subList 는 제목뿐이다
 CONTAINER_RE = re.compile(r'<hp:(tbl|subList)[\s>]')
 WORD = re.compile(r'[0-9A-Za-z가-힣]')
 ENCLOSED = re.compile('[\u2460-\u24ff\u2776-\u2793\u3251-\u325f\u3280-\u32bf]')
@@ -580,6 +582,11 @@ class Table(Node):
     def __init__(self, xml):
         Node.__init__(self)
         self.prefix, self.rows, self.suffix = split_kids(xml, 'hp:tr', Row)
+        self.caption = None      # 표에 달린 제목(캡션). 표 머리에는 CAPTION 자리만 남긴다. 주소는 표 주소 뒤에 .x0
+        m = CAPTION_RE.search(self.prefix)
+        if m:
+            self.caption = Box(m.group(0))
+            self.prefix = self.prefix[:m.start()] + CAPTION + self.prefix[m.end():]
         if not self.rows:
             raise EditError('행이 없는 표입니다.')
         for i, r in enumerate(self.rows):
@@ -597,7 +604,8 @@ class Table(Node):
         if self.dirty:
             import tablelib
             tablelib.normalize(self)
-        return self.prefix + emit_all(self.rows) + self.suffix
+        head = self.prefix.replace(CAPTION, self.caption.xml(), 1) if self.caption is not None else self.prefix
+        return head + emit_all(self.rows) + self.suffix
 
 
 def label(node, addr):
@@ -611,6 +619,8 @@ def label(node, addr):
     elif isinstance(node, Table):
         for i, r in enumerate(node.rows):
             label(r, '%s.r%d' % (addr, i))
+        if node.caption is not None:
+            label(node.caption, addr + '.x0')
     elif isinstance(node, Row):
         for i, c in enumerate(node.cells):
             label(c, '%s.c%d' % (addr, i))
@@ -648,6 +658,8 @@ def mark_deletions(paras, skip=(), depth=0):
         p.del_in, p.del_skip = depth, skip
         for part, gone in p.live_parts():
             if isinstance(part, Table):
+                if part.caption is not None:
+                    mark_deletions(part.caption.paras, skip, 99 if gone else 0)
                 for r in part.rows:
                     for c in r.cells:
                         mark_deletions(c.paras, skip, 99 if gone else 0)       # 지운 구간 안의 표는 칸의 글자도 지운 것이다
@@ -675,6 +687,9 @@ def walk_paras(node):
                 for p in walk_paras(part):
                     yield p
     elif isinstance(node, Table):
+        if node.caption is not None:
+            for p in walk_paras(node.caption):
+                yield p
         for r in flatten(node.rows):
             for c in flatten(r.cells):
                 for p in walk_paras(c):
@@ -832,6 +847,9 @@ class Document:
                             '고치거나 채우려면 한글 파일(.hwpx, .hwp)이 필요합니다.' % base)
         if not magic:
             raise EditError('%s: 내용이 없는 빈 파일입니다. 내려받다 끊겼을 수 있으니 다시 받아 주세요.' % base)
+        if magic.startswith((b'\xff\xd8\xff', b'\x89PNG', b'GIF8')) or base.lower().endswith('.heic'):
+            raise EditError('%s: 사진·그림 파일입니다. 그림을 볼 수 있으면 이 파일을 직접 열어 눈으로 읽고, 옮긴 이름·숫자·날짜는 '
+                            '원본과 대조해 달라고 한다. 볼 수 없으면 글자가 살아 있는 파일로 달라고 한다.' % base)
         try:
             z = zipfile.ZipFile(path)
         except zipfile.BadZipFile:
@@ -909,6 +927,8 @@ class Document:
                 seq = node.tables
             elif k == 'x' and isinstance(node, Para):
                 seq = node.boxes
+            elif k == 'x' and isinstance(node, Table):
+                seq = [node.caption] if node.caption is not None else []
             elif k == 'r' and isinstance(node, Table):
                 seq = node.rows
             elif k == 'c' and isinstance(node, Row):
@@ -923,7 +943,7 @@ class Document:
                     raise EditError('%s: 열(k) 뒤에는 다른 주소 조각이 올 수 없습니다.' % addr)
                 return tablelib.Column(node, i)
             else:
-                raise EditError('%s: %r 는 여기서 쓸 수 없습니다. 문단 아래에는 t(표)·x(글상자), 표 아래에는 r(행)·k(열), 행 아래에는 c(칸), 칸 아래에는 p(문단)가 옵니다.' % (addr, tok))
+                raise EditError('%s: %r 는 여기서 쓸 수 없습니다. 문단 아래에는 t(표)·x(글상자), 표 아래에는 r(행)·k(열)·x0(표 제목), 행 아래에는 c(칸), 칸 아래에는 p(문단)가 옵니다.' % (addr, tok))
             if i >= len(seq):
                 what = {'p': '문단', 't': '표', 'x': '글상자', 'r': '행', 'c': '칸'}[k]
                 if not seq:

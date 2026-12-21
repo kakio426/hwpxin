@@ -331,7 +331,7 @@ def node_text(node):
         t = node.shown()
         return t + ' ' + ' '.join(node_text(x) for x in node.tables + node.boxes)
     if isinstance(node, H.Table):
-        return ' '.join(node_text(r) for r in node.rows)
+        return ' '.join(node_text(r) for r in ([node.caption] if node.caption is not None else []) + node.rows)
     if isinstance(node, H.Row):
         return ' '.join(c.shown() for c in node.cells)
     if isinstance(node, H.ParaHolder):

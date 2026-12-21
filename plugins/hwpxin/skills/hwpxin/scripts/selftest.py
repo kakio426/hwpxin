@@ -238,12 +238,31 @@ def main():
         cases = {'old.hwpx': (b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'x' * 64, 'hwp2hwpx'),
                  'fake.hwpx': (b'not a document', 'HWPX 문서가 아닙니다'),
                  'empty.hwpx': (b'', '빈 파일'),
+                 'photo.jpg': (b'\xff\xd8\xff\xe0' + b'x' * 64, '사진·그림 파일'),
                  'pdf.hwpx': (b'%PDF-1.7', 'PDF')}
         for name, (data, word) in cases.items():
             with open(os.path.join(tmp, name), 'wb') as f:
                 f.write(data)
             out = run(os.path.join(HERE, 'read_hwpx.py'), os.path.join(tmp, name), ok=(1, 2))
             expect(word in out and 'Traceback' not in out, '%s → "%s" 안내' % (name, word))
+
+        import zipfile
+        from odt import OdtDoc
+        from office import OfficeDoc
+        wp = lambda t: '<w:p><w:r><w:t>%s</w:t></w:r></w:p>' % t
+        wc = lambda t, n=0: '<w:tc><w:tcPr>%s</w:tcPr>%s</w:tc>' % ('<w:gridSpan w:val="%d"/>' % n if n else '', wp(t))
+        word_doc, odt_doc = os.path.join(tmp, '표.docx'), os.path.join(tmp, '표.odt')
+        with zipfile.ZipFile(word_doc, 'w') as z:
+            z.writestr('word/document.xml', '<w:body>%s<w:tbl><w:tblPr/><w:tr>%s%s</w:tr><w:tr>%s%s%s</w:tr></w:tbl>%s</w:body>' % (
+                wp('앞'), wc('넓은', 2), wc('끝'), wc('가'), wc(''), wc('다'), wp('뒤')))
+        expect([(p.addr, p.plain, p.cell) for p in OfficeDoc(word_doc).paras] == [
+            ('p0', '앞', ''), ('p1', '넓은', '표1 1행 1칸'), ('p2', '끝', '표1 1행 3칸'), ('p3', '가', '표1 2행 1칸'), ('p4', '다', '표1 2행 3칸'), ('p5', '뒤', '')],
+            '워드 표의 글에 몇째 행·칸인지 붙고 주소는 그대로다')
+        oc = lambda t: '<table:table-cell><text:p>%s</text:p></table:table-cell>' % t
+        with zipfile.ZipFile(odt_doc, 'w') as z:
+            z.writestr('content.xml', '<office:body><text:p>앞</text:p><table:table table:name="a"><table:table-column/><table:table-row>%s<table:covered-table-cell/>%s</table:table-row>'
+                       '</table:table><text:p>뒤</text:p></office:body>' % (oc('가'), oc('다')))
+        expect([(p.plain, p.cell) for p in OdtDoc(odt_doc).paras] == [('앞', ''), ('가', '표1 1행 1칸'), ('다', '표1 1행 3칸'), ('뒤', '')], '공문 본문(.odt) 표도 같다')
 
         print('9-2. PDF 읽기와 예전 한글 파일(.hwp)')
         import zlib
@@ -349,6 +368,45 @@ def main():
             f.write(b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'\x00' * 600)
         out = run(os.path.join(HERE, 'hwp2hwpx.py'), junk, ok=(1, 2))
         expect('Traceback' not in out and ('한글' in out or '손상' in out), '깨진 .hwp 는 이유를 알린다')
+
+        # 표에 달린 제목(캡션): 칸으로 섞이지 않고, 읽고 고칠 수 있다
+        import struct
+        import hwp2hwpx as HC
+        u16 = lambda t: t.encode('utf-16-le')
+        def rec(tag, data, *kids):
+            r = hwp5.Rec(tag, 0, data)
+            r.kids = list(kids)
+            return r
+        para = lambda t: rec(hwp5.PARA_HEADER, struct.pack('<IIHBB', len(t) + 1, 0, 0, 0, 0), rec(hwp5.PARA_TEXT, u16(t + '\r')),
+                             rec(hwp5.PARA_CHAR_SHAPE, struct.pack('<II', 0, 0)))
+        cell = lambda c, t: [rec(hwp5.LIST_HEADER, struct.pack('<iIHHHHII4HH', 1, 0, c, 0, 1, 1, 9000, 1000, 0, 0, 0, 0, 1)), para(t)]
+        title = [rec(hwp5.LIST_HEADER, struct.pack('<iIIIHI', 1, 0, 3, 8504, 850, 18000)), para('* 서명은 자필')]
+        common = lambda cid: cid[::-1].encode() + struct.pack('<IiiIIi4HI', 1, 0, 0, 18000, 1000, 0, 0, 0, 0, 0, 7)
+        tbl = rec(hwp5.CTRL_HEADER, common('tbl '), *(title + [rec(hwp5.TABLE, struct.pack('<IHHH4HHH', 0, 1, 2, 0, 0, 0, 0, 0, 2, 1))]
+                                                     + cell(0, '이름') + cell(1, '')))
+        made = HC.Converter(None, dict(fills=1, chars=1, paras=1, styles=1)).ctrl(tbl, 0)
+        t = H.Table(made)
+        expect([[c.text() for c in r.cells] for r in t.rows] == [['이름', '']] and t.caption.text() == '* 서명은 자필' and 'side="BOTTOM" fullSz="0" width="8504" gap="850"' in made
+               and t.xml() == made, '.hwp 표의 제목이 칸으로 섞이지 않고 제목으로 옮겨진다')
+        cap = os.path.join(tmp, '표제목.hwpx')
+        d = H.Document(SAMPLE)
+        host = next(x for x in d.sections[0].paras if x.tables)
+        x = host.tables[0]
+        x.prefix = re.sub(r'(<hp:outMargin\b[^>]*/>)', lambda m: m.group(1) + re.search(r'<hp:caption.*</hp:caption>', made, re.S).group(0), x.prefix, count=1)
+        x.prefix = x.prefix if '<hp:caption' in x.prefix else x.prefix.replace('<hp:inMargin', re.search(r'<hp:caption.*</hp:caption>', made, re.S).group(0) + '<hp:inMargin', 1)
+        at = x.addr + '.x0.p0'
+        d.save(cap)
+        out = run(os.path.join(HERE, 'read_hwpx.py'), cap, '--full')
+        expect('표 제목 ' + at in out and '서명은 자필' in out, '읽을 때 표 제목과 주소가 나온다')
+        with open(os.path.join(tmp, 'cap.json'), 'w', encoding='utf-8') as f:
+            json.dump({'ops': [{'op': 'set', 'at': at, 'text': '* 서명은 도장'}, {'op': 'clone', 'at': host.addr}]}, f, ensure_ascii=False)
+        run(os.path.join(HERE, 'edit_hwpx.py'), os.path.join(tmp, 'cap.json'), '--source', cap, '-o', os.path.join(tmp, '표제목2.hwpx'))
+        caps = [x.caption.text() for s_ in H.Document(os.path.join(tmp, '표제목2.hwpx')).sections for p_ in s_.paras for x in p_.tables if x.caption]
+        shown = run(os.path.join(HERE, 'export.py'), cap)
+        differ = run(os.path.join(HERE, 'compare.py'), cap, os.path.join(tmp, '표제목2.hwpx'), '-o', os.path.join(tmp, '대조.hwpx'))
+        both = '\n'.join(p_.text() for s_ in H.Document(os.path.join(tmp, '대조.hwpx')).sections for top_ in s_.paras for p_ in H.walk_paras(top_))
+        expect('서명은 자필' in shown and '서명은 자필' in both and '서명은 도장' in both, '내보내기와 신구대조표에 표 제목이 들어간다')
+        expect('* 서명은 도장' in caps and len(caps) == 2, '표 제목을 고치고, 표를 복제하면 제목도 따라온다')
 
         print('10. 작업 묶음 (채팅창에서 주고받기)')
         bundle = os.path.join(tmp, 'b.zip')

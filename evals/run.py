@@ -46,6 +46,9 @@ PY = shutil.which('python3') or sys.executable
 BASH_TOOL = {'name': 'bash', 'description': '현재 폴더에서 bash 명령을 실행하고 출력(표준 출력과 오류)을 돌려준다. 인터넷은 쓸 수 없다.',
              'input_schema': {'type': 'object', 'properties': {'command': {'type': 'string', 'description': '실행할 명령'}}, 'required': ['command']}}
 
+VIEW_TOOL = {'name': 'view_image', 'description': '현재 폴더 안의 그림(.jpg, .png)이나 PDF 를 열어 눈으로 본다.',
+             'input_schema': {'type': 'object', 'properties': {'path': {'type': 'string', 'description': '파일 경로'}}, 'required': ['path']}}
+
 
 def skill_description():
     t = open(os.path.join(TOOL['skill'], 'SKILL.md'), encoding='utf-8').read()
@@ -105,6 +108,20 @@ def call_api(body):
         raise SystemExit('API 호출 실패: ' + err[:800])
 
 
+def view_image(work, path):
+    """Claude 앱의 파일 보기처럼 그림·PDF 를 그대로 보여 준다 (case 에 view 가 있을 때만)."""
+    p = os.path.realpath(os.path.join(work, path))
+    ext = os.path.splitext(p)[1].lower()
+    kinds = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf'}
+    if not p.startswith(os.path.realpath(work) + os.sep) or not os.path.isfile(p):
+        return '파일이 없습니다: ' + path
+    if ext not in kinds or os.path.getsize(p) > 4500000:
+        return '열 수 없는 파일입니다 (그림과 PDF, 4.5MB 까지): ' + path
+    import base64
+    return [{'type': 'document' if ext == '.pdf' else 'image',
+             'source': {'type': 'base64', 'media_type': kinds[ext], 'data': base64.b64encode(open(p, 'rb').read()).decode('ascii')}}]
+
+
 def agent(case, work, log):
     messages = [{'role': 'user', 'content': case['ask']}]
     replies = list(case.get('replies', []))
@@ -112,7 +129,7 @@ def agent(case, work, log):
     steps = 0
     said = []
     while steps < MAX_STEPS:
-        body = {'model': MODEL, 'max_tokens': 16000, 'system': system_prompt(), 'messages': messages, 'tools': [BASH_TOOL],
+        body = {'model': MODEL, 'max_tokens': 16000, 'system': system_prompt(), 'messages': messages, 'tools': [BASH_TOOL] + ([VIEW_TOOL] if case.get('view') else []),
                 'cache_control': {'type': 'ephemeral'}}
         resp = call_api(body)
         u = resp.get('usage') or {}
@@ -131,6 +148,12 @@ def agent(case, work, log):
             results = []
             for b in tools:
                 steps += 1
+                if b.get('name') == 'view_image':
+                    path = (b.get('input') or {}).get('path', '')
+                    out = view_image(work, path)
+                    log.append({'view': path, 'out': out if isinstance(out, str) else '(열어 봄)'})
+                    results.append({'type': 'tool_result', 'tool_use_id': b['id'], 'content': out})
+                    continue
                 cmd = (b.get('input') or {}).get('command', '')
                 out = run_bash(work, cmd)
                 log.append({'bash': cmd, 'out': out[:4000]})
@@ -385,7 +408,14 @@ def k_toc(q, c, t):
     return len(off) == 1, '어긋난 폭 %s' % sorted(off)
 
 
-HARD = {'xml_count': k_count, 'landscape': k_landscape, 'points': k_points, 'chart_vals': k_chart_vals, 'boxed': k_boxed,
+def k_pairs(q, c, t):
+    """pairs 의 묶음마다, 그 값들이 모두 든 표의 행이 하나는 있는지."""
+    rows = [squash(x) for x in re.findall(r'<tr.*?</tr>', t, re.S)] + [squash(x) for x in t.splitlines() if '|' in x or '<td' in x]
+    miss = [p for p in c['pairs'] if not any(all(squash(v) in r for v in p) for r in rows)]
+    return not miss, '짝이 없음: %s' % miss if miss else ''
+
+
+HARD = {'pairs': k_pairs, 'xml_count': k_count, 'landscape': k_landscape, 'points': k_points, 'chart_vals': k_chart_vals, 'boxed': k_boxed,
         'underlined': k_underlined, 'font_max': k_font_max, 'frame': k_frame, 'toc': k_toc,
         'pages_min': lambda q, c, t: ((page_count(q) or 0) >= c['min'], '%s쪽' % page_count(q)),
         'pages_is': lambda q, c, t: (page_count(q) == c['n'], '%s쪽' % page_count(q))}

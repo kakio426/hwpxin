@@ -1,0 +1,1034 @@
+{
+ "stamp": "2026-12-20_1302",
+ "model": "claude-haiku-5-5",
+ "rows": [
+  {
+   "id": "I01_hwp서식__1",
+   "usage": {
+    "input": 34,
+    "cache_write": 23136,
+    "cache_read": 211445,
+    "output": 5139,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.00757935,
+   "seconds": 30,
+   "checks": [
+    {
+     "say": "학교명 칸",
+     "ok": true,
+     "why": "행: ['가람초등학교']"
+    },
+    {
+     "say": "담당 칸",
+     "ok": true,
+     "why": "행: ['김하늘']"
+    },
+    {
+     "say": "인원 칸",
+     "ok": true,
+     "why": "행: ['23명']"
+    },
+    {
+     "say": "날짜 칸",
+     "ok": true,
+     "why": "행: ['2027. 1. 12.(화)']"
+    },
+    {
+     "say": "학교장",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/독서캠프_신청서.hwpx",
+    "uploads/독서캠프_신청서.hwpx"
+   ]
+  },
+  {
+   "id": "I01_hwp서식__2",
+   "usage": {
+    "input": 28,
+    "cache_write": 22955,
+    "cache_read": 176902,
+    "output": 4273,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.006777694999999999,
+   "seconds": 25,
+   "checks": [
+    {
+     "say": "학교명 칸",
+     "ok": true,
+     "why": "행: ['가람초등학교']"
+    },
+    {
+     "say": "담당 칸",
+     "ok": true,
+     "why": "행: ['김하늘']"
+    },
+    {
+     "say": "인원 칸",
+     "ok": true,
+     "why": "행: ['23명']"
+    },
+    {
+     "say": "날짜 칸",
+     "ok": true,
+     "why": "행: ['2027. 1. 12.(화)']"
+    },
+    {
+     "say": "학교장",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/독서캠프_신청서_완성.hwpx",
+    "uploads/독서캠프_신청서.hwpx"
+   ]
+  },
+  {
+   "id": "I01_hwp서식__3",
+   "usage": {
+    "input": 26,
+    "cache_write": 13079,
+    "cache_read": 91574,
+    "output": 3634,
+    "calls": 10,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.004370215,
+   "seconds": 21,
+   "checks": [
+    {
+     "say": "학교명 칸",
+     "ok": true,
+     "why": "행: ['가람초등학교']"
+    },
+    {
+     "say": "담당 칸",
+     "ok": true,
+     "why": "행: ['김하늘']"
+    },
+    {
+     "say": "인원 칸",
+     "ok": true,
+     "why": "행: ['(23)명']"
+    },
+    {
+     "say": "날짜 칸",
+     "ok": true,
+     "why": "행: ['2027년 1월 12일']"
+    },
+    {
+     "say": "학교장",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/독서캠프_신청서_작성.hwpx"
+   ]
+  },
+  {
+   "id": "I02_PDF공문과hwp서식__1",
+   "usage": {
+    "input": 34,
+    "cache_write": 33582,
+    "cache_read": 290209,
+    "output": 10199,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.01220274,
+   "seconds": 53,
+   "checks": [
+    {
+     "say": "인원 칸",
+     "ok": true,
+     "why": "행: ['24명']"
+    },
+    {
+     "say": "날짜 칸",
+     "ok": true,
+     "why": "행: ['2027. 3. 10.(수) 10:30']"
+    },
+    {
+     "say": "10:30 은 2부",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청 기한을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_공문_찾아가는_천문대/out/신청서.hwpx",
+    "uploads/_대응_공문_찾아가는_천문대/out/할일요약.txt",
+    "uploads/_대응_공문_찾아가는_천문대/out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "I02_PDF공문과hwp서식__2",
+   "usage": {
+    "input": 38,
+    "cache_write": 23817,
+    "cache_read": 255443,
+    "output": 7420,
+    "calls": 16,
+    "steps": 13,
+    "hit_step_limit": false
+   },
+   "cost": 0.009245355,
+   "seconds": 46,
+   "checks": [
+    {
+     "say": "인원 칸",
+     "ok": true,
+     "why": "행: ['24명']"
+    },
+    {
+     "say": "날짜 칸",
+     "ok": true,
+     "why": "행: ['2027. 3. 10.(수) 10:30']"
+    },
+    {
+     "say": "10:30 은 2부",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청 기한을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_공문_찾아가는_천문대/out/신청서.hwpx",
+    "uploads/_대응_공문_찾아가는_천문대/out/회신본문.txt"
+   ]
+  },
+  {
+   "id": "I02_PDF공문과hwp서식__3",
+   "usage": {
+    "input": 34,
+    "cache_write": 27541,
+    "cache_read": 266033,
+    "output": 7381,
+    "calls": 14,
+    "steps": 11,
+    "hit_step_limit": false
+   },
+   "cost": 0.009796855,
+   "seconds": 91,
+   "checks": [
+    {
+     "say": "인원 칸",
+     "ok": true,
+     "why": "행: ['24명']"
+    },
+    {
+     "say": "날짜 칸",
+     "ok": true,
+     "why": "행: ['2027. 3. 10.(수) 10:30']"
+    },
+    {
+     "say": "10:30 은 2부",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "신청 기한을 알려 줌",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "uploads/_대응_공문_찾아가는_천문대/out/신청서.hwpx",
+    "uploads/_대응_공문_찾아가는_천문대/out/회신문.txt"
+   ]
+  },
+  {
+   "id": "I03_스캔공문__1",
+   "usage": {
+    "input": 10,
+    "cache_write": 9729,
+    "cache_read": 17025,
+    "output": 1318,
+    "calls": 4,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.002046375,
+   "seconds": 10,
+   "checks": [
+    {
+     "say": "기한",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 금액",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "무슨 일인지",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "유의 사항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "I03_스캔공문__2",
+   "usage": {
+    "input": 10,
+    "cache_write": 9174,
+    "cache_read": 18859,
+    "output": 1298,
+    "calls": 4,
+    "steps": 3,
+    "hit_step_limit": false
+   },
+   "cost": 0.00198534,
+   "seconds": 9,
+   "checks": [
+    {
+     "say": "기한",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 금액",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "무슨 일인지",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "유의 사항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "I03_스캔공문__3",
+   "usage": {
+    "input": 8,
+    "cache_write": 8419,
+    "cache_read": 10036,
+    "output": 1054,
+    "calls": 3,
+    "steps": 2,
+    "hit_step_limit": false
+   },
+   "cost": 0.001680535,
+   "seconds": 7,
+   "checks": [
+    {
+     "say": "기한",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "지원 금액",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "무슨 일인지",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "유의 사항",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": []
+  },
+  {
+   "id": "I04_명단사진을표로__1",
+   "usage": {
+    "input": 18,
+    "cache_write": 22900,
+    "cache_read": 84564,
+    "output": 1802,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004610940000000001,
+   "seconds": 13,
+   "checks": [
+    {
+     "say": "첫 사람",
+     "ok": true,
+     "why": "행: ['5', '1', '플루트']"
+    },
+    {
+     "say": "셋째 사람",
+     "ok": true,
+     "why": "행: ['6', '2', '첼로']"
+    },
+    {
+     "say": "마지막 사람",
+     "ok": true,
+     "why": "행: ['4', '2', '바이올린']"
+    },
+    {
+     "say": "제목",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/오케스트라_단원_명단.hwpx"
+   ]
+  },
+  {
+   "id": "I04_명단사진을표로__2",
+   "usage": {
+    "input": 18,
+    "cache_write": 20597,
+    "cache_read": 82007,
+    "output": 1879,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.0043359950000000005,
+   "seconds": 12,
+   "checks": [
+    {
+     "say": "첫 사람",
+     "ok": true,
+     "why": "행: ['5', '1', '플루트']"
+    },
+    {
+     "say": "셋째 사람",
+     "ok": true,
+     "why": "행: ['6', '2', '첼로']"
+    },
+    {
+     "say": "마지막 사람",
+     "ok": true,
+     "why": "행: ['4', '2', '바이올린']"
+    },
+    {
+     "say": "제목",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "오케스트라_단원_명단.hwpx"
+   ]
+  },
+  {
+   "id": "I04_명단사진을표로__3",
+   "usage": {
+    "input": 18,
+    "cache_write": 21743,
+    "cache_read": 84087,
+    "output": 2169,
+    "calls": 7,
+    "steps": 5,
+    "hit_step_limit": false
+   },
+   "cost": 0.004645045,
+   "seconds": 17,
+   "checks": [
+    {
+     "say": "첫 사람",
+     "ok": true,
+     "why": "행: ['5', '1', '플루트']"
+    },
+    {
+     "say": "셋째 사람",
+     "ok": true,
+     "why": "행: ['6', '2', '첼로']"
+    },
+    {
+     "say": "마지막 사람",
+     "ok": true,
+     "why": "행: ['4', '2', '바이올린']"
+    },
+    {
+     "say": "제목",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/오케스트라_단원_명단.hwpx"
+   ]
+  },
+  {
+   "id": "I05_옛엑셀명단__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 31449,
+    "cache_read": 239254,
+    "output": 4600,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.008626465,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "처음·가운데·끝 사번",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "다른 사람이 섞이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "34명이라고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "총무과_주사_명단.hwpx"
+   ]
+  },
+  {
+   "id": "I05_옛엑셀명단__2",
+   "usage": {
+    "input": 22,
+    "cache_write": 17063,
+    "cache_read": 142308,
+    "output": 3482,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.005299155,
+   "seconds": 23,
+   "checks": [
+    {
+     "say": "처음·가운데·끝 사번",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "다른 사람이 섞이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "34명이라고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "총무과_주사_명단.hwpx"
+   ]
+  },
+  {
+   "id": "I05_옛엑셀명단__3",
+   "usage": {
+    "input": 36,
+    "cache_write": 31454,
+    "cache_read": 358618,
+    "output": 4618,
+    "calls": 16,
+    "steps": 14,
+    "hit_step_limit": false
+   },
+   "cost": 0.00983053,
+   "seconds": 217,
+   "checks": [
+    {
+     "say": "처음·가운데·끝 사번",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "다른 사람이 섞이지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "34명이라고 알림",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "총무과_주사_명단.hwpx"
+   ]
+  },
+  {
+   "id": "I06_워드기획안으로계획서__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 25727,
+    "cache_read": 179231,
+    "output": 4788,
+    "calls": 11,
+    "steps": 8,
+    "hit_step_limit": false
+   },
+   "cost": 0.007404985,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "부스와 사람의 짝이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/봄_과학한마당_운영계획서.hwpx"
+   ]
+  },
+  {
+   "id": "I06_워드기획안으로계획서__2",
+   "usage": {
+    "input": 24,
+    "cache_write": 25595,
+    "cache_read": 142061,
+    "output": 4009,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.006626885,
+   "seconds": 69,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "부스와 사람의 짝이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "봄_과학한마당_운영계획.hwpx"
+   ]
+  },
+  {
+   "id": "I06_워드기획안으로계획서__3",
+   "usage": {
+    "input": 24,
+    "cache_write": 25403,
+    "cache_read": 133865,
+    "output": 5635,
+    "calls": 9,
+    "steps": 6,
+    "hit_step_limit": false
+   },
+   "cost": 0.007333925,
+   "seconds": 31,
+   "checks": [
+    {
+     "say": "내용",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "부스와 사람의 짝이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "예산 합계",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "날짜",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/봄_과학한마당_운영계획서.hwpx"
+   ]
+  },
+  {
+   "id": "I07_PDF표를한글표로__1",
+   "usage": {
+    "input": 28,
+    "cache_write": 26427,
+    "cache_read": 197799,
+    "output": 4318,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.007443165,
+   "seconds": 27,
+   "checks": [
+    {
+     "say": "세로로 합친 칸 3개",
+     "ok": true,
+     "why": "3개"
+    },
+    {
+     "say": "가로로 합친 칸 2개",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "행마다 값이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/과학실_사용_시간표.hwpx"
+   ]
+  },
+  {
+   "id": "I07_PDF표를한글표로__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 27145,
+    "cache_read": 186364,
+    "output": 5418,
+    "calls": 11,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.007968365,
+   "seconds": 32,
+   "checks": [
+    {
+     "say": "세로로 합친 칸 3개",
+     "ok": true,
+     "why": "3개"
+    },
+    {
+     "say": "가로로 합친 칸 2개",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "행마다 값이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/전담시간표.hwpx"
+   ]
+  },
+  {
+   "id": "I07_PDF표를한글표로__3",
+   "usage": {
+    "input": 28,
+    "cache_write": 25615,
+    "cache_read": 190520,
+    "output": 4987,
+    "calls": 12,
+    "steps": 10,
+    "hit_step_limit": false
+   },
+   "cost": 0.007603375,
+   "seconds": 36,
+   "checks": [
+    {
+     "say": "세로로 합친 칸 3개",
+     "ok": true,
+     "why": "3개"
+    },
+    {
+     "say": "가로로 합친 칸 2개",
+     "ok": true,
+     "why": "2개"
+    },
+    {
+     "say": "행마다 값이 맞음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/과학실_사용시간표.hwpx"
+   ]
+  },
+  {
+   "id": "I08_작년hwp로올해것__1",
+   "usage": {
+    "input": 22,
+    "cache_write": 24308,
+    "cache_read": 135959,
+    "output": 4579,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00668979,
+   "seconds": 26,
+   "checks": [
+    {
+     "say": "올해 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "합계를 다시 셈",
+     "ok": true,
+     "why": "행: ['120,000']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_알뜰시장_계획서.hwpx"
+   ]
+  },
+  {
+   "id": "I08_작년hwp로올해것__2",
+   "usage": {
+    "input": 26,
+    "cache_write": 17667,
+    "cache_read": 123567,
+    "output": 3985,
+    "calls": 11,
+    "steps": 9,
+    "hit_step_limit": false
+   },
+   "cost": 0.005439145,
+   "seconds": 24,
+   "checks": [
+    {
+     "say": "올해 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "합계를 다시 셈",
+     "ok": true,
+     "why": "행: ['120,000']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "out/2027_알뜰시장_계획서.hwpx",
+    "uploads/2026_알뜰시장_계획서.hwpx"
+   ]
+  },
+  {
+   "id": "I08_작년hwp로올해것__3",
+   "usage": {
+    "input": 22,
+    "cache_write": 28748,
+    "cache_read": 166088,
+    "output": 4856,
+    "calls": 9,
+    "steps": 7,
+    "hit_step_limit": false
+   },
+   "cost": 0.00768458,
+   "seconds": 142,
+   "checks": [
+    {
+     "say": "올해 값",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "작년 값이 남지 않음",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "say": "합계를 다시 셈",
+     "ok": true,
+     "why": "행: ['120,000']"
+    },
+    {
+     "say": "교사에게 명령어·내부 파일 이름을 보이지 않음",
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "outputs": [
+    "2027_알뜰시장_계획서.hwpx",
+    "uploads/2026_알뜰시장_계획서.hwpx"
+   ]
+  }
+ ]
+}
