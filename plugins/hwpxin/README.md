@@ -1,8 +1,8 @@
 # hwpxin
 
-한글(HWPX) 문서를 읽고, 채우고, 고치는 스킬입니다. 한국의 교사가 학교 문서 일을 덜 수 있게 만들었습니다.
+한글(HWPX) 문서를 읽고, 채우고, 고치는 스킬입니다.
 
-A skill for Korean Hangul (HWPX) documents: it reads a document, fills in forms, edits text and tables, and keeps dates, amounts and names consistent across several documents. It is written for teachers in Korean schools.
+A skill for Korean Hangul (HWPX) documents: it reads a document, fills in forms, edits text and tables, and keeps dates, amounts and names consistent across several documents.
 
 ## 하는 일
 
