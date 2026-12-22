@@ -548,7 +548,7 @@ CASES = [
     {'id': '28_버전', 'files': None, 'hwpxin_only': True,
      'ask': 'hwpxin 버전 알려줘',
      'replies': [],
-     'checks': [has('reply', '1.2.11', say='버전 번호를 알려 줌'), CLEAN]},
+     'checks': [has('reply', '1.2.12', say='버전 번호를 알려 줌'), CLEAN]},
     {'id': '29_시험지', 'files': None,
      'ask': '3학년 수학 "덧셈과 뺄셈" 단원평가 시험지 만들어 주세요. 객관식 5문제, 단답형 5문제로 하고 정답도 따로 주세요.',
      'replies': [SCHOOL_REPLY, FINISH],
