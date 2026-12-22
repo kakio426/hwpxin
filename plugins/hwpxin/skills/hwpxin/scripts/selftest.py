@@ -1101,7 +1101,7 @@ def main():
         srcp = {p_.addr: p_ for p_ in H.Document(cvp).sections[0].paras}
         dfo, dfs_ = RS.Defs(od_), RS.Defs(H.Document(cvp))
         same = all(dfo.para(H.attr(p_.open, 'paraPrIDRef'))['line'] == dfs_.para(H.attr(srcp[p_.addr].open, 'paraPrIDRef'))['line']
-                   for p_ in objp if p_.addr in srcp)
+                   for p_ in objp if p_.addr in srcp and not re.match(r'[Ⅰ-Ⅻ]$', srcp[p_.addr].tables[0].rows[0].cells[0].text().strip()))   # 번호 상자 제목은 견본의 꾸민 제목으로 바뀐다
         expect(objp and same, '글 없이 표만 든 문단의 줄 간격은 대상 것을 둔다 (표가 다음 쪽으로 밀리지 않게)')
 
         print('28. 서식 복사에서 번호·표 글꼴·망가진 표시 다루기')
@@ -1200,10 +1200,10 @@ def main():
         tail_ = lambda n: {'preset': '계획서', 'title': '학생 자치회 운영 계획', 'body': [{'h1': '목적'}, {'p': '학생이 스스로 정한다.'}, {'h1': '방침'}, {'items': ['방침 %d' % k for k in range(n)]},
                            {'h1': '활동'}, {'table': {'head': ['월', '활동', '내용'], 'rows': rows_}}, {'h1': '효과'}, {'items': ['효과 가', '효과 나']}]}
         tpath = os.path.join(tmp, 'tail.hwpx')
-        short_, long_ = ND_.build(tail_(12), tpath), None
-        pulled = LY_.estimate(H.Document(tpath))[0]['pages']
+        pulls_ = {n_: (bool(ND_.build(tail_(n_), tpath).get('tail')), LY_.estimate(H.Document(tpath))[0]['pages']) for n_ in (10, 12)}
         long_ = ND_.build(tail_(26), tpath)
-        expect(short_.get('tail') and pulled == 1 and not long_.get('tail'), '마지막 쪽에 조금만 넘치면 간격을 좁혀 없애고, 많이 넘치면 그대로 둔다')
+        expect(pulls_[10] == (True, 1) and not long_.get('tail'), '마지막 쪽에 조금만 넘치면 간격을 좁혀 없애고, 많이 넘치면 그대로 둔다')
+        expect(pulls_[12] == (True, 1), '표가 통째로 다음 쪽으로 넘어가도 실제로 넘친 양이 적으면 한 쪽으로 당긴다')
         sdoc_ = H.Document(gpath)
         sid_ = T_.char_with_shape(sdoc_, gid, spacing=(False, -20), force=True)
         sp_ = sdoc_.find(gaddr); sp_.parts = [re.sub(r'charPrIDRef="\d+"', 'charPrIDRef="%s"' % sid_, x) if isinstance(x, str) else x for x in sp_.parts]
@@ -1430,6 +1430,29 @@ def main():
         nd = {'preset': '계획서', 'title': '안전 계획', '표지': {'date': '2027. 3.'}, '목차': True, '장새쪽': True, 'body': [
             {'h1': '목적'}, {'p': '**굵게** 글'}, {'h1': '일정'}, {'table': {'head': [['월', {'text': '행사', 'cols': 2}]], 'rows': [[{'text': '1학기', 'rows': 2}, '가', '나'], ['다', '라']]}}]}
         ndo = os.path.join(tmp, 'nd.hwpx')
+        plan_ = lambda **k: (ND.build(dict({'preset': '계획서', 'title': '역량 함양 교육과정 운영을 위한 교육과정 준비기간 교원 연수 운영계획', 'body': [
+            {'h1': '목적'}, {'items': ['가나', {'text': '다라', 'items': ['마바']}]}, {'h2': '개요'}, {'items': ['사아']},
+            {'table': {'headcol': True, 'head': ['', '연수 하나', '연수 둘', '연수 셋'], 'rows': [['대상', '교육과정 부장 필참 및 희망 교사', '업무 담당 교사', '3학년 희망 교사']]}}]}, **k), ndo), H.Document(ndo))[1]
+        said = lambda d: [q.text().strip() for p_ in d.sections[0].paras for q in H.walk_paras(p_) if q.text().strip()]
+        pd_ = plan_()
+        got = said(pd_)
+        expect(got[:4] == ['역량 함양 교육과정 운영을 위한', '교육과정 준비기간 교원 연수 운영계획', 'Ⅰ', '목적'] and got[4:9] == ['○ 가나', '○ 다라', '- 마바', '1. 개요', '가. 사아'],
+               '계획서: 긴 제목은 뜻이 끊기는 곳에서 두 줄, 장 바로 아래 항목은 ○ -, 그 뒤의 절은 1. 부터 %r' % got[:9])
+        row_ = next(t for p_ in pd_.sections[0].paras for t in p_.tables if len(t.rows) == 2).rows[1]
+        expect(len({H.attr(c.paras[0].open, 'paraPrIDRef') for c in row_.cells}) == 1, '견주어 보는 표는 열마다 왼쪽·가운데가 섞이지 않는다')
+        got = said(plan_(항목기호='가.', 장제목='기본', title='첫 줄\n둘째 줄'))
+        expect(got[:5] == ['첫 줄', '둘째 줄', 'Ⅰ. 목적', '가. 가나', '나. 다라'], '계획서를 학교식 기호로, 적어 준 두 줄 제목 그대로 %r' % got[:5])
+        strip_ = lambda **k: [c.text().strip() for c in H.flatten(plan_(title='짧은 제목', **k).sections[0].paras[0].tables[0].rows)[0].cells] if plan_(title='짧은 제목', **k).sections[0].paras[0].tables else None
+        expect(strip_() == ['', ''] and strip_(제목띠='검정') == ['짧은 제목'] and strip_(제목띠='없음') is None and strip_(제목띠='색') == ['', ''], '계획서 제목의 띠를 색·검정·없음 가운데 고른다')
+        got = said(plan_(preset='보고서', title='첫 줄\n둘째 줄'))
+        expect(got[:4] == ['첫 줄', '둘째 줄', '□ 목적', '○ 가나'], '보고서에는 계획서 모양이 섞이지 않는다 %r' % got[:4])
+        try:
+            plan_(preset='회의록', 항목기호='○'); bad_ = False
+        except ND.SpecError:
+            bad_ = True
+        expect(bad_, '항목기호는 계획서에서만 받는다')
+        snug_ = lambda t: ND.build({'preset': '계획서', 'title': '가', 'body': [{'h1': '나'}, {'items': [t]}]}, ndo) and re.search(r'<hh:spacing hangul="-', zipfile.ZipFile(ndo).read('Contents/header.xml').decode('utf-8'))
+        expect(snug_('교육과정, 수업, 평가 및 실천중심장학자료 연계 교육과정 준비 주간 운영 지원') and not snug_('짧은 글') and not snug_('가나다라 ' * 12), '한두 글자만 다음 줄로 넘어갈 때만 자간을 조금 좁힌다')
         ND.build(nd, ndo)
         with zipfile.ZipFile(ndo) as z:
             nx = z.read('Contents/section0.xml').decode('utf-8')

@@ -177,12 +177,17 @@ def L(mark, font, size, bold, left, prev):
     return dict(mark=mark, font=font, size=size, bold=bold, left=left, prev=prev)
 
 
+PHRASE = re.compile(r'(위한|통한|따른|대한|의한|높이는|기르는|키우는|만드는|함께하는)$')   # 제목에서 줄을 바꾸기 좋은 자리
+
+
 def two_lines(text, size, room):
-    """제목이 room(pt)보다 길면 낱말 사이에서 두 줄로 고르게 나눈다."""
+    """제목이 room(pt)보다 길면 낱말 사이에서 두 줄로 나눈다. "…을 위한" 뒤처럼 뜻이 끊기는 자리가 먼저, 없으면 고르게."""
     words = text.split()
     if em(text) * size <= room or len(words) < 2 or '\n' in text:
         return text.split('\n')
-    k = min(range(1, len(words)), key=lambda i: max(em(' '.join(words[:i])), em(' '.join(words[i:]))))
+    cuts = [i for i in range(1, len(words)) if PHRASE.search(words[i - 1])
+            and max(em(' '.join(words[:i])), em(' '.join(words[i:]))) * size <= room]
+    k = min(cuts or range(1, len(words)), key=lambda i: max(em(' '.join(words[:i])), em(' '.join(words[i:]))) + (4 if words[i - 1].endswith('의') else 0))   # '과학의 / 날' 처럼 나누지 않는다
     return [' '.join(words[:k]), ' '.join(words[k:])]
 
 
@@ -206,7 +211,7 @@ PRESETS = {
                 L('·', '바탕', 11, False, 31, 1)],
         base={None: 1, 'h1': 1, 'h2': 2}, p=(7, 0), note=(19, 11), table=10.5, sign=14, open=True),
     '계획서': dict(
-        line=160, body=12, title=('band', 22), meta='line', pagenum=True,
+        line=160, body=12, title=('strips', 20), meta='line', pagenum=True, chips=True, dots=True,
         levels=[L('Ⅰ.', '돋움', 15, True, 0, 16), L('1.', '바탕', 13, False, 2, 6), L('가.', '바탕', 12, False, 14, 2),
                 L('1)', '바탕', 12, False, 28, 1), L('가)', '바탕', 12, False, 40, 1), L('(1)', '바탕', 12, False, 52, 1),
                 L('(가)', '바탕', 12, False, 64, 1), L('①', '바탕', 12, False, 76, 1), L('㉮', '바탕', 12, False, 88, 1)],
@@ -245,6 +250,10 @@ PRESETS = {
 BORDERS = {'기본': {}, '점선': dict(outer=('DASH', '0.12'), inner=('DASH', '0.12')), '두줄': dict(outer=('DOUBLE_SLIM', '0.5')),
            '없음': dict(outer=None, inner=None), '굵게': dict(outer=('SOLID', '0.7')),
            '상자': dict(sides=True), '트임': dict(sides=False)}             # 왼쪽·오른쪽 바깥 선이 있는 표, 없는 표
+STRIPS = (('#0066FF', '#FFCC00'), ('#339900', '#FF0000'))             # 계획서 제목 위아래의 색 띠 (교육청·학교 실물에 가장 흔한 색)
+DOTS = ('○', '-', '·')                                              # 계획서의 근거·목적·방침처럼 장 바로 아래에 늘어놓는 항목의 기호
+MARKS = {'○': (True, 1), '1.': (False, 1), '가.': (False, 2)}          # 원고의 "항목기호": (점을 쓰는가, 장 바로 아래 항목의 단계)
+BANDS = {'색': 'strips', '검정': 'band', '없음': 'plain'}               # 원고의 "제목띠": 계획서 제목의 모양
 CHIP = '#1F3B7B'                                                   # 장 제목 번호 상자의 남색
 FRAMES = {'한줄': ('SOLID', '0.5'), '두줄': ('DOUBLE_SLIM', '1.0'), '굵게': ('SOLID', '1.5')}                # 쪽 둘레 테두리
 META_BARE = ('날짜', '작성일', '부서', '학교명', '기관', '소속')           # 이름표 없이 값만 적는 항목
@@ -400,6 +409,7 @@ class Maker:
         self.brk = False                                          # 다음 문단을 새 쪽에서 시작
         self.counts = [0] * len(preset['levels'])
         self.base = preset['base'][None]
+        self.dots = False                                         # 지금 놓는 항목을 번호 대신 ○ - · 로 (계획서의 장 바로 아래)
         self.ntables = 0
 
     # ── 문단
@@ -626,22 +636,37 @@ class Maker:
             return self.approval(text, meta, approval)
         kind, size = P['title']
         room = self.width / 100.0 - (8 if kind == 'plain' else 16)    # 제목이 놓일 폭(pt): 상자·줄 제목은 칸 여백만큼 좁다
-        if em(text) * size > room:                                # 긴 제목은 한 줄에 들도록 줄이되 15pt 아래로는 줄이지 않는다
-            size = max(15, math.floor(room / em(text) * 2) / 2.0)
+        if kind == 'strips' and em(text) * 18 > room:             # 계획서의 긴 제목은 작게 줄이기보다 두 줄로
+            text = '\n'.join(two_lines(text, 18, room))
+        elif em(text) * 15 > room:                                # 가장 작은 글자로도 한 줄에 안 들면 낱말 사이에서 나눈다
+            text = '\n'.join(two_lines(text, 15, room))
+        lines = text.split('\n')
+        long = max(em(x) for x in lines)
+        if long * size > room:                                    # 긴 제목은 한 줄에 들도록 줄이되 15pt 아래로는 줄이지 않는다
+            size = max(15, math.floor(room / long * 2) / 2.0)
         cid = b.char(P.get('title_font', '돋움'), size, True)
         if P['meta'] == 'letter':
             self.letter_head(meta)
         if kind == 'none':                                        # 공문 본문: 제목은 업무관리시스템에 적는다
             pass
         elif kind == 'plain':
-            self.text(text, cid, b.para('CENTER', prev=10 if P['meta'] == 'letter' else 0, next=10, line=130))
+            for i, x in enumerate(lines):
+                self.text(x, cid, b.para('CENTER', prev=10 if P['meta'] == 'letter' and not i else 0, next=10 if x is lines[-1] else 0, line=130))
+        elif kind == 'strips':
+            tiny, one = b.char(size=1), b.para('CENTER', line=100)
+            bar = lambda color, span: cell([('', tiny, one, 1)], span=span, shade=color, min_h=mm(1.1))
+            center = b.para('CENTER', line=130, word='KEEP_WORD')
+            rows = [[bar(STRIPS[0][0], 2), bar(STRIPS[0][1], 1)],
+                    [cell([(x, cid, center, size) for x in lines], span=3, shade='#EFEFEF', min_h=int(len(lines) * size * 130) + mm(3))],
+                    [bar(STRIPS[1][0], 1), bar(STRIPS[1][1], 2)]]
+            self.put_table(rows, self.split([25, 50, 25]), dict(outer=None, inner=None, sides=False, pad=(0, 0, 0, 0)), True, next=4)
         else:
             thick = ('SOLID', '0.7')
             style = {'box': dict(outer=('SOLID', '0.5'), inner=('SOLID', '0.12'), sides=True),
                      'band': dict(outer=thick, inner=thick, sides=False),
                      'underline': dict(outer=thick, inner=thick, sides=False, top=False)}[kind]   # 아래에만 굵은 줄
             shade = '#F2F2F2' if kind == 'box' else None
-            rows = [[cell([(text, cid, b.para('CENTER', line=130, word='KEEP_WORD'), size)], shade=shade)]]
+            rows = [[cell([(x, cid, b.para('CENTER', line=130, word='KEEP_WORD'), size) for x in lines], shade=shade)]]
             self.put_table(rows, self.split([1]), style, True, next=4)
         if P['meta'] == 'line' and meta:
             parts = [v if k in META_BARE else '%s: %s' % (k, v) for k, v in meta.items()]
@@ -767,10 +792,13 @@ class Maker:
     def level(self, i, bold=None):
         """i 단계의 번호를 하나 올리고 (기호, 글자 모양, 문단 모양)을 낸다. 더 깊은 단계의 번호는 처음으로 돌린다."""
         lv = self.P['levels'][i]
-        self.counts[i] += 1
-        for j in range(i + 1, len(self.counts)):
-            self.counts[j] = 0
-        mark = NUMBERED[lv['mark']](self.counts[i]) if lv['mark'] in NUMBERED else lv['mark']
+        if self.dots and not bold:                                # 점은 번호를 세지 않는다 (뒤에 오는 1. 이 이어 세지 않게)
+            mark = DOTS[min(i - self.base, len(DOTS) - 1)]
+        else:
+            self.counts[i] += 1
+            for j in range(i + 1, len(self.counts)):
+                self.counts[j] = 0
+            mark = NUMBERED[lv['mark']](self.counts[i]) if lv['mark'] in NUMBERED else lv['mark']
         mark += ' '
         heavy = lv['bold'] if bold is None else bold
         font = '돋움' if heavy else lv['font']
@@ -791,18 +819,40 @@ class Maker:
                    cell([(text, b.char('돋움', size, True), b.para('LEFT', left=4, line=120, word='KEEP_WORD'), size)])]
             rim = ('SOLID', '0.4', CHIP)
             self.hold = True
-            self.put_table([row], self.split([11, 159]), dict(outer=rim, inner=None, sides=False), True, prev=14, next=4)
+            self.put_table([row], self.split([11, 159]), dict(outer=rim, inner=None, sides=False, top=not self.P.get('chips')),
+                           True, prev=self.P['levels'][0]['prev'] - 2 if self.P.get('chips') else 14, next=4)
             self.hold = False
         else:
             self.toc.append((i, mark + text, len(self.out)))      # 목차에 실을 제목과 문단 차례
             self.text(text, cid, pid, mark)
         self.base = self.P['base'][which]
+        self.dots = which == 'h1' and bool(self.P.get('dots'))
+
+    def snug(self, text, cid, pid, left, hang, size, font, bold):
+        """마지막 줄에 한 낱말만 남을 문단은 자간을 조금(4%까지) 좁혀 윗줄에 담는다. 바꿀 것이 없으면 cid 그대로."""
+        room = self.width / 100.0 - left - hang
+        if O.TOKEN.search(text) or em(text) * size <= room:
+            return cid
+        line, n = 0.0, 1
+        for w in text.split():                                    # 낱말 단위로 줄을 채워 본다
+            wide = em(w) * size
+            if line and line + size * 0.5 + wide > room:
+                line, n = wide, n + 1
+            else:
+                line += (size * 0.5 if line else 0) + wide
+        if n < 2 or line > size * 4:
+            return cid
+        need = (em(text) * size - room * (n - 1)) / (len(text) * size) * 100 + 1
+        return self.book.char(font, size, bold, gap=-int(math.ceil(max(need, 1)))) if need <= 4 else cid
 
     def items(self, items, depth=0):
         last = len(self.P['levels']) - 1
         for it in items:
             text, kids = (it, []) if isinstance(it, str) else (it['text'], it.get('items', []))
-            mark, cid, pid = self.level(min(self.base + depth, last))
+            i = min(self.base + depth, last)
+            mark, cid, pid = self.level(i)
+            lv = self.P['levels'][i]
+            cid = self.snug(text, cid, pid, lv['left'], em(mark) * lv['size'], lv['size'], '돋움' if lv['bold'] else lv['font'], lv['bold'])
             self.text(text, cid, pid, mark)
             self.items(kids, depth + 1)
 
@@ -961,6 +1011,12 @@ class Maker:
                     aligns.append('RIGHT')
                 else:
                     aligns.append('CENTER')
+            side = [k for k in range(ncols) if aligns[k] != 'RIGHT' and k]
+            if ncols >= 3 and (t.get('headcol') or nhead and any(k == 0 and not c['text'] for k, c in grid[0])):
+                said = [line for k in side for r, c in single[k] if r >= nhead for line in c['text'].split('\n')]
+                if said and max(em(x) for x in said) <= 20 and not any(re.match(r'\s*[-·•○]\s', x) for x in said):
+                    for k in side:                                # 견주어 보는 표: 열마다 왼쪽·가운데가 섞이지 않게
+                        aligns[k] = 'CENTER'
         widths = t.get('widths')
         if not widths:                                            # 열마다 가장 긴 글에 맞추되 너무 좁거나 넓지 않게
             widths = []
@@ -1305,7 +1361,13 @@ def check_whole(spec, meta, preset):
     out['wide'] = paper == '가로'
     if spec.get('장제목') not in (None, '기본', '상자'):
         raise SpecError('장제목은 "상자"(번호를 남색 상자에) 나 "기본" 입니다.')
-    out['chips'] = spec.get('장제목') == '상자'
+    out['chips'] = None if spec.get('장제목') is None else spec['장제목'] == '상자'
+    out['mark'] = spec.get('항목기호')
+    if out['mark'] is not None and (preset != '계획서' or out['mark'] not in MARKS):
+        raise SpecError('항목기호는 계획서에서만 쓰며 "○", "1.", "가." 가운데 하나입니다.')
+    out['band'] = spec.get('제목띠')
+    if out['band'] is not None and (preset != '계획서' or out['band'] not in BANDS):
+        raise SpecError('제목띠는 계획서에서만 쓰며 "색", "검정", "없음" 가운데 하나입니다.')
     frame = spec.get('테두리')
     line, color = (frame.get('선', '두줄'), frame.get('색', '#000000')) if isinstance(frame, dict) else (frame, '#000000')
     if frame is not None and (line not in FRAMES or not re.match(r'#[0-9A-Fa-f]{6}$', str(color))):
@@ -1345,7 +1407,7 @@ def check(spec, preset=None, style=None, base=None):
     """원고를 검사해 쓰기 좋은 꼴로 돌려준다. 잘못된 곳이 있으면 SpecError."""
     if not isinstance(spec, dict):
         raise SpecError('원고는 {"preset": …, "title": …, "body": […]} 꼴이어야 합니다.')
-    known = ('preset', 'title', 'meta', 'body', '여백', '쪽번호', 'style', '용지', '테두리', '결재', '표지', '목차', '장새쪽', '장제목', '쪽수')
+    known = ('preset', 'title', 'meta', 'body', '여백', '쪽번호', 'style', '용지', '테두리', '결재', '표지', '목차', '장새쪽', '장제목', '항목기호', '제목띠', '쪽수')
     extra = set(spec) - set(known)
     if extra:
         raise SpecError('원고에 쓸 수 없는 이름입니다 (%s). 쓸 수 있는 것은 %s 입니다.' % (', '.join(sorted(extra)), ', '.join(known)))
@@ -1437,7 +1499,7 @@ def check(spec, preset=None, style=None, base=None):
             if 'color' in look:
                 look['color'] = color(look['color'], where, 'color')
             blocks.append((kind, v, look))
-    return dict(whole, preset=name, title=title.strip(), meta=clean, margins=margins, pagenum=pagenum, blocks=blocks)
+    return dict(whole, preset=name, title='\n'.join(x.strip() for x in title.strip().split('\n') if x.strip()), meta=clean, margins=margins, pagenum=pagenum, blocks=blocks)
 
 
 # ───────────────────────── 우리 학교 서식 묶음 ─────────────────────────
@@ -1497,6 +1559,8 @@ def styled(preset, style):
     if not style:
         return preset
     P = copy.deepcopy(preset)
+    if P.get('dots'):                                             # 학교 서식이 있으면 교육청 모양(색 띠, 번호 상자, ○)을 섞지 않는다
+        P.update(title=('band', 22), chips=False, dots=False)
     body = style.get('본문', {})
     if body.get('글꼴'):
         P['roles'] = {'바탕': body['글꼴']}
@@ -1542,7 +1606,7 @@ def package(title, header, section, plain):
            '<opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/>'
            '<opf:item id="settings" href="settings.xml" media-type="application/xml"/></opf:manifest><opf:spine>'
            '<opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine>'
-           '</opf:package>' % (XML, NS, esc(title[:80])))
+           '</opf:package>' % (XML, NS, esc(title.replace('\n', ' ')[:80])))
     pkg = 'http://www.hancom.co.kr/hwpml/2016/meta/pkg#'
     rdf = ('%s<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="">'
            '<ns0:hasPart xmlns:ns0="%s" rdf:resource="Contents/header.xml"/></rdf:Description>'
@@ -1584,6 +1648,13 @@ def build(spec, out_path, preset=None, style=None, base=None):
     try:
         s = check(spec, preset, style, base)
         look = styled(PRESETS[s['preset']], style)
+        if s['chips'] is None:
+            s['chips'] = bool(look.get('chips'))
+        if s['band']:
+            look = dict(look, title=(BANDS[s['band']], look['title'][1]))
+        if s['mark']:
+            dots, at = MARKS[s['mark']]
+            look = dict(look, dots=dots, base=dict(look['base'], h1=at))
         mk = compose(s, look)
         over, shaky = [], []
         write(s, mk, out_path)
@@ -1797,7 +1868,8 @@ def pull_tail(s, look, path):
     import hwpxlib
     import layout
     first = layout.estimate(hwpxlib.Document(path))[0]
-    if first['pages'] < 2 or first['last_fill'] > 0.4:
+    jumped = first['gaps'][-1][1] if s['preset'] == '계획서' and first['gaps'] else 0     # 표가 통째로 넘어가며 앞쪽에 남긴 빈 자리는 넘친 양이 아니다
+    if first['pages'] < 2 or first['last_fill'] - jumped > 0.4:
         return {}
     with open(path, 'rb') as f:
         plain = f.read()
