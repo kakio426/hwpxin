@@ -128,17 +128,23 @@ class _Styles:
             r = re.search(r'<hh:ratio\b[^>]*\bhangul="(\d+)"', body)
             s = re.search(r'<hh:spacing\b[^>]*\bhangul="(-?\d+)"', body)
             self.char[cid.group(1)] = (h, int(r.group(1)) if r else 100, int(s.group(1)) if s else 0)
+        # "글자" 단위의 줄 간격은 바탕글 글자 크기를 따른다 (200 이 그 글자 크기 한 줄. 한글에서 재어 확인함)
+        base = re.search(r'<hh:style id="0"[^>]*\bcharPrIDRef="(\d+)"', hd)
+        em = self.char.get(base.group(1) if base else '0', (1000,))[0]
         for m in re.finditer(r'<hh:paraPr\b([^>]*)>(.*?)</hh:paraPr>', hd, re.S):
             pid = re.search(r'\bid="(\d+)"', m.group(1))
             if not pid:
                 continue
             x = m.group(2)
             g = lambda k: (lambda mm: int(mm.group(1)) if mm else 0)(re.search(r'<hc:%s value="(-?\d+)"' % k, x))
-            ls = re.search(r'<hh:lineSpacing type="(\w+)" value="(-?\d+)"', x)
+            ls = re.search(r'<hh:lineSpacing type="(\w+)" value="(-?\d+)"(?: unit="(\w+)")?', x)
+            lval = int(ls.group(2)) if ls else 160
+            if ls and ls.group(3) == 'CHAR' and ls.group(1) != 'PERCENT':
+                lval = lval * em // 200
             kwn = re.search(r'<hh:breakSetting\b[^>]*\bkeepWithNext="(\d)"', x)
             self.para[pid.group(1)] = {'kwn': bool(kwn and kwn.group(1) == '1'), 'left': g('left'), 'right': g('right'), 'indent': g('intent'),
                                        'prev': g('prev'), 'next': g('next'),
-                                       'ltype': ls.group(1) if ls else 'PERCENT', 'lval': int(ls.group(2)) if ls else 160}
+                                       'ltype': ls.group(1) if ls else 'PERCENT', 'lval': lval}
 
 
 CHAR_K = {'space': 0.3, 'alnum': 0.55, 'punct': 0.4, 'gp': 0.5, 'wide': 1.0}     # 글자 높이에 대한 너비의 비

@@ -1309,7 +1309,7 @@ def para_with_shape(doc, pp_id, line=None, before=None, after=None, force=False)
             if not force and percent and cur <= 100 and line[0] and _shaped('line', cur, line, True) < cur:
                 return tag                   # 이미 100% 아래인 줄 간격은 더 줄이지 않고 그대로 둔다
             new = _shaped('line', cur, line, force or not percent)
-            tag = re.sub(r'\btype="[^"]*"', 'type="PERCENT"', tag)
+            tag = re.sub(r'\bunit="[^"]*"', 'unit="HWPUNIT"', re.sub(r'\btype="[^"]*"', 'type="PERCENT"', tag))
             return re.sub(r'\bvalue="[^"]*"', 'value="%d"' % round(new), tag)
         x = re.sub(r'<hh:lineSpacing\b[^>]*/>', fix, x)
     for key, tag, want in (('before', 'prev', before), ('after', 'next', after)):

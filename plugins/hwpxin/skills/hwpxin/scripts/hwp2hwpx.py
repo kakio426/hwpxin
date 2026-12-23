@@ -228,13 +228,15 @@ def build_header(doc, nsec):
         o.append('<hh:autoSpacing eAsianEng="%d" eAsianNum="%d"/>' % ((a2 >> 4) & 1, (a2 >> 5) & 1))
         stype = pick(['PERCENT', 'FIXED', 'BETWEEN_LINES', 'AT_LEAST'], p['spacing_type'])
 
+        # 고정 줄 간격의 값이 홀수면 pt 가 아니라 "글자" 단위다 (비율일 때는 그냥 숫자다)
         def block(div):
             sp = p['spacing'] if stype == 'PERCENT' else p['spacing'] // div
+            su = 'CHAR' if div == 2 and stype != 'PERCENT' and p['spacing'] & 1 else 'HWPUNIT'
             return ('<hh:margin><hc:intent value="%d" unit="HWPUNIT"/><hc:left value="%d" unit="HWPUNIT"/>'
                     '<hc:right value="%d" unit="HWPUNIT"/><hc:prev value="%d" unit="HWPUNIT"/><hc:next value="%d" unit="HWPUNIT"/>'
-                    '</hh:margin><hh:lineSpacing type="%s" value="%d" unit="HWPUNIT"/>' % (
+                    '</hh:margin><hh:lineSpacing type="%s" value="%d" unit="%s"/>' % (
                         int(p['indent'] / div), int(p['left'] / div), int(p['right'] / div), int(p['prev'] / div),
-                        int(p['next'] / div), stype, sp))
+                        int(p['next'] / div), stype, sp, su))
         o.append('<hp:switch><hp:case hp:required-namespace="%s">%s</hp:case><hp:default>%s</hp:default></hp:switch>' % (
             UNITCHAR, block(2), block(1)))
         bo = p['border_offset']

@@ -388,6 +388,24 @@ def main():
         t = H.Table(made)
         expect([[c.text() for c in r.cells] for r in t.rows] == [['이름', '']] and t.caption.text() == '* 서명은 자필' and 'side="BOTTOM" fullSz="0" width="8504" gap="850"' in made
                and t.xml() == made, '.hwp 표의 제목이 칸으로 섞이지 않고 제목으로 옮겨진다')
+        # 줄 간격의 단위: 홀수면 "글자" 단위다. pt 로 적으면 줄이 한자리에 겹친다 (인수인계서 양식에서 나온 문제)
+        import types
+        import compare as CM_, layout as LY_u, tablelib as T_u
+        shape_ = lambda kind, v: rec(hwp5.PARA_SHAPE, struct.pack('<I6i3H4hIII', 0, 0, 0, 0, 0, 0, 160, 0, 0, 1, 0, 0, 0, 0, 0, kind, v))
+        info_ = hwp5.parse_docinfo([shape_(1, 401), shape_(1, 4000), shape_(0, 165), shape_(3, 401)], (5, 1, 1, 0))
+        head_ = HC.build_header(types.SimpleNamespace(info=info_), 1)[0]
+        got_ = re.findall(r'<hh:lineSpacing type="(\w+)" value="(\d+)" unit="(\w+)"/>', head_)
+        expect(got_ == [('FIXED', '200', 'CHAR'), ('FIXED', '401', 'HWPUNIT'), ('FIXED', '2000', 'HWPUNIT'), ('FIXED', '4000', 'HWPUNIT'),
+                        ('PERCENT', '165', 'HWPUNIT'), ('PERCENT', '165', 'HWPUNIT'), ('AT_LEAST', '200', 'CHAR'), ('AT_LEAST', '401', 'HWPUNIT')],
+               '.hwp 의 고정 줄 간격을 단위(글자·pt)까지 옮긴다 (%s)' % got_)
+        hdoc = types.SimpleNamespace(files={'Contents/header.xml': head_.encode('utf-8')}, header_touched=False)
+        st_ = LY_u._Styles(hdoc)
+        expect([st_.para[k]['lval'] for k in '012'] == [1000, 2000, 165], '글자 단위 줄 간격을 바탕글 크기로 어림한다 (%s)' % [st_.para[k]['lval'] for k in '012'])
+        pp_ = re.search(r'<hh:paraPr id="0".*?</hh:paraPr>', head_, re.S).group(0)
+        expect('CHAR' not in CM_.para_shape(pp_, 'LEFT'), '신구대조표: 줄 간격을 비율로 바꾸면 단위도 되돌린다')
+        new_ = T_u.para_with_shape(hdoc, 0, line=T_u.shape_value('line', 160))
+        made_ = re.search(r'<hh:paraPr\b[^>]*?\bid="%s"[^>]*>.*?</hh:paraPr>' % new_, hdoc.files['Contents/header.xml'].decode('utf-8'), re.S).group(0)
+        expect('type="PERCENT" value="160" unit="HWPUNIT"' in made_ and 'CHAR' not in made_, '줄 간격을 비율로 고치면 단위도 되돌린다')
         cap = os.path.join(tmp, '표제목.hwpx')
         d = H.Document(SAMPLE)
         host = next(x for x in d.sections[0].paras if x.tables)

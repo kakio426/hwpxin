@@ -428,6 +428,7 @@ def para_shape(src, horizontal):
     x = re.sub(r'<hh:heading\b[^>]*/>', '<hh:heading type="NONE" idRef="0" level="0"/>', x)
     x = re.sub(r'(<hh:lineSpacing\b[^>]*\btype=")[A-Z_]+(")', r'\1PERCENT\2', x)
     x = re.sub(r'(<hh:lineSpacing\b[^>]*\bvalue=")\d+(")', r'\g<1>140\2', x)
+    x = re.sub(r'(<hh:lineSpacing\b[^>]*\bunit=")CHAR(")', r'\g<1>HWPUNIT\2', x)
     for name in ('keepWithNext', 'keepLines', 'pageBreakBefore', 'widowOrphan'):
         x = re.sub(r'(<hh:breakSetting\b[^>]*\b%s=")\d(")' % name, r'\g<1>0\2', x)
     return x
